@@ -7,6 +7,14 @@
     },
     "./tool-kit": {
       "packages": "jq htop tree"
-    }
+    },
+    // OpenCode 2.x, OpenChamber (avviato a ogni start) e Claude Code.
+    // Ogni strumento si può disattivare con "opencode", "openchamber" o "claude": false
+    "./ai-tools": {}
+  },
+
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "OpenChamber", "onAutoForward": "openBrowser" }
   }
 }

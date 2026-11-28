@@ -1,0 +1,25 @@
+{
+  "id": "ai-tools",
+  "version": "1.0.0",
+  "name": "Strumenti AI",
+  "description": "OpenCode 2.x, OpenChamber e Claude Code",
+  "options": {
+    "opencode": {
+      "type": "boolean",
+      "default": true,
+      "description": "Installa la CLI di OpenCode 2.x"
+    },
+    "claude": {
+      "type": "boolean",
+      "default": true,
+      "description": "Installa la CLI di Claude Code"
+    },
+    "openchamber": {
+      "type": "boolean",
+      "default": true,
+      "description": "Installa OpenChamber e lo avvia sulla porta 3000"
+    }
+  },
+  "installsAfter": ["ghcr.io/devcontainers/features/node"],
+  "postStartCommand": "if command -v openchamber >/dev/null; then openchamber --port 3000; fi"
+}
