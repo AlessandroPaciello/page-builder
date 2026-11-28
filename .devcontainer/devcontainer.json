@@ -10,11 +10,17 @@
     },
     // OpenCode 2.x, OpenChamber (avviato a ogni start) e Claude Code.
     // Ogni strumento si può disattivare con "opencode", "openchamber" o "claude": false
-    "./ai-tools": {}
+    "./ai-tools": {},
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
   },
-
-  "forwardPorts": [3000],
+  "forwardPorts": [
+    3000
+  ],
+  "runArgs": ["--add-host=host.docker.internal:host-gateway"],
   "portsAttributes": {
-    "3000": { "label": "OpenChamber", "onAutoForward": "openBrowser" }
+    "3000": {
+      "label": "OpenChamber",
+      "onAutoForward": "openBrowser"
+    }
   }
 }
