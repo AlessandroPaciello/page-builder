@@ -4,6 +4,13 @@
       "type": "http",
       "url": "http://localhost:9001/mcp/stream?userToken=${PENPOT_MCP_TOKEN:-}"
     },
+    "stitch": {
+      "type": "http",
+      "url": "https://stitch.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-Api-Key": "${STITCH_API_KEY:-}"
+      }
+    },
     "pds": {
       "type": "stdio",
       "command": "bash",

@@ -11,6 +11,14 @@
       "enabled": true,
       "url": "http://localhost:9001/mcp/stream?userToken={env:PENPOT_MCP_TOKEN}"
     },
+    "stitch": {
+      "type": "remote",
+      "url": "https://stitch.googleapis.com/mcp",
+      "enabled": true,
+      "headers": {
+        "X-Goog-Api-Key": "{env:STITCH_API_KEY}"
+      }
+    },
     "pds": {
       "type": "local",
       "enabled": true,
