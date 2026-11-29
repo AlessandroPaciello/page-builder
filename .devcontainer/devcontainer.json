@@ -3,24 +3,43 @@
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/node:1": {
-      "version": "24"
+      "version": "22.23.1"
     },
     "./tool-kit": {
       "packages": "jq htop tree"
     },
-    // OpenCode 2.x, OpenChamber (avviato a ogni start) e Claude Code.
-    // Ogni strumento si può disattivare con "opencode", "openchamber" o "claude": false
     "./ai-tools": {},
-    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+    "ghcr.io/devcontainers-extra/features/uv:1": {}
   },
-  "forwardPorts": [
-    3000
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/node",
+    "./ai-tools",
+    "ghcr.io/devcontainers/features/github-cli",
+    "ghcr.io/devcontainers/features/docker-outside-of-docker",
+    "./tool-kit"
   ],
-  "runArgs": ["--add-host=host.docker.internal:host-gateway"],
-  "portsAttributes": {
-    "3000": {
-      "label": "OpenChamber",
-      "onAutoForward": "openBrowser"
-    }
+  "runArgs": [
+    "--network=host",
+    "--env-file=${localWorkspaceFolder}/.env"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
+  "mounts": [
+    "source=page-builder-gh,target=/home/vscode/.config/gh,type=volume",
+    "source=page-builder-opencode-data,target=/home/vscode/.local/share/opencode,type=volume",
+    "source=page-builder-opencode-config,target=/home/vscode/.config/opencode,type=volume",
+    "source=page-builder-openchamber,target=/home/vscode/.config/openchamber,type=volume",
+    "source=page-builder-claude,target=/home/vscode/.claude,type=volume"
+  ],
+  "onCreateCommand": "sudo chown vscode:vscode ~/.config/gh ~/.local/share/opencode ~/.config/opencode ~/.config/openchamber ~/.claude",
+  "postCreateCommand": {
+    "opencode-port": "opencode service set port 49384",
+    "openchamber-shared-service": "f=~/.config/openchamber/settings.json; mkdir -p ~/.config/openchamber; [ -f $f ] || echo '{}' > $f; jq '.useGlobalOpenCodeService = true' $f > $f.tmp && mv $f.tmp $f",
+    "openchamber-plugin": "f=~/.config/opencode/opencode.json; p=$HOME/.config/openchamber/plugins/openchamber; mkdir -p ~/.config/opencode; [ -f $f ] || echo '{}' > $f; jq --arg p $p '.plugins = ((.plugins // []) - [$p] + [$p])' $f > $f.tmp && mv $f.tmp $f"
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
   }
 }
