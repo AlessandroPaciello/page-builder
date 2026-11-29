@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+
+<html lang="it"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "surface-bright": "#f6faf5",
+        "secondary": "#4f635a",
+        "inverse-on-surface": "#eef2ec",
+        "on-secondary-fixed": "#0c1f18",
+        "feedback-warning": "#8f6c00",
+        "on-surface": "#181d1a",
+        "feedback-success": "#2e7d32",
+        "on-surface-variant": "#3f4943",
+        "outline-variant": "#bec9c0",
+        "error-container": "#ffdad6",
+        "on-tertiary-fixed": "#3e0406",
+        "inverse-primary": "#81d8ad",
+        "surface-raised": "#FFFFFF",
+        "secondary-fixed": "#d1e8dc",
+        "on-tertiary-fixed-variant": "#78302d",
+        "background": "#f6faf5",
+        "primary-fixed": "#9df4c8",
+        "surface-container-low": "#f1f5ef",
+        "secondary-container": "#d1e8dc",
+        "on-primary-fixed-variant": "#005236",
+        "surface-container": "#ebefea",
+        "on-primary": "#ffffff",
+        "tertiary": "#772f2c",
+        "inverse-surface": "#2d322e",
+        "surface-dim": "#d7dbd6",
+        "on-background": "#181d1a",
+        "outline": "#6f7a72",
+        "on-primary-fixed": "#002113",
+        "on-error-container": "#93000a",
+        "feedback-info": "#0a4fa0",
+        "surface-tint": "#006c49",
+        "surface-variant": "#dfe4de",
+        "border": "#7A8F85",
+        "secondary-fixed-dim": "#b6ccc0",
+        "text-secondary": "#3E4942",
+        "on-tertiary": "#ffffff",
+        "surface": "#F3F3F4",
+        "surface-container-highest": "#dfe4de",
+        "text-primary": "#1A1C1C",
+        "on-secondary-fixed-variant": "#374b42",
+        "primary-container": "#006c49",
+        "tertiary-fixed": "#ffdad7",
+        "error": "#ba1a1a",
+        "on-tertiary-container": "#ffccc8",
+        "primary-fixed-dim": "#81d8ad",
+        "primary": "#005136",
+        "tertiary-fixed-dim": "#ffb3ae",
+        "on-primary-container": "#93eabe",
+        "on-error": "#ffffff",
+        "on-secondary-container": "#556960",
+        "surface-container-lowest": "#ffffff",
+        "surface-container-high": "#e5e9e4",
+        "feedback-error": "#ba1a1a",
+        "on-secondary": "#ffffff",
+        "tertiary-container": "#954642"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.125rem",
+        "lg": "0.25rem",
+        "xl": "0.5rem",
+        "full": "0.75rem"
+      },
+      "spacing": {
+        "space-xs": "4px",
+        "space-lg": "16px",
+        "gutter": "16px",
+        "margin": "24px",
+        "space-xl": "24px",
+        "space-sm": "8px",
+        "space-md": "12px"
+      },
+      "fontFamily": {
+        "body-sm": ["Manrope"],
+        "headline-sm": ["Manrope"],
+        "label-sm": ["Manrope"],
+        "headline-md": ["Manrope"],
+        "label-md": ["Manrope"],
+        "body-md": ["Manrope"],
+        "headline-lg": ["Manrope"]
+      },
+      "fontSize": {
+        "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+        "headline-sm": ["16px", {"lineHeight": "24px", "fontWeight": "600"}],
+        "label-sm": ["10px", {"lineHeight": "14px", "fontWeight": "600"}],
+        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+        "label-md": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+        "headline-lg": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+      }
+    }
+  }
+}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 h-14 bg-surface-raised z-50 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-14 w-full px-space-md flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md shrink-0"><div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center border border-border"><span class="material-symbols-outlined text-primary text-[20px]">grid_view</span></div><nav class="flex items-center gap-space-xs font-label-md text-label-md text-text-secondary"><a class="hover:text-on-surface transition-colors" data-path="gestione-pagine" href="#">Pagine</a><span class="text-outline text-[12px]">›</span><span class="text-text-primary font-semibold">Collezione Estate 2026</span></nav><div class="inline-flex items-center gap-1 px-space-sm py-0.5 rounded-full bg-surface-container-low text-feedback-info font-label-sm text-label-sm border border-outline-variant"><span class="material-symbols-outlined text-[13px]">info</span><span>Bozza</span></div><div class="flex items-center gap-1 font-body-sm text-body-sm text-text-secondary"><span class="material-symbols-outlined text-feedback-success text-[16px]">check_circle</span><span>Salvato alle 14:32</span></div></div><div class="flex items-center gap-space-md justify-center"><div class="flex items-center p-0.5 rounded-lg bg-surface border border-border"><button class="p-1 rounded bg-surface-raised text-primary shadow-[0_1px_3px_0_rgba(26,28,28,0.12)] flex items-center justify-center" title="Desktop" type="button"><span class="material-symbols-outlined text-[18px]">desktop_windows</span></button><button class="p-1 rounded text-text-secondary hover:text-on-surface flex items-center justify-center" title="Tablet" type="button"><span class="material-symbols-outlined text-[18px]">tablet</span></button><button class="p-1 rounded text-text-secondary hover:text-on-surface flex items-center justify-center" title="Mobile" type="button"><span class="material-symbols-outlined text-[18px]">smartphone</span></button></div><div class="flex items-center gap-1 px-space-sm py-1 rounded-lg bg-surface border border-border font-label-md text-label-md text-text-primary"><button class="text-text-secondary hover:text-on-surface font-semibold" title="Zoom out" type="button">−</button><span class="px-1 min-w-[42px] text-center">100%</span><button class="text-text-secondary hover:text-on-surface font-semibold" title="Zoom in" type="button">+</button></div></div><div class="flex items-center gap-space-sm shrink-0"><div class="flex items-center gap-0.5 mr-1"><button class="p-1.5 rounded-lg text-text-secondary hover:bg-surface-container-high hover:text-on-surface transition-all" title="Annulla" type="button"><span class="material-symbols-outlined text-[18px]">undo</span></button><button class="p-1.5 rounded-lg text-text-secondary hover:bg-surface-container-high hover:text-on-surface transition-all" title="Ripeti" type="button"><span class="material-symbols-outlined text-[18px]">redo</span></button></div><button class="h-8 px-space-md inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-raised font-label-md text-label-md text-text-primary hover:bg-surface-container-low transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">visibility</span><span>Anteprima</span></button><button class="h-8 px-space-md inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-raised font-label-md text-label-md text-text-primary hover:bg-surface-container-low transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">save</span><span>Salva</span></button><button class="h-8 px-space-md inline-flex items-center gap-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-[0_1px_3px_0_rgba(26,28,28,0.12)] hover:bg-primary transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">rocket_launch</span><span>Pubblica</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><div class=""><main class="pt-14 min-h-screen bg-surface"><div class="flex flex-col w-full">
+<div class="flex w-full min-h-[calc(100vh-56px)] bg-surface text-text-primary font-body-md">
+<!-- LEFT PANEL: BLOCKS PALETTE & TREE -->
+<aside class="w-[280px] shrink-0 bg-surface-raised flex flex-col shadow-sm select-none z-20">
+<!-- Tabs (Blocchi / Struttura) -->
+<div class="flex h-11 items-center bg-surface-raised">
+<button class="flex-1 h-full flex items-center justify-center gap-1.5 font-label-md text-label-md text-primary bg-surface-raised relative" type="button">
+<span class="material-symbols-outlined text-[17px]">widgets</span>
+<span>Blocchi</span>
+<span class="absolute bottom-0 left-0 right-0 h-[2px] bg-primary"></span>
+</button>
+<button class="flex-1 h-full flex items-center justify-center gap-1.5 font-label-md text-label-md text-text-secondary hover:text-text-primary transition-colors bg-surface-container-low" type="button">
+<span class="material-symbols-outlined text-[17px]">account_tree</span>
+<span>Struttura</span>
+</button>
+</div>
+<!-- Search Input -->
+<div class="p-space-sm bg-surface-raised">
+<div class="relative flex items-center w-full">
+<span class="material-symbols-outlined absolute left-2 text-text-secondary text-[16px] pointer-events-none">search</span>
+<input class="w-full h-8 pl-7 pr-space-sm bg-surface rounded text-body-sm font-body-sm text-text-primary placeholder:text-text-secondary outline-none focus:bg-surface-raised transition-all" placeholder="Cerca blocchi…" type="text"/>
+</div>
+</div>
+<!-- Categories & Dense Draggable Rows -->
+<div class="flex-1 overflow-y-auto px-space-sm py-1 flex flex-col gap-2">
+<!-- Category: Layout -->
+<div class="flex flex-col">
+<div class="flex items-center justify-between px-space-sm py-1 cursor-pointer text-text-secondary hover:text-text-primary">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Layout</span>
+<span class="material-symbols-outlined text-[14px]">expand_more</span>
+</div>
+<div class="flex flex-col gap-0.5 mt-0.5">
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary group-hover:text-text-primary">check_box_outline_blank</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1">Box</span>
+</div>
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary group-hover:text-text-primary">view_stream</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1">Flex</span>
+</div>
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary group-hover:text-text-primary">grid_3x3</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1">Grid</span>
+</div>
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary group-hover:text-text-primary">view_column</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1">Colonne</span>
+</div>
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary group-hover:text-text-primary">space_bar</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1">Spaziatore</span>
+</div>
+</div>
+</div>
+<!-- Category: Contenuto -->
+<div class="flex flex-col">
+<div class="flex items-center justify-between px-space-sm py-1 cursor-pointer text-text-secondary hover:text-text-primary">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Contenuto</span>
+<span class="material-symbols-outlined text-[14px]">expand_more</span>
+</div>
+<div class="flex flex-col gap-0.5 mt-0.5">
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded bg-secondary-container/40 hover:bg-secondary-container/70 transition-colors cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[15px] text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-primary">text_fields</span>
+<span class="font-body-sm text-body-sm font-semibold text-primary flex-1">Testo</span>
+</div>
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary group-hover:text-text-primary">image</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1">Immagine</span>
+</div>
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary group-hover:text-text-primary">smart_button</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1">Pulsante</span>
+</div>
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary group-hover:text-text-primary">label</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1">Badge</span>
+</div>
+</div>
+</div>
+<!-- Category: Sezioni (Locked) -->
+<div class="flex flex-col">
+<div class="flex items-center justify-between px-space-sm py-1 cursor-pointer text-text-secondary hover:text-text-primary">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Sezioni</span>
+<span class="material-symbols-outlined text-[14px]">expand_more</span>
+</div>
+<div class="flex flex-col gap-0.5 mt-0.5">
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary">lock</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1 truncate">Hero collezione</span>
+<span class="px-1.5 py-0.5 rounded text-[9px] font-label-sm bg-surface-container text-text-secondary shrink-0">Bloccata</span>
+</div>
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary">lock</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1 truncate">Sezione prodotto</span>
+<span class="px-1.5 py-0.5 rounded text-[9px] font-label-sm bg-surface-container text-text-secondary shrink-0">Bloccata</span>
+</div>
+</div>
+</div>
+<!-- Category: Commerce -->
+<div class="flex flex-col">
+<div class="flex items-center justify-between px-space-sm py-1 cursor-pointer text-text-secondary hover:text-text-primary">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Commerce</span>
+<span class="material-symbols-outlined text-[14px]">expand_more</span>
+</div>
+<div class="flex flex-col gap-0.5 mt-0.5">
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary group-hover:text-text-primary">shopping_bag</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1">Scheda prodotto</span>
+</div>
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary group-hover:text-text-primary">grid_view</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1">Griglia prodotti</span>
+</div>
+<div class="group flex items-center gap-2 px-space-sm py-1.5 rounded hover:bg-surface transition-colors cursor-grab active:cursor-grabbing">
+<span class="material-symbols-outlined text-[15px] text-text-secondary group-hover:text-primary">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary group-hover:text-text-primary">add_shopping_cart</span>
+<span class="font-body-sm text-body-sm text-text-primary flex-1">Aggiungi al carrello</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Canvas Status -->
+</aside>
+<!-- CENTRE CANVAS: STOREFRONT SIMULATOR -->
+<main class="flex-1 overflow-y-auto bg-surface flex justify-center py-6 px-6">
+<!-- Storefront Frame (1080px wide) -->
+<div class="w-full max-w-[1080px] bg-surface-raised shadow-md rounded-lg overflow-hidden flex flex-col mb-12">
+<!-- Storefront Global Navigation -->
+<header class="w-full px-8 py-5 bg-surface-raised flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-8">
+<span class="font-headline-sm text-headline-sm tracking-widest text-text-primary uppercase font-bold">Maison Été</span>
+<nav class="hidden md:flex items-center gap-6 font-label-md text-label-md text-text-secondary">
+<a class="hover:text-text-primary transition-colors" href="#">Novità</a>
+<a class="text-text-primary font-semibold" href="#">Collezione</a>
+<a class="hover:text-text-primary transition-colors" href="#">Accessori</a>
+<a class="text-tertiary hover:text-tertiary-container transition-colors" href="#">Saldi</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-text-primary hover:text-primary transition-colors flex items-center" type="button">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</button>
+<div class="relative cursor-pointer">
+<span class="material-symbols-outlined text-text-primary text-[22px]">shopping_bag</span>
+<span class="absolute -top-1 -right-1.5 w-4 h-4 rounded-full bg-primary text-on-primary font-label-sm text-[9px] flex items-center justify-center font-bold">2</span>
+</div>
+</div>
+</header>
+<!-- CANVAS BLOCK 1: Hero Collezione (Locked) -->
+<section class="relative group cursor-default">
+<div class="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2 py-1 rounded bg-inverse-surface/80 backdrop-blur-sm text-inverse-on-surface font-label-sm text-label-sm opacity-90 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[13px]">lock</span>
+<span>Hero collezione</span>
+<span class="text-outline-variant font-normal">· Bloccata</span>
+</div>
+<div class="relative min-h-[380px] w-full flex items-center px-12 py-14 overflow-hidden bg-surface-container">
+<!-- Background Image Placeholder with warm linen Mediterranean ambiance -->
+<div class="absolute inset-0 w-full h-full bg-cover bg-center brightness-[0.92]" data-alt="Editorial fashion banner showcasing natural linen summer garments hanging on minimalist racks and warm stone architecture in Southern Italy, sun-drenched lighting, soft sandy beige and olive tones, refined modern e-commerce visual style" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBqr1-qotJuaAJsi9HEKMkBvPF3hgn07jJ2aKdzj4HiqvJ7KLRlGfJXpvh9vxKbP2Vh5JthV1XOM1rNK55VWo0U_o0kUIGKBvH9XPSjay--erESjBaGBFcASq-70Wj_3xaj6kBuW-YIiBgjG0lfCm52joXI_UHEjVTjEEyeLLS8lGoI2_MccJj7avq7amfNEufow95drv45kCVdDFLfRkgyglOphdIOHKoO17Ljbd02Ogg-X0l01bMkdAC32nfWSEE')"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-surface-raised/95 via-surface-raised/75 to-transparent"></div>
+<div class="relative z-10 max-w-lg flex flex-col items-start gap-4">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold px-2 py-0.5 rounded bg-primary-fixed/40">Stagione 2026</span>
+<h1 class="font-headline-lg text-headline-lg text-text-primary leading-tight font-bold">Collezione Estate 2026</h1>
+<p class="font-body-md text-body-md text-text-secondary leading-relaxed">
+                Tessuti naturali, silhouette contemporanee e tonalità calde ispirate al Mediterraneo. Pensata per una freschezza duratura.
+              </p>
+<button class="h-9 px-5 rounded-lg bg-primary text-on-primary font-label-md text-label-md shadow-sm hover:bg-primary-container transition-colors mt-2 flex items-center gap-2" type="button">
+<span>Esplora i Capi</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</section>
+<!-- CANVAS BLOCK 2: SELECTED BLOCK (RichText Testo) -->
+<section class="relative mx-8 my-6 p-6 rounded-lg bg-surface-raised shadow-md transition-shadow">
+<!-- Selection Pin & Badge -->
+<div class="absolute -top-3.5 left-4 z-30 flex items-center gap-1 h-6 px-2 rounded-full bg-primary text-on-primary font-label-sm text-label-sm shadow-sm">
+<span class="material-symbols-outlined text-[13px]">text_fields</span>
+<span class="font-semibold">Testo</span>
+</div>
+<!-- Selection Action Bar (Top-Right Floating) -->
+<div class="absolute -top-3.5 right-4 z-30 flex items-center bg-surface-raised rounded-full shadow-md p-0.5 gap-0.5">
+<button class="p-1 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors flex items-center justify-center" title="Trascina" type="button">
+<span class="material-symbols-outlined text-[15px]">drag_indicator</span>
+</button>
+<button class="p-1 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors flex items-center justify-center" title="Duplica" type="button">
+<span class="material-symbols-outlined text-[15px]">content_copy</span>
+</button>
+<button class="p-1 rounded-full text-feedback-error hover:bg-error-container hover:text-on-error-container transition-colors flex items-center justify-center" title="Elimina" type="button">
+<span class="material-symbols-outlined text-[15px]">delete</span>
+</button>
+</div>
+<!-- Selected Element Content -->
+<div class="py-2">
+<p class="font-body-md text-body-md text-text-primary leading-relaxed max-w-2xl">
+              Scopri la nostra selezione curata di capi essenziali pensati per le giornate estive. Ogni creazione è realizzata con cotone biologico e lino certificato.
+            </p>
+</div>
+</section>
+<!-- CANVAS BLOCK 3: Product Grid (Hover State Demonstration) -->
+<section class="px-8 pb-10 flex flex-col gap-6">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-secondary font-semibold">I più amati</span>
+<h2 class="font-headline-md text-headline-md text-text-primary font-bold">Capi Selezionati</h2>
+</div>
+<a class="font-label-md text-label-md text-primary hover:underline flex items-center gap-1" href="#">
+<span>Vedi tutti (28)</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+</div>
+<!-- 4 Product Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+<!-- Product 1: In Hover State (Builder Selection Indicator) -->
+<div class="group relative bg-surface-container-low rounded-lg p-3 flex flex-col gap-3 shadow-md transition-all">
+<!-- Hover State Chip -->
+<div class="absolute -top-2.5 left-3 z-20 flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface-raised shadow-sm text-text-secondary font-label-sm text-[10px]">
+<span class="material-symbols-outlined text-[12px] text-primary">shopping_bag</span>
+<span>Scheda prodotto</span>
+</div>
+<!-- Product Image -->
+<div class="w-full aspect-[4/5] rounded overflow-hidden bg-surface relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Minimalist sand beige relaxed linen button-up shirt flatlay on clean warm textured limestone surface with subtle sun rays, premium fashion e-commerce product photograph" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBw0tqGcjBQ-CX8jDtVqDAVJoazI894ZWA-T95-hEcy2RMSvBHErc9Jg8PDBTklXJtkIHvNwgFNuW4ST-QLJ_ZWnyH07OLO3x6ZUBApYWBvHt_QWY2vtOqkOngbaPhGGc64qgO7IwsBGvLUb2INmatmc8Sqm6Ayr4SwHMrko1IrXG9qKCk-PmpMvwhW9v_TpSaazEHb92F3M20jJuMWpZ_1EjkE-s1yOr71Ln7l7Fk24iiTgl8CBbnwQhd0vdc8BSw"/>
+<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-surface-raised/90 text-text-primary font-label-sm text-[10px] font-semibold">Nuovo</span>
+</div>
+<div class="flex flex-col flex-1 justify-between gap-2">
+<div>
+<h3 class="font-label-md text-label-md text-text-primary font-semibold line-clamp-1">Camicia in Lino Sabbia</h3>
+<div class="font-body-sm text-body-sm text-text-secondary mt-0.5">€ 89,00</div>
+</div>
+<button class="w-full h-8 rounded bg-surface-raised hover:bg-primary hover:text-on-primary text-text-primary font-label-md text-label-md shadow-sm transition-colors flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[15px]">add_shopping_cart</span>
+<span>Aggiungi al carrello</span>
+</button>
+</div>
+</div>
+<!-- Product 2 -->
+<div class="group relative bg-surface-container-low rounded-lg p-3 flex flex-col gap-3 shadow-sm hover:shadow-md transition-all">
+<div class="w-full aspect-[4/5] rounded overflow-hidden bg-surface">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Pure white wide-leg relaxed linen trousers laid on warm travertine stone with soft architectural shadows, high-end summer clothing aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeNr3UoZKDbHnErpkad-jhcQmn9lmMfel_DGDBs6vWFmwNzsNwEaE9tKtbrI1Fmn6sbi7poB8O4lQ4JnCA1d2blVMb9i1GAN2KKCHb16lmNxYUWaOsn8RbQnMk-ad1nLTwy-NJzK47gOHKn-_4klTmQ52Wt7uZ_xD5DF0IE50IN7RmmwKXLuMgwg6edebKtHEWBNwRVxgYB4vkjWvrfmyD6OEkFjdzmbW91Wj9LUuYumxk9SWH0se4P0Ki2q05vBg"/>
+</div>
+<div class="flex flex-col flex-1 justify-between gap-2">
+<div>
+<h3 class="font-label-md text-label-md text-text-primary font-semibold line-clamp-1">Pantalone Relaxed Bianco</h3>
+<div class="font-body-sm text-body-sm text-text-secondary mt-0.5">€ 110,00</div>
+</div>
+<button class="w-full h-8 rounded bg-surface-raised hover:bg-primary hover:text-on-primary text-text-primary font-label-md text-label-md shadow-sm transition-colors flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[15px]">add_shopping_cart</span>
+<span>Aggiungi al carrello</span>
+</button>
+</div>
+</div>
+<!-- Product 3 -->
+<div class="group relative bg-surface-container-low rounded-lg p-3 flex flex-col gap-3 shadow-sm hover:shadow-md transition-all">
+<div class="w-full aspect-[4/5] rounded overflow-hidden bg-surface">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Warm ochre mustard pleated midi summer dress in soft lightweight organic cotton, Mediterranean summer breeze editorial setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9NMLk987PAOSTJ6qR21n1hLFDwuY0_Zr29SoDyQR_8Z1KR3aNjYGp3r-atVsI7SsQUTc2kBCVLtBGYnXY7TmkSkvakB1osomW21HqCaSubaQ9Clr-Xw22n8EQds07RR60Dx7P0yJq0sZb2xeQykZH_RTMLNvxr46LBoF-CLq7ySPPM-lGwYS7WK2yvTIDIxhJYTEkX9551h0zxTM5cR9b5-nyllLxjv4NxtAtJPJ2kFb2pJ2xfdV0J-86goHVtcA"/>
+</div>
+<div class="flex flex-col flex-1 justify-between gap-2">
+<div>
+<h3 class="font-label-md text-label-md text-text-primary font-semibold line-clamp-1">Abito Midi Plissé Ocra</h3>
+<div class="font-body-sm text-body-sm text-text-secondary mt-0.5">€ 145,00</div>
+</div>
+<button class="w-full h-8 rounded bg-surface-raised hover:bg-primary hover:text-on-primary text-text-primary font-label-md text-label-md shadow-sm transition-colors flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[15px]">add_shopping_cart</span>
+<span>Aggiungi al carrello</span>
+</button>
+</div>
+</div>
+<!-- Product 4 -->
+<div class="group relative bg-surface-container-low rounded-lg p-3 flex flex-col gap-3 shadow-sm hover:shadow-md transition-all">
+<div class="w-full aspect-[4/5] rounded overflow-hidden bg-surface">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Handwoven artisanal straw tote bag with brown leather handles placed beside fresh lemons on sunlit terrace table, southern Italian coastal style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCn7bkcRTtegEExAzSYdoqkS9eYnq2sByeHzpzkIcfk-ZhN7QYjBUBYcyvvsLtpG0r8RR5cdhHllgfdOJZtAnEgGStQtUrjnrV0FixKpkY0_zN-Zeahbmfj7aG_f6ai8JAG6y1MXvGhOb9LL1wwOoojZ8z7yW6o7lIKf0S1P9eYBAM_s7c7Y7BYw3mEXZx3Z4w6KIim9GiWpFbiWhxcjy45KGaTl5S9G59bg9OAVjIEYWuui7kzLpHAEn_DN-yGljY"/>
+</div>
+<div class="flex flex-col flex-1 justify-between gap-2">
+<div>
+<h3 class="font-label-md text-label-md text-text-primary font-semibold line-clamp-1">Borsa Intrecciata Paglia</h3>
+<div class="font-body-sm text-body-sm text-text-secondary mt-0.5">€ 65,00</div>
+</div>
+<button class="w-full h-8 rounded bg-surface-raised hover:bg-primary hover:text-on-primary text-text-primary font-label-md text-label-md shadow-sm transition-colors flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[15px]">add_shopping_cart</span>
+<span>Aggiungi al carrello</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Dropzone Prompt Indicator -->
+<div class="mx-8 mb-8 p-6 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">add_circle</span>
+<span class="font-label-md text-label-md text-text-secondary">Trascina qui un blocco per aggiungerlo alla pagina</span>
+</div>
+</div>
+</main>
+<!-- RIGHT PANEL: PROPERTY INSPECTOR FOR TESTO -->
+<aside class="w-[320px] shrink-0 bg-surface-raised flex flex-col shadow-sm select-none z-20 overflow-y-auto">
+<!-- Inspector Header -->
+<div class="h-11 px-4 flex items-center justify-between bg-surface-raised shrink-0">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="font-label-md text-label-md text-text-primary font-bold">Proprietà · Testo</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors" title="Impostazioni avanzate" type="button">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+</button>
+<button class="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors" title="Chiudi ispettore" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<!-- Field Groups Container -->
+<div class="p-4 flex flex-col gap-5">
+<!-- GROUP 1: Contenuto -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-secondary font-bold">Contenuto</span>
+<span class="font-body-sm text-[11px] text-text-secondary">Paragrafi</span>
+</div>
+<!-- Inline RichText Toolbar -->
+<div class="flex items-center gap-0.5 p-1 bg-surface rounded shadow-sm">
+<button class="w-7 h-7 rounded flex items-center justify-center font-bold text-[12px] bg-surface-raised text-primary shadow-sm" title="Grassetto" type="button">
+              B
+            </button>
+<button class="w-7 h-7 rounded flex items-center justify-center italic text-[12px] text-text-secondary hover:bg-surface-raised hover:text-text-primary transition-colors" title="Corsivo" type="button">
+              I
+            </button>
+<button class="w-7 h-7 rounded flex items-center justify-center text-text-secondary hover:bg-surface-raised hover:text-text-primary transition-colors" title="Collegamento" type="button">
+<span class="material-symbols-outlined text-[15px]">link</span>
+</button>
+<button class="w-7 h-7 rounded flex items-center justify-center text-text-secondary hover:bg-surface-raised hover:text-text-primary transition-colors" title="Elenco puntato" type="button">
+<span class="material-symbols-outlined text-[15px]">format_list_bulleted</span>
+</button>
+<button class="w-7 h-7 rounded flex items-center justify-center text-text-secondary hover:bg-surface-raised hover:text-text-primary transition-colors" title="Citazione" type="button">
+<span class="material-symbols-outlined text-[15px]">format_quote</span>
+</button>
+</div>
+<!-- Editable Rich Text Area -->
+<textarea class="w-full p-2.5 bg-surface rounded text-body-sm font-body-sm text-text-primary focus:bg-surface-raised outline-none resize-none leading-relaxed shadow-sm transition-all" rows="4">Scopri la nostra selezione curata di capi essenziali pensati per le giornate estive. Ogni creazione è realizzata con cotone biologico e lino certificato.</textarea>
+</div>
+<div class="h-px bg-surface-container"></div>
+<!-- GROUP 2: Layout -->
+<div class="flex flex-col gap-3.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-secondary font-bold">Layout</span>
+<!-- Alignment Control -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-text-secondary">Allineamento</label>
+<div class="grid grid-cols-3 p-0.5 bg-surface rounded shadow-sm">
+<button class="h-7 rounded flex items-center justify-center bg-surface-raised text-primary shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">format_align_left</span>
+</button>
+<button class="h-7 rounded flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">format_align_center</span>
+</button>
+<button class="h-7 rounded flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">format_align_right</span>
+</button>
+</div>
+</div>
+<!-- Padding Control (Token scale: 1 · 2 · 3 · 4 · 6 · 8) -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-sm text-label-sm text-text-secondary">Spaziatura interna (Padding)</label>
+<span class="font-label-sm text-label-sm text-primary font-bold">16px (T4)</span>
+</div>
+<div class="grid grid-cols-6 p-0.5 bg-surface rounded shadow-sm text-center">
+<button class="h-7 rounded font-label-sm text-label-sm text-text-secondary hover:text-text-primary" type="button">1</button>
+<button class="h-7 rounded font-label-sm text-label-sm text-text-secondary hover:text-text-primary" type="button">2</button>
+<button class="h-7 rounded font-label-sm text-label-sm text-text-secondary hover:text-text-primary" type="button">3</button>
+<button class="h-7 rounded font-label-sm text-label-sm bg-primary text-on-primary font-bold shadow-sm" type="button">4</button>
+<button class="h-7 rounded font-label-sm text-label-sm text-text-secondary hover:text-text-primary" type="button">6</button>
+<button class="h-7 rounded font-label-sm text-label-sm text-text-secondary hover:text-text-primary" type="button">8</button>
+</div>
+</div>
+<!-- Margin Control (Token scale: 0 · 2 · 4 · 6 · 8) -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-sm text-label-sm text-text-secondary">Spaziatura esterna (Margin)</label>
+<span class="font-label-sm text-label-sm text-primary font-bold">8px (T2)</span>
+</div>
+<div class="grid grid-cols-5 p-0.5 bg-surface rounded shadow-sm text-center">
+<button class="h-7 rounded font-label-sm text-label-sm text-text-secondary hover:text-text-primary" type="button">0</button>
+<button class="h-7 rounded font-label-sm text-label-sm bg-primary text-on-primary font-bold shadow-sm" type="button">2</button>
+<button class="h-7 rounded font-label-sm text-label-sm text-text-secondary hover:text-text-primary" type="button">4</button>
+<button class="h-7 rounded font-label-sm text-label-sm text-text-secondary hover:text-text-primary" type="button">6</button>
+<button class="h-7 rounded font-label-sm text-label-sm text-text-secondary hover:text-text-primary" type="button">8</button>
+</div>
+</div>
+</div>
+<div class="h-px bg-surface-container"></div>
+<!-- GROUP 3: Aspetto -->
+<div class="flex flex-col gap-3.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-secondary font-bold">Aspetto</span>
+<!-- Corner Radius Segmented Control -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-text-secondary">Raggio angoli</label>
+<div class="grid grid-cols-4 p-0.5 bg-surface rounded shadow-sm text-center">
+<button class="h-7 rounded font-label-sm text-label-sm bg-primary text-on-primary font-bold shadow-sm" type="button">sm</button>
+<button class="h-7 rounded font-label-sm text-label-sm text-text-secondary hover:text-text-primary" type="button">md</button>
+<button class="h-7 rounded font-label-sm text-label-sm text-text-secondary hover:text-text-primary" type="button">lg</button>
+<button class="h-7 rounded font-label-sm text-label-sm text-text-secondary hover:text-text-primary" type="button">full</button>
+</div>
+</div>
+<!-- Color Tokens (Strict Named Tokens Swatches) -->
+<div class="flex flex-col gap-2">
+<label class="font-label-sm text-label-sm text-text-secondary">Colore testo</label>
+<div class="grid grid-cols-2 gap-2">
+<!-- Token 1: Selected (Testo #1A1C1C) -->
+<div class="flex items-center gap-2 p-1.5 rounded bg-surface shadow-sm cursor-pointer">
+<span class="w-4 h-4 rounded-full bg-text-primary shadow-sm shrink-0"></span>
+<span class="font-label-sm text-label-sm text-text-primary font-bold truncate">Testo</span>
+</div>
+<!-- Token 2: Text Secondary -->
+<div class="flex items-center gap-2 p-1.5 rounded bg-surface-container-low hover:bg-surface shadow-sm cursor-pointer transition-colors">
+<span class="w-4 h-4 rounded-full bg-text-secondary shrink-0"></span>
+<span class="font-label-sm text-label-sm text-text-secondary truncate">Secondario</span>
+</div>
+<!-- Token 3: Primary Accent -->
+<div class="flex items-center gap-2 p-1.5 rounded bg-surface-container-low hover:bg-surface shadow-sm cursor-pointer transition-colors">
+<span class="w-4 h-4 rounded-full bg-primary shrink-0"></span>
+<span class="font-label-sm text-label-sm text-text-secondary truncate">Primario</span>
+</div>
+<!-- Token 4: Error -->
+<div class="flex items-center gap-2 p-1.5 rounded bg-surface-container-low hover:bg-surface shadow-sm cursor-pointer transition-colors">
+<span class="w-4 h-4 rounded-full bg-error shrink-0"></span>
+<span class="font-label-sm text-label-sm text-text-secondary truncate">Errore</span>
+</div>
+</div>
+</div>
+<!-- Component Metadata & Hint -->
+<div class="mt-2 p-3 rounded bg-surface-container-low flex items-start gap-2 shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-text-secondary mt-0.5">info</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-text-primary font-semibold">Salvataggio continuo</span>
+<p class="font-body-sm text-[11px] text-text-secondary leading-tight mt-0.5">
+                Le modifiche alle proprietà vengono sincronizzate automaticamente nella sessione attiva.
+              </p>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</div></main></div></body></html>

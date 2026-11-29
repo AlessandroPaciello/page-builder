@@ -2,7 +2,7 @@
 name: "Page Builder Design System"
 description: "Design system enterprise/e-commerce generato da Penpot: token → primitive accessibili → blocchi editor → composizioni di prodotto."
 status: final
-updated: 2026-07-26
+updated: 2026-11-29
 sources:
   - "_bmad-output/initiative-page-builder/spec-page-builder/SPEC.md"
   - "_bmad-output/initiative-page-builder/spec-page-builder/design-system.md"
@@ -83,7 +83,7 @@ Struttura attesa (valori reali da Penpot):
 
 ## Layout & Spacing
 
-Scala 4px-based (`spacing`) che pilota sia lo stile sia le opzioni dei campi Puck (spacing/radius) — vincolo esplicito da CAP-4: una modifica ai token si propaga sia agli stili sia ai menu dei blocchi. L'editor usa una griglia a 3 colonne fisse (struttura pagine / canvas / proprietà blocco) — [ASSUMPTION], da validare con un wireframe. Il render pubblico segue invece un layout fluido responsive (mobile/tablet/desktop), scollegato dalla griglia fissa dell'editor.
+Scala 4px-based (`spacing`) che pilota sia lo stile sia le opzioni dei campi Puck (spacing/radius) — vincolo esplicito da CAP-4: una modifica ai token si propaga sia agli stili sia ai menu dei blocchi. L'editor usa una griglia a 3 colonne fisse sotto una TopBar a riga singola: pannello sinistro ~280px (tab "Blocchi" | "Struttura"), canvas fluido su `surface`, pannello "Proprietà" ~320px — validato con i mock Stitch del 2026-11-29 (vedi § Components, riferimenti visivi). Il render pubblico segue invece un layout fluido responsive (mobile/tablet/desktop), scollegato dalla griglia fissa dell'editor.
 
 ## Elevation & Depth
 
@@ -105,7 +105,24 @@ Catalogo ereditato 1:1 da [design-system.md](../spec-page-builder/design-system.
 | PageList | tabella densa con colonna azioni a menu | righe compatte, molte righe visibili senza scroll eccessivo | default / empty (illustrazione+CTA per Editor, messaggio neutro per Cliente) / riga in azione (es. archiviazione in corso) |
 | VersionList | lista verticale con versione corrente evidenziata | badge posizione + timestamp + autore per riga | corrente (PUBLISHED, evidenziata) / storiche (DRAFT, azione rollback) / vuota (una sola versione, rollback disabilitato) |
 
-Riferimenti visivi (mockup HTML, struttura/densità reali — colori ancora placeholder): [PageList](./mockups/key-pagelist.html), [Editor canvas con TopBar/blocchi Puck](./mockups/key-editor-canvas.html), [dialog di conferma](./mockups/key-publish-dialog.html), [storefront pubblico](./mockups/key-storefront.html). Su conflitto tra mock e questo file, questo file vince sempre.
+Chrome dell'editor Puck (dai mock Stitch del 2026-11-29; si realizza con composition + `overrides` di Puck, temato via `--puck-*` mappate sui token):
+
+| Componente | Anatomia | Sizing/densità | Stati visivi |
+|---|---|---|---|
+| BlockPalette (tab "Blocchi") | ricerca "Cerca blocchi…" + categorie collassabili (Layout, Contenuto, Sezioni, Commerce); riga = grip + icona + nome; le sezioni portano lucchetto + chip "Bloccata" | righe dense ~32px | default / hover / in trascinamento |
+| StructureTree (tab "Struttura") | albero Pagina → sezioni → slot (contatore `n/max`) → blocchi | righe dense, indentazione per livello | selezionato / bloccato (lucchetto + testo) / in spostamento da tastiera (riga evidenziata + linea di inserimento) |
+| PropertiesPanel | titolo "Proprietà · [blocco]" + gruppi Contenuto / Layout / Aspetto; **nessun pulsante di salvataggio** (lo stato vive nella TopBar) | ~320px | blocco libero (tutti i gruppi) / sezione (avviso "struttura bloccata" + soli campi content + gruppo Slot) |
+| TokenSegmentedField | controllo segmentato con opzioni = nomi token (spaziatura `1·2·3·4·6·8`, raggio `sm·md·lg·full`); colore = campioni token **con nome**, mai hex libero né slider | altezza ~28px | selezionato (primary) / default |
+| CanvasSelection | outline primary + chip col nome del blocco + action bar (Trascina, Duplica, Elimina) | chip/action bar compatte | hover (outline sottile neutro) / selezionato / focus da tastiera (anello doppio spesso, distinto dalla selezione) |
+| SectionLockChip | lucchetto + "Struttura bloccata" | chip compatto sul bordo della sezione | unico stato |
+| SlotDropTarget | bordo tratteggiato + contatore "Azioni · 2 di 3" + messaggio inline | dentro la sezione | idle / rilascio valido (linea di inserimento + "Rilascia qui · posizione n") / rifiutato (feedback-error: "X non è ammesso in Azioni. Ammessi: …") / pieno (feedback-warning: "Slot pieno: massimo n elementi") |
+| KeyboardMoveBar | banner annuncio in alto ("[blocco] afferrato. Posizione n di m nello slot …") + barra tasti in basso (← → Sposta · Invio Conferma · Esc Annulla · Tab Esci) | sopra il canvas | attivo solo in modalità sposta |
+
+Riferimenti visivi:
+- Editor (mock Stitch 2026-11-29, valori dal design system "Page Builder Design System" caricato da [stitch-DESIGN.md](./mockups/stitch-DESIGN.md)): [canvas e pannello proprietà](./mockups/key-editor-canvas-v2.html), [sezione bloccata e stati dello slot](./mockups/key-editor-slot-stati.html), [spostamento da tastiera](./mockups/key-editor-sposta-tastiera.html), [editor Cliente solo contenuti](./mockups/key-editor-cliente.html). Progetto Stitch: "Puck Pagebuilder UI Design". Limiti noti dei mock: icone Material Symbols (nel codice si usa lucide), palette derivata da Stitch con varianti non presenti in Penpot (es. `primary` scurito a `#005136` nei bottoni), foto generate con artefatti.
+- Altri: [PageList](./mockups/key-pagelist.html), [dialog di conferma](./mockups/key-publish-dialog.html), [storefront pubblico](./mockups/key-storefront.html). [key-editor-canvas.html](./mockups/key-editor-canvas.html) è superato dai mock Stitch.
+
+Su conflitto tra mock e questo file, questo file vince sempre.
 
 ## Do's and Don'ts
 
