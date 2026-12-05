@@ -1,0 +1,22 @@
+# Configurazione di gitleaks (https://github.com/gitleaks/gitleaks).
+# Usata dal job `secrets` della CI e dall'hook pre-commit di lefthook.
+# Il repo è privato su piano Free: il secret scanning di GitHub non c'è,
+# questo è l'unico controllo dei segreti.
+
+title = "page-builder"
+
+# Tutte le regole standard di gitleaks; qui sotto solo le eccezioni.
+[extend]
+useDefault = true
+
+# Eccezione per percorso: vale per tutte le regole, solo su questo file.
+# _bmad/_config/files-manifest.csv è scritto dall'installer di BMAD e
+# rigenerato a ogni installazione/aggiornamento: la colonna `hash` contiene
+# lo SHA-256 dei file installati, che la regola `generic-api-key` scambia
+# per chiavi. Non è un file che si modifica a mano.
+[[allowlists]]
+description = "Manifest dell'installer BMAD: la colonna hash contiene SHA-256 dei file"
+paths = ['''^_bmad/_config/files-manifest\.csv$''']
+
+# Falsi positivi su una singola riga (impronta commit:file:regola:riga):
+# vanno in .gitleaksignore, non qui.

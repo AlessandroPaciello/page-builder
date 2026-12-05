@@ -35,3 +35,7 @@ Riscrittura greenfield full-TypeScript del page builder (Next.js + Turborepo, wo
 - I percorsi v6 (`_bmad-output/planning-artifacts/`, `_bmad-output/implementation-artifacts/`) non esistono più: il contenuto è in `initiative-page-builder/`.
 
 <!-- /bmad:context -->
+
+## Controllo dei segreti
+
+- gitleaks è l'unico controllo dei segreti (repo privato, piano Free): gate nel job `secrets` della CI, hook pre-commit con lefthook. Un falso positivo va in `.gitleaksignore` o nell'allowlist di `.gitleaks.toml`, con il perché; mai `--no-verify` come abitudine. Dettagli: README, sezione "Controllo dei segreti".

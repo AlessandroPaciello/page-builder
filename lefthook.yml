@@ -1,0 +1,17 @@
+# Hook git gestiti da lefthook (installati da `pnpm install` con il postinstall di
+# lefthook, abilitato in pnpm-workspace.yaml → allowBuilds; non in CI).
+# Vedi README, sezione "Controllo dei segreti".
+
+pre-commit:
+  commands:
+    # Cerca segreti nelle modifiche in stage, con .gitleaks.toml e
+    # .gitleaksignore. Senza gitleaks nel PATH avvisa e lascia passare:
+    # il controllo che conta è il job `secrets` della CI.
+    gitleaks:
+      run: |
+        if ! command -v gitleaks >/dev/null 2>&1; then
+          echo "AVVISO: gitleaks non è installato, controllo dei segreti saltato."
+          echo "Installalo: https://github.com/gitleaks/gitleaks#installing"
+          exit 0
+        fi
+        gitleaks git --staged --redact --no-banner --verbose

@@ -1,0 +1,7 @@
+# Falsi positivi di gitleaks, uno per riga: impronta commit:file:regola:riga
+# (campo Fingerprint di `gitleaks git --redact -f json`). Ogni voce ha un
+# commento che dice perché non è un segreto.
+
+# Comando di esempio del collaudo con il segnaposto `<token-collaudo>`
+# (PENPOT_MCP_TOKEN=<token-collaudo> ...), non un token vero.
+1a4a6ea92e340724871f48cba1d0bd67ca9f2712:packages/scripts/collaudo/README.md:generic-api-key:41
