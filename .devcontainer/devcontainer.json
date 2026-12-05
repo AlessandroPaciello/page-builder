@@ -25,6 +25,15 @@
     "./hardening"
   ],
   "containerEnv": {
+    // Identità git: VS Code copia il ~/.gitconfig dell'host nel container a
+    // ogni avvio (dev.containers.copyGitConfig). Con GIT_CONFIG_GLOBAL git
+    // legge come config globale SOLO questo file (volume page-builder-git) e
+    // ignora sia ~/.gitconfig sia ~/.config/git/config: nessuna identità
+    // dell'host. user.useConfigOnly (postStartCommand) rifiuta i commit senza
+    // identità esplicita; si imposta una volta con
+    //   git config --global user.name "..." && git config --global user.email "..."
+    // (o --local per il solo repo).
+    "GIT_CONFIG_GLOBAL": "/home/vscode/.config/devcontainer-git/config",
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
     "OPENCHAMBER_HOST": "0.0.0.0",
     "OPENCHAMBER_ALLOW_UNAUTHENTICATED_LAN": "true"
@@ -33,6 +42,14 @@
     "opencode-port": "opencode service set port 49384",
     "openchamber-shared-service": "f=~/.config/openchamber/settings.json; mkdir -p ~/.config/openchamber; [ -f $f ] || echo '{}' > $f; jq '.useGlobalOpenCodeService = true' $f > $f.tmp && mv $f.tmp $f",
     "openchamber-plugin": "f=~/.config/opencode/opencode.json; p=$HOME/.config/openchamber/plugins/openchamber; mkdir -p ~/.config/opencode; [ -f $f ] || echo '{}' > $f; jq --arg p $p '.plugins = ((.plugins // []) - [$p] + [$p])' $f > $f.tmp && mv $f.tmp $f"
+  },
+  // A ogni avvio, idempotente: commit rifiutati senza identità configurata e
+  // credenziali GitHub da gh (il credential helper di VS Code stava nel
+  // ~/.gitconfig dell'host, che git non legge più). Se gh non è autenticato,
+  // `gh auth login` e poi `gh auth setup-git`.
+  "postStartCommand": {
+    "git-identity": "git config --global user.useConfigOnly true",
+    "git-credentials": "gh auth status >/dev/null 2>&1 && gh auth setup-git || echo 'gh non autenticato: esegui gh auth login, poi gh auth setup-git'"
   },
   "otherPortsAttributes": {
     "onAutoForward": "ignore"

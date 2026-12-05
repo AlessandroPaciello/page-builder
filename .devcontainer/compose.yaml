@@ -22,6 +22,9 @@ services:
       - opencode-config:/home/vscode/.config/opencode
       - openchamber:/home/vscode/.config/openchamber
       - claude:/home/vscode/.claude
+      # Config git globale del container (GIT_CONFIG_GLOBAL in devcontainer.json):
+      # sopravvive ai rebuild, non viene dall'host.
+      - git:/home/vscode/.config/devcontainer-git
     depends_on:
       - postgres
 
@@ -73,3 +76,5 @@ volumes:
     name: page-builder-openchamber
   claude:
     name: page-builder-claude
+  git:
+    name: page-builder-git
