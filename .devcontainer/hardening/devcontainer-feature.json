@@ -1,0 +1,6 @@
+{
+  "id": "hardening",
+  "version": "1.0.0",
+  "name": "Isolamento",
+  "description": "Prepara le cartelle dei volumi per l'utente del container e toglie sudo"
+}

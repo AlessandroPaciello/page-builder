@@ -79,3 +79,6 @@ temp
 
 # screenshot del pannello browser (artefatti di sessione)
 .openchamber/
+
+# backup che OpenChamber scrive quando modifica opencode.json
+*.openchamber.backup

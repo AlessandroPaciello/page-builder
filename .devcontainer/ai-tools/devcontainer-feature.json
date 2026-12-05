@@ -17,9 +17,8 @@
     "openchamber": {
       "type": "boolean",
       "default": true,
-      "description": "Installa OpenChamber e lo avvia sulla porta 3000"
+      "description": "Installa OpenChamber e lo avvia sulla porta $OPENCHAMBER_PORT (predefinita 3000)"
     }
   },
-  "installsAfter": ["ghcr.io/devcontainers/features/node"],
-  "postStartCommand": "if command -v openchamber >/dev/null; then openchamber --port 3000; fi"
+  "postStartCommand": "if command -v openchamber >/dev/null; then openchamber --port \"${OPENCHAMBER_PORT:-3000}\"; fi"
 }
