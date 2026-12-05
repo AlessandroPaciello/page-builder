@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+
+<html lang="it"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary": "#4f635a", "primary": "#005136", "on-primary-fixed": "#002113", "feedback-warning": "#8f6c00", "feedback-success": "#2e7d32", "background": "#f6faf5", "tertiary-fixed-dim": "#ffb3ae", "tertiary": "#772f2c", "primary-fixed": "#9df4c8", "on-primary-fixed-variant": "#005236", "outline-variant": "#bec9c0", "surface": "#F3F3F4", "outline": "#6f7a72", "on-primary-container": "#93eabe", "surface-container-highest": "#dfe4de", "surface-container-lowest": "#ffffff", "primary-fixed-dim": "#81d8ad", "error": "#ba1a1a", "surface-container-high": "#e5e9e4", "on-surface": "#181d1a", "primary-container": "#006c49", "on-error-container": "#93000a", "on-secondary-container": "#556960", "on-secondary": "#ffffff", "surface-dim": "#d7dbd6", "secondary-container": "#d1e8dc", "surface-variant": "#dfe4de", "border": "#7A8F85", "feedback-info": "#0a4fa0", "secondary-fixed-dim": "#b6ccc0", "surface-raised": "#FFFFFF", "tertiary-fixed": "#ffdad7", "tertiary-container": "#954642", "on-background": "#181d1a", "on-secondary-fixed-variant": "#374b42", "surface-tint": "#006c49", "surface-container": "#ebefea", "text-primary": "#1A1C1C", "on-tertiary": "#ffffff", "text-secondary": "#3E4942", "surface-bright": "#f6faf5", "inverse-primary": "#81d8ad", "on-tertiary-fixed-variant": "#78302d", "secondary-fixed": "#d1e8dc", "error-container": "#ffdad6", "feedback-error": "#ba1a1a", "on-tertiary-fixed": "#3e0406", "on-secondary-fixed": "#0c1f18", "on-error": "#ffffff", "on-surface-variant": "#3f4943", "surface-container-low": "#f1f5ef", "inverse-surface": "#2d322e", "inverse-on-surface": "#eef2ec", "on-primary": "#ffffff", "on-tertiary-container": "#ffccc8" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-lg": "16px", "space-xs": "4px", "gutter": "16px", "space-sm": "8px", "space-xl": "24px", "space-md": "12px", "margin": "24px" }, "fontFamily": { "headline-lg": ["Manrope"], "headline-md": ["Manrope"], "body-md": ["Manrope"], "headline-sm": ["Manrope"], "label-sm": ["Manrope"], "label-md": ["Manrope"], "body-sm": ["Manrope"] }, "fontSize": { "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "label-sm": ["10px", { "lineHeight": "14px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }] } } } };</script></head><body class="bg-surface font-body-md text-text-primary min-w-[1440px]"><header class="fixed top-0 left-0 right-0 z-50 h-14 bg-surface-raised border-b border-border/40 px-gutter shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-14 w-full flex items-center justify-between"><div class="flex items-center gap-space-md"><div class="w-7 h-7 rounded bg-primary-container flex items-center justify-center text-on-primary font-headline-sm text-headline-sm select-none">P</div><nav class="flex items-center gap-space-xs font-body-sm text-body-sm text-text-secondary" data-active-classes="text-text-primary font-semibold"><a aria-current="page" class="transition-colors text-text-primary font-semibold" data-path="page-builder" href="#">Pagine</a><span class="text-border select-none">›</span><span class="text-text-primary font-semibold select-none">Collezione Estate 2026</span></nav><div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-feedback-info/10 text-feedback-info border border-feedback-info/30 font-label-md text-label-md"><span class="material-symbols-outlined text-[14px]">draft</span><span>Bozza</span></div><div class="flex items-center gap-1.5 font-label-md text-label-md text-feedback-warning"><span class="w-1.5 h-1.5 rounded-full bg-feedback-warning"></span><span>Modifiche non salvate</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center p-0.5 bg-surface-container rounded-lg border border-border/30 gap-0.5"><button class="flex items-center gap-1 px-2.5 py-1 rounded-md font-label-md text-label-md bg-surface-raised text-text-primary shadow-sm border border-border/40" type="button"><span class="material-symbols-outlined text-[16px]">desktop_windows</span><span>Desktop</span></button><button class="flex items-center gap-1 px-2.5 py-1 rounded-md font-label-md text-label-md text-text-secondary hover:text-text-primary transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">tablet</span><span>Tablet</span></button><button class="flex items-center gap-1 px-2.5 py-1 rounded-md font-label-md text-label-md text-text-secondary hover:text-text-primary transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">smartphone</span><span>Mobile</span></button></div><div class="flex items-center gap-2 px-2.5 py-1 bg-surface-container rounded-md border border-border/30 font-label-md text-label-md text-text-primary"><button class="text-text-secondary hover:text-text-primary font-bold" type="button">−</button><span class="select-none font-semibold">100%</span><button class="text-text-secondary hover:text-text-primary font-bold" type="button">+</button></div></div><div class="flex items-center gap-space-sm"><div class="flex items-center gap-0.5 text-text-secondary border-r border-border/30 pr-space-sm"><button class="p-1.5 rounded hover:bg-surface hover:text-text-primary text-text-secondary transition-colors" title="Annulla" type="button"><span class="material-symbols-outlined text-[18px]">undo</span></button><button class="p-1.5 rounded hover:bg-surface hover:text-text-primary text-text-secondary transition-colors" title="Ripeti" type="button"><span class="material-symbols-outlined text-[18px]">redo</span></button></div><button class="px-3 py-1.5 font-label-md text-label-md font-semibold rounded-md border border-border/60 text-text-primary hover:bg-surface transition-colors" type="button">Anteprima</button><button class="px-3 py-1.5 font-label-md text-label-md font-semibold rounded-md border border-border/60 text-text-primary hover:bg-surface transition-colors" type="button">Salva</button><button class="px-4 py-1.5 font-label-md text-label-md font-semibold rounded-md bg-primary-container text-on-primary hover:bg-primary transition-colors shadow-sm flex items-center gap-1.5" type="button"><span class="material-symbols-outlined text-[16px]">publish</span><span>Pubblica</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><div class=""><main class="relative pt-14 bg-surface min-h-screen"><div class="flex flex-col w-full font-body-md text-text-primary">
+<div class="flex h-[calc(100vh-3.5rem)] w-full overflow-hidden select-none">
+<!-- PANNELLO SINISTRO (Struttura ad Albero & Componenti) -->
+<aside class="w-[280px] flex-shrink-0 bg-surface-raised border-r border-border/40 flex flex-col justify-between h-full z-20">
+<div class="flex flex-col flex-1 min-h-0">
+<!-- Schede Pannello Sinistro -->
+<div class="flex items-center border-b border-border/30 bg-surface-raised px-2">
+<button class="py-2.5 px-4 font-label-md text-label-md text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1.5 border-b-2 border-transparent" type="button">
+<span class="material-symbols-outlined text-[15px]">widgets</span>
+<span>Blocchi</span>
+</button>
+<button class="py-2.5 px-4 font-label-md text-label-md text-primary font-semibold border-b-2 border-primary flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[15px]">account_tree</span>
+<span>Struttura</span>
+</button>
+</div>
+<!-- Albero Gerarchico Puck -->
+<div class="p-3 overflow-y-auto flex-1 min-h-0">
+<div class="text-[11px] font-semibold text-text-secondary uppercase tracking-wider px-2 py-1 flex items-center justify-between">
+<span>Gerarchia Elementi</span>
+<span class="material-symbols-outlined text-[14px]">unfold_more</span>
+</div>
+<div class="mt-2 space-y-0.5 relative font-body-sm text-body-sm">
+<!-- Livello 1: Radice Pagina -->
+<div class="flex items-center gap-1.5 px-2 py-1.5 rounded-md hover:bg-surface text-text-primary font-medium cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-[16px] text-text-secondary">expand_more</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary">web</span>
+<span class="truncate">Pagina</span>
+</div>
+<!-- Contenuto Pagina (con linea guida verticale) -->
+<div class="pl-4 ml-3 border-l border-border/40 space-y-1">
+<!-- Nodo Selezionato: Hero collezione -->
+<div class="relative group">
+<div class="flex items-center justify-between py-1.5 px-2 rounded-md bg-secondary-container/50 border-l-2 border-primary text-primary font-medium cursor-pointer shadow-xs">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-primary">expand_more</span>
+<span class="material-symbols-outlined text-[16px] text-primary">view_headline</span>
+<span class="truncate">Hero collezione</span>
+</div>
+<div class="flex items-center gap-1 flex-shrink-0">
+<span class="material-symbols-outlined text-[13px] text-primary" title="Struttura bloccata">lock</span>
+<span class="px-1.5 py-0.2 rounded-sm bg-surface-raised text-[10px] font-semibold text-primary border border-primary/30">Bloccata</span>
+</div>
+</div>
+<!-- Sotto-albero: Slot Azioni -->
+<div class="pl-4 ml-3 border-l border-border/40 mt-1 space-y-0.5">
+<div class="flex items-center justify-between py-1 px-1.5 rounded hover:bg-surface text-text-secondary cursor-pointer">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[15px] text-text-secondary">expand_more</span>
+<span class="material-symbols-outlined text-[15px] text-secondary">folder_open</span>
+<span class="text-text-primary font-medium truncate">Azioni</span>
+</div>
+<span class="text-[10px] font-semibold px-1 rounded bg-surface-container text-text-secondary border border-border/30">2/3</span>
+</div>
+<!-- Figli di Slot Azioni -->
+<div class="pl-4 ml-2.5 border-l border-border/40 space-y-0.5">
+<div class="flex items-center justify-between py-1 px-1.5 rounded hover:bg-surface text-text-secondary cursor-pointer">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[14px] text-text-secondary">smart_button</span>
+<span class="truncate text-text-primary">Pulsante ("Scopri la coll...")</span>
+</div>
+</div>
+<div class="flex items-center justify-between py-1 px-1.5 rounded hover:bg-surface text-text-secondary cursor-pointer">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[14px] text-text-secondary">smart_button</span>
+<span class="truncate text-text-primary">Pulsante ("Vedi i saldi")</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Nodo: Griglia prodotti -->
+<div class="flex items-center justify-between py-1.5 px-2 rounded-md hover:bg-surface text-text-primary cursor-pointer transition-colors">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-text-secondary">chevron_right</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary">grid_view</span>
+<span class="truncate">Griglia prodotti</span>
+</div>
+<span class="text-[10px] text-text-secondary">4 item</span>
+</div>
+<!-- Nodo: Testo -->
+<div class="flex items-center justify-between py-1.5 px-2 rounded-md hover:bg-surface text-text-primary cursor-pointer transition-colors">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-text-secondary">horizontal_rule</span>
+<span class="material-symbols-outlined text-[16px] text-text-secondary">title</span>
+<span class="truncate">Testo</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Barra di stato inferiore del Pannello Sinistro -->
+</aside>
+<!-- AREA CENTRALE: Canvas di Montaggio Puck -->
+<section class="flex-1 bg-surface overflow-y-auto p-6 relative flex flex-col items-center">
+<!-- Cornice Pagina Negozio (1000px desktop width) -->
+<div class="w-full max-w-[800px] mx-auto bg-surface-raised rounded-md shadow-[0_1px_3px_0_rgba(26,28,28,0.12)] border border-border/30 flex flex-col overflow-hidden mb-8 box-border">
+<!-- HEADER CONSUMER VETRINA (AURA STUDIOS) -->
+<header class="w-full border-b border-border/30 px-6 py-3 bg-surface-raised flex items-center justify-between">
+<div class="flex items-center gap-6">
+<span class="font-headline-sm text-headline-sm font-semibold tracking-wider text-text-primary">AURA STUDIOS</span>
+<nav class="flex items-center gap-4 font-body-sm text-body-sm text-text-secondary">
+<a class="text-text-primary font-medium hover:text-primary transition-colors" href="#">Nuovi Arrivi</a>
+<a class="hover:text-text-primary transition-colors" href="#">Donna</a>
+<a class="hover:text-text-primary transition-colors" href="#">Uomo</a>
+<a class="hover:text-text-primary transition-colors" href="#">Accessori</a>
+<span class="text-tertiary font-semibold">Saldi</span>
+</nav>
+</div>
+<div class="flex items-center gap-3 text-text-primary">
+<button class="flex items-center gap-1 font-label-md text-label-md text-text-secondary hover:text-text-primary" type="button">
+<span class="material-symbols-outlined text-[16px]">search</span>
+<span>Cerca</span>
+</button>
+<div class="flex items-center gap-1 font-label-md text-label-md border-l border-border/30 pl-3 text-text-primary">
+<span class="material-symbols-outlined text-[16px]">shopping_bag</span>
+<span>Carrello (0)</span>
+</div>
+</div>
+</header>
+<!-- SEZIONE HERO: SELEZIONATA NEL CANVAS -->
+<div class="relative m-4 rounded-md border-2 border-primary bg-surface-raised overflow-visible">
+<!-- Puck Control Bar (Overlay superiore del blocco selezionato) -->
+<div class="absolute -top-7 left-[-2px] right-[-2px] flex items-center justify-between bg-primary text-on-primary px-3 py-1 rounded-t-md text-xs font-semibold shadow-xs z-30">
+<div class="flex items-center gap-2">
+<span class="flex items-center gap-1 bg-surface-raised/20 px-1.5 py-0.5 rounded text-[11px]">
+<span class="material-symbols-outlined text-[13px]">view_headline</span>
+Hero collezione
+</span>
+<span class="flex items-center gap-1 bg-surface-raised/20 text-on-primary px-1.5 py-0.5 rounded text-[11px]">
+<span class="material-symbols-outlined text-[13px]">lock</span>
+Struttura bloccata
+</span>
+</div>
+<!-- Toolbar azioni Puck -->
+<div class="flex items-center gap-1.5 text-on-primary">
+<button class="flex items-center gap-1 hover:bg-surface-raised/20 px-2 py-0.5 rounded transition-colors text-[11px]" title="Trascina per riordinare la sezione" type="button">
+<span class="material-symbols-outlined text-[14px]">drag_indicator</span>
+<span>Trascina</span>
+</button>
+<button class="flex items-center gap-1 hover:bg-surface-raised/20 px-2 py-0.5 rounded transition-colors text-[11px]" title="Informazioni vincoli strutturali" type="button">
+<span class="material-symbols-outlined text-[14px]">info</span>
+<span>Informazioni</span>
+</button>
+</div>
+</div>
+<!-- Contenuto Effettivo del Blocco Hero -->
+<div class="grid grid-cols-12 gap-5 p-6 items-center bg-surface-container-low">
+<div class="col-span-7 space-y-3">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">wb_sunny</span>
+<span>Collezione Estate 2026</span>
+</div>
+<h1 class="font-headline-lg text-[26px] leading-tight font-semibold text-text-primary">
+Estate Mediterranea 2026
+</h1>
+<p class="font-body-md text-body-md text-text-secondary max-w-lg leading-relaxed text-[13px]">
+Capi leggeri in lino naturale, tonalità terrose e silhouette senza tempo per la stagione calda.
+</p>
+<!-- ZONA SLOT PUCK: Azioni (Stato Drop Invalido con bordo tratteggiato rosso e fondo tenue) -->
+<div class="pt-1">
+<div class="p-3 rounded-lg border-2 border-dashed border-feedback-error bg-feedback-error/5 relative transition-all">
+<!-- Header del Puck Slot Dropzone -->
+<div class="flex items-center justify-between mb-2.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-raised border border-feedback-error/40 text-[11px] font-semibold text-feedback-error shadow-xs">
+<span class="material-symbols-outlined text-[13px] text-feedback-error">folder_open</span>
+<span>Azioni · 2 di 3 elementi</span>
+</span>
+<span class="text-[11px] text-feedback-error font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">block</span>
+Slot con restrizione
+</span>
+</div>
+<!-- Elementi correnti nello Slot -->
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="bg-primary hover:bg-primary-container text-on-primary px-4 py-2 rounded-md font-body-sm text-body-sm font-semibold shadow-xs flex items-center gap-1.5 transition-colors" type="button">
+<span>Scopri la collezione</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</button>
+<button class="bg-surface-raised border border-border text-text-primary hover:bg-surface px-4 py-2 rounded-md font-body-sm text-body-sm font-semibold transition-colors" type="button">
+Vedi i saldi
+</button>
+</div>
+<!-- STATO DI COLLISIONE E RIGETTO DRAG & DROP -->
+<div class="mt-3 border border-feedback-error/40 bg-surface-raised rounded-md p-2.5 flex items-center justify-between text-feedback-error transition-all shadow-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-feedback-error">cancel</span>
+<span class="font-body-sm text-body-sm font-medium text-feedback-error">
+<strong>Griglia prodotti</strong> non è ammesso in Azioni. Ammessi: <em>Pulsante</em>, <em>Link</em>
+</span>
+</div>
+<span class="text-[10px] font-semibold uppercase tracking-wider bg-feedback-error/10 text-feedback-error px-2 py-0.5 rounded border border-feedback-error/30 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">block</span>
+Non consentito
+</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Immagine Hero -->
+<div class="col-span-5 h-[280px] rounded-lg overflow-hidden border border-border/30 relative shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Lookbook Estate 2026" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBEL41MlxC4KO9J0bg3BfmRqnkkFP9P1RdVS7ZGa38_qeGd4jcnAonLyGcm1mzzGramy7A7eQBni0VvlWgSltcY-5ssz1hpqGdWNLRxVOiF6Op5J5kuhI-ejg7uqTKCg49gjULxuM6gYGRMUtshCimdyXsVl4mhdA0Q0-pVQZwMR9uiSvC_eJ2oIQciFi-P9iC_FsddOWE92IxDDvcMXIi0D32hP8dDTVCmudtcIESom9y1GC-M7yPCrN1FGyb5AeA"/>
+<div class="absolute bottom-2.5 left-2.5 bg-surface-raised/90 backdrop-blur-sm px-2 py-0.5 rounded text-[11px] font-medium text-text-primary border border-border/30 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">photo_camera</span>
+Lookbook Estate '26
+</div>
+</div>
+</div>
+</div>
+<!-- CARD LEGENDA COMPATTA: ALTRI STATI DELLO SLOT -->
+<div class="p-4 mx-4 mb-4 rounded-lg bg-surface-raised border border-border/40 shadow-xs">
+<div class="flex items-center gap-2 mb-3 pb-2 border-b border-border/20">
+<span class="material-symbols-outlined text-[16px] text-primary">tune</span>
+<span class="font-label-md text-label-md font-semibold text-text-primary uppercase tracking-wider">Altri stati dello slot Azioni</span>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<!-- Esempio A: Slot pieno 3 di 3 con warning -->
+<div class="p-3 rounded-md border border-border/30 bg-surface-container-low flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-raised border border-border/40 text-[10px] font-semibold text-text-primary">
+<span class="material-symbols-outlined text-[12px] text-secondary">folder</span>
+<span>Azioni · 3 di 3</span>
+</span>
+<span class="text-[10px] font-semibold text-feedback-warning uppercase tracking-wider bg-feedback-warning/10 px-1.5 py-0.5 rounded border border-feedback-warning/30">Pieno</span>
+</div>
+<div class="flex items-center gap-1.5 mb-2">
+<span class="px-2.5 py-1 rounded bg-primary text-on-primary text-[11px] font-semibold">Scopri</span>
+<span class="px-2.5 py-1 rounded bg-surface-raised border border-border text-text-primary text-[11px] font-semibold">Saldi</span>
+<span class="px-2.5 py-1 rounded bg-surface-raised border border-border text-text-primary text-[11px] font-semibold">Contatti</span>
+</div>
+</div>
+<div class="p-2 rounded bg-surface-raised border border-feedback-warning/40 flex items-center gap-1.5 text-feedback-warning text-[11px]">
+<span class="material-symbols-outlined text-[14px] flex-shrink-0">warning</span>
+<span class="font-medium">Slot pieno: massimo 3 elementi</span>
+</div>
+</div>
+<!-- Esempio B: Hover valido con linea verde di inserimento -->
+<div class="p-3 rounded-md border border-primary/40 bg-surface-container-low flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-raised border border-primary/40 text-[10px] font-semibold text-primary">
+<span class="material-symbols-outlined text-[12px] text-primary">add_circle</span>
+<span>Hover valido</span>
+</span>
+<span class="text-[10px] font-semibold text-primary uppercase tracking-wider bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20">Rilascio valido</span>
+</div>
+<div class="flex items-center gap-1.5 mb-2 relative py-1">
+<span class="px-2.5 py-1 rounded bg-primary text-on-primary text-[11px] font-semibold">Scopri</span>
+<div class="flex flex-col items-center justify-center px-0.5">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+<div class="w-0.5 h-6 bg-primary"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+<span class="px-2.5 py-1 rounded bg-surface-raised border border-border text-text-primary text-[11px] font-semibold">Saldi</span>
+</div>
+</div>
+<div class="p-2 rounded bg-primary/10 border border-primary/30 flex items-center gap-1.5 text-primary text-[11px]">
+<span class="material-symbols-outlined text-[14px] flex-shrink-0">check_circle</span>
+<span class="font-medium">Rilascia qui · posizione 3 (Pulsante / Link)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- CARD GHOST TRASCINATA (Simulazione cursore Puck con divieto di rilascio) -->
+<div class="absolute top-[280px] left-[490px] pointer-events-none z-50 transform rotate-1 scale-105 shadow-[0_8px_24px_rgba(26,28,28,0.20)]">
+<div class="bg-surface-raised border-2 border-feedback-error rounded-md p-2.5 flex items-center gap-2.5 w-64">
+<div class="w-8 h-8 rounded bg-feedback-error/10 text-feedback-error flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">grid_view</span>
+</div>
+<div class="flex-1 min-w-0">
+<span class="font-body-sm text-body-sm font-semibold text-text-primary block truncate">Griglia prodotti</span>
+<span class="text-[11px] text-feedback-error font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">block</span>
+Rilascio non valido
+</span>
+</div>
+</div>
+</div>
+</section>
+<!-- PANNELLO DESTRO: Inspector Proprietà Puck -->
+<aside class="w-[320px] flex-shrink-0 bg-surface-raised border-l border-border/40 flex flex-col h-full overflow-y-auto z-20">
+<!-- Intestazione Pannello -->
+<div class="px-4 py-3 border-b border-border/30 flex items-center justify-between bg-surface-raised sticky top-0 z-10">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">tune</span>
+<span class="font-headline-sm text-headline-sm text-text-primary">Proprietà · Hero collezione</span>
+</div>
+<button class="text-text-secondary hover:text-text-primary" title="Chiudi ispettore" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Avviso Vincolo di Struttura Bloccata -->
+<div class="m-4 p-3 bg-surface-container border border-border/40 rounded-md flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-primary flex-shrink-0 mt-0.5">lock</span>
+<p class="font-body-sm text-body-sm text-text-secondary leading-snug">La struttura di questa sezione è <strong>bloccata</strong>. Puoi modificare solo i contenuti e gli slot.</p>
+</div>
+<!-- Form Campi di Contenuto Puck -->
+<div class="px-4 space-y-4">
+<!-- Campo: Titolo -->
+<div class="space-y-1.5">
+<label class="font-label-md text-label-md text-text-secondary block font-semibold">Titolo Sezione</label>
+<input class="w-full px-3 py-1.5 rounded-md border border-border text-text-primary font-body-sm text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-surface-raised" type="text" value="Estate Mediterranea 2026"/>
+</div>
+<!-- Campo: Sottotitolo -->
+<div class="space-y-1.5">
+<label class="font-label-md text-label-md text-text-secondary block font-semibold">Sottotitolo</label>
+<textarea class="w-full px-3 py-1.5 rounded-md border border-border text-text-primary font-body-sm text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-surface-raised resize-none leading-relaxed" rows="3">Capi leggeri in lino naturale, tonalità terrose e silhouette senza tempo per la stagione calda.</textarea>
+</div>
+<!-- Campo: Immagine Hero -->
+<div class="space-y-1.5">
+<label class="font-label-md text-label-md text-text-secondary block font-semibold">Immagine Principale</label>
+<div class="p-2.5 rounded-md border border-border/50 bg-surface-container-low flex items-center gap-3">
+<div class="w-14 h-12 rounded border border-border/40 overflow-hidden flex-shrink-0 bg-surface-raised">
+<img class="w-full h-full object-cover" data-alt="Miniature crop thumbnail showing Mediterranean summer editorial fashion lookbook aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9vWsgn0mSJC9Z1W4xkyrKTsRfFIp32Ccy1m3hu3bPe2iZlZwDSHYHbRNZTr2uS9c5vrTi4sZIx3rlQhzaVg-aStSBlyMgugu4VJyrbKXExUgcOneoJuKITr13L6fpcLspdJH9KShcSZNbHijH7TAajAWEMazrkUxI2pqQEJo0vBUwJlj2np4Jovzhiq3Nqu01ZwCwSNlFl6_2_iVKH7k1BzHYZT2HITgxD5cj20QDDe3HBJ2uUSMC6RCUqFmbI8U"/>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-body-sm text-body-sm font-medium text-text-primary truncate">estate_hero_lookbook.jpg</p>
+<p class="text-[11px] text-text-secondary">JPEG · 1440 × 900 px</p>
+</div>
+<button class="px-2.5 py-1 text-xs font-semibold rounded-md border border-border bg-surface-raised text-text-primary hover:bg-surface transition-colors flex-shrink-0" type="button">
+              Sostituisci
+            </button>
+</div>
+</div>
+<!-- Campo: Testo Alternativo SEO -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md text-text-secondary block font-semibold">Testo Alternativo (Alt)</label>
+<span class="text-[10px] text-text-secondary">Accessibilità</span>
+</div>
+<input class="w-full px-3 py-1.5 rounded-md border border-border text-text-primary font-body-sm text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-surface-raised" type="text" value="Modella in completo di lino estivo in una masseria pugliese"/>
+</div>
+</div>
+<!-- Configurazione Slot Figli Puck -->
+<div class="mt-6 border-t border-border/30 pt-4 flex-1"><div class="px-4 pb-2 flex items-center justify-between border-b border-border/20">
+<div>
+<span class="font-label-md text-label-md text-text-primary font-semibold block">Slot · Azioni — 2 di 3</span>
+<span class="text-[10px] text-text-secondary">Ammessi: Pulsante, Link</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-text-secondary">help</span>
+</div>
+<!-- Lista Elementi Figli nello Slot -->
+<div class="p-4 space-y-2">
+<!-- Elemento 1 -->
+<div class="flex items-center justify-between p-2 rounded-md border border-border/40 bg-surface-raised hover:border-border transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[15px] text-text-secondary cursor-grab">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-primary">smart_button</span>
+<div class="min-w-0">
+<span class="font-body-sm text-body-sm font-semibold text-text-primary block truncate">Pulsante (Scopri la collezione)</span>
+</div>
+</div>
+<button class="text-feedback-error hover:bg-feedback-error/10 p-1 rounded transition-colors flex items-center gap-0.5 text-xs font-semibold" title="Rimuovi elemento dallo slot" type="button">
+<span class="material-symbols-outlined text-[15px]">delete</span>
+<span>Elimina</span>
+</button>
+</div>
+<!-- Elemento 2 -->
+<div class="flex items-center justify-between p-2 rounded-md border border-border/40 bg-surface-raised hover:border-border transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[15px] text-text-secondary cursor-grab">drag_indicator</span>
+<span class="material-symbols-outlined text-[16px] text-primary">smart_button</span>
+<div class="min-w-0">
+<span class="font-body-sm text-body-sm font-semibold text-text-primary block truncate">Pulsante (Vedi i saldi)</span>
+</div>
+</div>
+<button class="text-feedback-error hover:bg-feedback-error/10 p-1 rounded transition-colors flex items-center gap-0.5 text-xs font-semibold" title="Rimuovi elemento dallo slot" type="button">
+<span class="material-symbols-outlined text-[15px]">delete</span>
+<span>Elimina</span>
+</button>
+</div>
+<!-- Bottone Aggiungi Elemento -->
+<button class="w-full mt-2 py-2 px-3 border border-dashed border-border rounded-md text-primary font-label-md text-label-md font-semibold hover:bg-surface-container flex items-center justify-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add_circle</span>
+<span>+ Aggiungi elemento (1 rimanente)</span>
+</button>
+</div></div>
+<!-- Footer Info Pannello Destro -->
+<div class="p-3 border-t border-border/30 bg-surface-container-low text-text-secondary text-[11px] flex items-center justify-between">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">history</span>
+          Salvato 2 min fa
+        </span>
+</div>
+</aside>
+</div>
+</div></main></div></body></html>

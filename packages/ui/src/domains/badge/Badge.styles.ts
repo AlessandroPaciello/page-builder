@@ -1,4 +1,4 @@
-// @generated pds 1 sha256:9ae46e53482f0f791f3364d43c67735d1db08954e06aa0effd564906ab5b19c9 — non modificare a mano
+// @generated pds 1 sha256:60bc37bef2d58be5fd1d5c31b2b943400205c15f34e4ccf91e1576fcf892691b — non modificare a mano
 import { cva } from "class-variance-authority";
 
 /** Assi `option` del contratto "badge" (v1). */
@@ -14,7 +14,7 @@ export const badgeParts = ["root", "label"] as const;
 export const badgeListParts = [] as const;
 
 export const badgeStyles = {
-  root: cva("flex flex-row items-center pb-1 pt-1 rounded-full", {
+  root: cva("flex flex-row items-center justify-center pb-1 pt-1 rounded-full", {
     variants: {
       variant: {
         default: "bg-primary",

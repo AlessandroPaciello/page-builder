@@ -214,7 +214,7 @@ graph LR
 | Turborepo | 2 |
 | create-better-t-stack (scaffold) | 3.37.0 |
 | Penpot (self-hosted) | 2.18.3 |
-| penpot-ai-kit | 0.5.1 |
+| penpot-ai-kit | 0.6.0 (2026-11-27; installato in `~/.claude/skills` con `--mode none`; da 0.5.1 il 2026-11-29) |
 | @base-ui/react | ^1.8.0 |
 | @fontsource/* | corrente all'installazione (Story 2.26) |
 
