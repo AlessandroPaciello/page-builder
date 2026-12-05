@@ -38,5 +38,13 @@
  * un unico field `tags` (`string[]`): in Penpot i due Badge `Tag` e `Stock` sono
  * una parte ripetuta (`repeat: lista`), quindi la card ha una cva sola e un
  * `.map` per i tag. Una pagina salvata con la versione 7 tiene i due field.
+ *
+ * 9: entra `button@1` (assi `variant` default/secondary/outline/ghost/
+ * destructive/link e `size` sm/md/lg; field `label` e `href` facoltativo),
+ * prerequisito del footer del Dialog.
+ *
+ * 10: entra `dialog@1` (assi `size` sm/md/lg e `closeButton` true/false; field
+ * `heading`, `description`, `bodyText`, `cancelLabel`, `confirmLabel`). Il
+ * footer annida due istanze di `button`; le etichette passano dal TSX.
  */
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 10;

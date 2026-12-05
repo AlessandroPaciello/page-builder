@@ -1,8 +1,10 @@
 import { accordionItem } from "./components/accordion-item";
 import { alert } from "./components/alert";
 import { badge } from "./components/badge";
+import { button } from "./components/button";
 import { checkbox } from "./components/checkbox";
 import { chip } from "./components/chip";
+import { dialog } from "./components/dialog";
 import { input } from "./components/input";
 import { multiselect } from "./components/multiselect";
 import { multiselectPanel } from "./components/multiselect-panel";
@@ -24,6 +26,7 @@ import { carousel } from "./sections/carousel";
  */
 export const COMPONENT_CONTRACTS = {
   [badge.name]: badge,
+  [button.name]: button,
   [input.name]: input,
   [multiselect.name]: multiselect,
   [multiselectTrigger.name]: multiselectTrigger,
@@ -34,6 +37,7 @@ export const COMPONENT_CONTRACTS = {
   [accordionItem.name]: accordionItem,
   [alert.name]: alert,
   [shopCard.name]: shopCard,
+  [dialog.name]: dialog,
 } as const satisfies Readonly<Record<string, ComponentContract>>;
 
 /** Unico punto che elenca le definizioni di sezione. */
