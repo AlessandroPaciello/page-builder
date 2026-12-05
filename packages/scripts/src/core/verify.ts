@@ -107,6 +107,11 @@ export interface ModelPart {
   readonly slot?: string;
   /** Il field del contratto che decide se la parte si rende (`pluginData.when`). */
   readonly when?: string;
+  /**
+   * I field resi come attributo dell'elemento (`placeholder={placeholder}`): un
+   * testo disegnato dentro un elemento void, tradotto da `foldVoidText`.
+   */
+  readonly attributes?: readonly string[];
   /** Indice della cella → classi finali (stati compresi), solo celle non di stato. */
   readonly classes: ReadonlyMap<number, readonly string[]>;
   /** Indice della cella → props di variante dell'istanza annidata. */
@@ -957,6 +962,99 @@ function resolveDefinition(
   return { ...sectionContract(found.section!, lettura.cells, lettura.pluginData ?? {}), section: found.section! };
 }
 
+/** Gli elementi HTML senza figli: un testo disegnato dentro non diventa un figlio nel TSX. */
+export const VOID_ELEMENTS: ReadonlySet<string> = new Set(["area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+
+/**
+ * Testi che un elemento void rende da sé: la chiave della parte → lo
+ * pseudo-elemento che ne porta lo stile. Il field con lo stesso nome diventa
+ * l'attributo omonimo (`placeholder={placeholder}`).
+ */
+const VOID_TEXT_PSEUDO: Readonly<Record<string, string>> = { placeholder: "placeholder:" };
+
+/**
+ * Classi che dispongono il testo come scatola nel flusso del genitore
+ * (dimensioni, flex): lo pseudo-elemento occupa già il box del contenuto
+ * dell'elemento, quindi non si traducono.
+ */
+const FLOW_BOX_CLASS = /^(?:flex-(?:1|auto|initial|none)|grow(?:-0)?|shrink(?:-0)?|basis-.+|self-.+|justify-self-.+|order-.+|size-.+|w-.+|h-.+|min-w-.+|max-w-.+|min-h-.+|max-h-.+)$/;
+
+/** Indice dei due punti che chiudono le varianti di una classe (fuori dalle parentesi quadre), -1 se non ha varianti. */
+function variantEnd(cls: string): number {
+  let depth = 0;
+  let end = -1;
+  for (let i = 0; i < cls.length; i++) {
+    const ch = cls[i];
+    if (ch === "[") depth++;
+    else if (ch === "]") depth--;
+    else if (ch === ":" && depth === 0) end = i;
+  }
+  return end;
+}
+
+/**
+ * La classe sullo pseudo-elemento: la variante dello pseudo va per ultima
+ * (Tailwind v4 applica le varianti da sinistra a destra), `hover:text-x` →
+ * `hover:placeholder:text-x`. `undefined` per le classi di disposizione.
+ */
+function onPseudo(cls: string, pseudo: string): string | undefined {
+  const end = variantEnd(cls);
+  const utility = cls.slice(end + 1).replace(/^!/, "");
+  if (FLOW_BOX_CLASS.test(utility)) return undefined;
+  return `${cls.slice(0, end + 1)}${pseudo}${cls.slice(end + 1)}`;
+}
+
+/**
+ * Un elemento void (`<input>`) non ha figli: il testo disegnato dentro, quando
+ * l'elemento lo rende da sé (`placeholder`) e il contratto ha il field omonimo,
+ * diventa l'attributo dell'elemento e le sue classi passano all'elemento con la
+ * variante dello pseudo-elemento. La parte sparisce dal modello. Un altro
+ * figlio di un void non si può rendere: resta nel modello, con un avviso.
+ */
+function foldVoidText(parts: readonly ModelPart[], contract: ComponentContract): { parts: ModelPart[]; folded: Set<string>; findings: Finding[] } {
+  const byKey = new Map(parts.map((part) => [part.key, part]));
+  const folded = new Set<string>();
+  const findings: Finding[] = [];
+  const merged = new Map<string, { classes: Map<number, string[]>; attributes: string[] }>();
+  for (const part of parts) {
+    if (part.parent === undefined) continue;
+    const parent = byKey.get(part.parent);
+    if (parent?.element === undefined || !VOID_ELEMENTS.has(parent.element)) continue;
+    const pseudo = VOID_TEXT_PSEUDO[part.key];
+    const field = camelCase(part.key);
+    if (pseudo === undefined || part.layerKind !== "text" || part.children.length > 0 || !Object.hasOwn(contract.fields, field)) {
+      findings.push({
+        level: "avviso",
+        where: `parte "${part.key}" (layer "${part.layerName}")`,
+        message: `La parte "${part.key}" sta dentro <${parent.element}>, che non ha figli: lo scaffold non la rende e le sue classi non si applicano. Un testo si traduce solo come ${Object.keys(VOID_TEXT_PSEUDO).join(", ")} con il field omonimo nel contratto.`,
+      });
+      continue;
+    }
+    const target = merged.get(parent.key) ?? { classes: new Map([...parent.classes].map(([index, classes]) => [index, [...classes]])), attributes: [...(parent.attributes ?? [])] };
+    for (const [index, classes] of part.classes) {
+      const into = target.classes.get(index) ?? [];
+      for (const cls of classes) {
+        const translated = onPseudo(cls, pseudo);
+        if (translated !== undefined && !into.includes(translated)) into.push(translated);
+      }
+      target.classes.set(index, into);
+    }
+    if (!target.attributes.includes(field)) target.attributes.push(field);
+    merged.set(parent.key, target);
+    folded.add(part.key);
+  }
+  if (folded.size === 0) return { parts: [...parts], folded, findings };
+  const out = parts
+    .filter((part) => !folded.has(part.key))
+    .map((part) => {
+      const target = merged.get(part.key);
+      const children = part.children.filter((child) => !folded.has(child));
+      if (target === undefined) return children.length === part.children.length ? part : { ...part, children };
+      return { ...part, children, classes: target.classes, attributes: target.attributes };
+    });
+  return { parts: out, folded, findings };
+}
+
 /**
  * Il modello del componente e i suoi `Finding`. Senza contratto valido il
  * modello manca; con blocchi o domande il modello c'è ma il generatore si
@@ -983,9 +1081,8 @@ export function analyzeComponent(lettura: ComponentReading, input: CoreInput): A
   const stated = applyStates(contract, normalized, collected.occurrences);
   const ordered = treeOrder(collected.drafts);
   const proposed = proposeElements(ordered, collected, input.existingTsx === undefined);
-  const unused = findUnusedParts(ordered, contract, input.existingTsx);
 
-  const parts: ModelPart[] = ordered.map((draft) => {
+  const drafted: ModelPart[] = ordered.map((draft) => {
     const copies = collected.copies.get(draft.key);
     const element = proposed.elements.get(draft.key);
     const instance = collected.instances.get(draft.key);
@@ -1003,6 +1100,13 @@ export function analyzeComponent(lettura: ComponentReading, input: CoreInput): A
       instanceProps: collected.instanceProps.get(draft.key) ?? new Map(),
     };
   });
+  const voidText = foldVoidText(drafted, contract);
+  const parts = voidText.parts;
+  const unused = findUnusedParts(
+    ordered.filter((draft) => !voidText.folded.has(draft.key)),
+    contract,
+    input.existingTsx,
+  );
 
   const model: ComponentModel = {
     contract,
@@ -1015,7 +1119,7 @@ export function analyzeComponent(lettura: ComponentReading, input: CoreInput): A
     ...(section === undefined ? {} : { section }),
   };
   // L'ordine dei `Finding` è parte dell'output: segue l'ordine delle fasi, non cambiarlo.
-  const findings = [...resolved.findings, ...normalized.findings, ...rootSizes.findings, ...collected.findings, ...whenFindings, ...stated.findings, ...proposed.findings, ...unused];
+  const findings = [...resolved.findings, ...normalized.findings, ...rootSizes.findings, ...collected.findings, ...whenFindings, ...stated.findings, ...proposed.findings, ...voidText.findings, ...unused];
   return { model, findings: dedupe(findings) };
 }
 

@@ -6,8 +6,10 @@ import { describe, expect, it } from "vitest";
 
 import { accordionItem } from "../src/components/accordion-item";
 import { badge } from "../src/components/badge";
+import { button } from "../src/components/button";
 import { checkbox } from "../src/components/checkbox";
 import { chip } from "../src/components/chip";
+import { dialog } from "../src/components/dialog";
 import { input } from "../src/components/input";
 import { multiselect } from "../src/components/multiselect";
 import { multiselectPanel } from "../src/components/multiselect-panel";
@@ -88,6 +90,75 @@ describe("alert@1 (ridotto, Story 2.16)", () => {
     expect("parts" in alert).toBe(false);
     expect("partRoles" in alert).toBe(false);
     expect(Object.keys(alert.fields).sort()).toEqual(["description", "heading"]);
+  });
+});
+
+describe("button@1 (contratto nuovo, prerequisito del Dialog)", () => {
+  it("ha due assi option, due field content e nessuna estensione v1", () => {
+    expect(button.name).toBe("button");
+    expect(button.version).toBe(1);
+    expect(button.axes).toEqual([
+      {
+        name: "variant",
+        type: "option",
+        values: ["default", "secondary", "outline", "ghost", "destructive", "link"],
+        default: "default",
+      },
+      { name: "size", type: "option", values: ["sm", "md", "lg"], default: "md" },
+    ]);
+    expect(Object.keys(button.fields)).toEqual(["label", "href"]);
+    expect("parts" in button).toBe(false);
+    expect("partRoles" in button).toBe(false);
+    for (const field of Object.values(button.fields)) expect(field.kind).toBe("content");
+  });
+
+  it("valida le props: label obbligatoria, href url facoltativo", () => {
+    const schema = propsSchema(button);
+    expect(schema.parse({ label: "Conferma" })).toEqual({ variant: "default", size: "md", label: "Conferma" });
+    expect(schema.parse({ variant: "outline", size: "lg", label: "Vai", href: "https://example.test/x" })).toEqual({
+      variant: "outline",
+      size: "lg",
+      label: "Vai",
+      href: "https://example.test/x",
+    });
+    expect(schema.safeParse({}).success).toBe(false);
+    expect(schema.safeParse({ label: "x", href: "non-un-url" }).success).toBe(false);
+    expect(schema.safeParse({ label: "x", variant: "primary" }).success).toBe(false);
+    expect(schema.safeParse({ label: "x", size: "xl" }).success).toBe(false);
+  });
+});
+
+describe("dialog@1 (contratto nuovo: footer con istanze di button)", () => {
+  it("ha due assi option, cinque field content e nessuna estensione v1", () => {
+    expect(dialog.name).toBe("dialog");
+    expect(dialog.version).toBe(1);
+    expect(dialog.axes).toEqual([
+      { name: "size", type: "option", values: ["sm", "md", "lg"], default: "md" },
+      { name: "closeButton", type: "option", values: ["true", "false"], default: "true" },
+    ]);
+    expect(Object.keys(dialog.fields)).toEqual(["heading", "description", "bodyText", "cancelLabel", "confirmLabel"]);
+    expect("parts" in dialog).toBe(false);
+    expect("partRoles" in dialog).toBe(false);
+    for (const field of Object.values(dialog.fields)) expect(field.kind).toBe("content");
+  });
+
+  it("valida le props: tutti i field obbligatori, assi coi default", () => {
+    const schema = propsSchema(dialog);
+    const valid = {
+      heading: "Eliminare il prodotto?",
+      description: "L'azione non si può annullare.",
+      bodyText: "Il prodotto sparirà dal catalogo.",
+      cancelLabel: "Annulla",
+      confirmLabel: "Elimina",
+    };
+    expect(schema.parse(valid)).toEqual({ size: "md", closeButton: "true", ...valid });
+    expect(schema.safeParse({ ...valid, size: "xl" }).success).toBe(false);
+    expect(schema.safeParse({ ...valid, closeButton: "no" }).success).toBe(false);
+    for (const field of Object.keys(valid)) {
+      const rest: Record<string, unknown> = { ...valid };
+      delete rest[field];
+      expect(schema.safeParse(rest).success, `field mancante: ${field}`).toBe(false);
+    }
   });
 });
 
@@ -217,5 +288,7 @@ describe("registry e contractId", () => {
     expect(contractId(input)).toBe("input@1");
     expect(contractId(accordionItem)).toBe("accordion-item@1");
     expect(contractId(shopCard)).toBe("shop-card@1");
+    expect(contractId(button)).toBe("button@1");
+    expect(contractId(dialog)).toBe("dialog@1");
   });
 });

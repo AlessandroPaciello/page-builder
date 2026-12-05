@@ -3,7 +3,21 @@ import type { ComponentContract } from "@app/contracts";
 import { isGenerated, readGeneratedHeader, withGeneratedHeader } from "./hash";
 import { camelCase, pascalCase, propAccess, propKey } from "./naming";
 import type { Cella, Change, Finding, PluginData, Suggerimento } from "./schemas";
-import { analyzeComponent, axesKey, isPartUsed, isStopping, ROOT_KEY, type ComponentModel, type CoreInput, type ModelCell, type ModelPart } from "./verify";
+import { renderingAxesOf } from "./rendering";
+import {
+  analyzeComponent,
+  axesKey,
+  isPartUsed,
+  isStopping,
+  ROOT_KEY,
+  STATE_PREFIXES,
+  VOID_ELEMENTS,
+  type ComponentModel,
+  type CoreInput,
+  type InteractiveState,
+  type ModelCell,
+  type ModelPart,
+} from "./verify";
 
 /**
  * Generatore unico (Story 2.22): dal modello di `analyzeComponent` scrive
@@ -179,6 +193,24 @@ function partCells(model: ComponentModel, part: ModelPart): { axes: Readonly<Rec
   return model.baseCells.filter((cell) => part.classes.has(cell.index)).map((cell) => ({ axes: cell.axes, classes: part.classes.get(cell.index)! }));
 }
 
+/** I valori che `cva` tipizza come booleani (`StringToBoolean`). */
+const BOOLEAN_VALUES: ReadonlySet<string> = new Set(["true", "false"]);
+
+/**
+ * Gli assi con un valore `"true"`/`"false"`: `cva` li tipizza come booleani e
+ * confronta `defaultVariants` e `compoundVariants` con `===`, mentre l'editor
+ * passa stringhe. Per questi assi la cva usa booleani e la funzione esportata
+ * converte la stringa prima di chiamarla.
+ */
+function booleanAxes(contract: ComponentContract): string[] {
+  return contract.axes.filter((axis) => axis.values.some((value) => BOOLEAN_VALUES.has(value))).map((axis) => axis.name);
+}
+
+/** Un valore d'asse come letterale per `defaultVariants` e `compoundVariants`. */
+function cvaValue(contract: ComponentContract, axisName: string, value: string): string {
+  return booleanAxes(contract).includes(axisName) && BOOLEAN_VALUES.has(value) ? value : q(value);
+}
+
 function renderCva(model: ComponentModel, part: ModelPart): string {
   const { contract } = model;
   const d = decompose(contract, partCells(model, part));
@@ -194,12 +226,12 @@ function renderCva(model: ComponentModel, part: ModelPart): string {
   if (d.compounds.length > 0) {
     lines.push("    compoundVariants: [");
     for (const compound of d.compounds) {
-      const when = contract.axes.map((axis) => `${propKey(axis.name)}: ${q(compound.when[axis.name]!)}`).join(", ");
+      const when = contract.axes.map((axis) => `${propKey(axis.name)}: ${cvaValue(contract, axis.name, compound.when[axis.name]!)}`).join(", ");
       lines.push(`      { ${when}, class: ${q(compound.classes.join(" "))} },`);
     }
     lines.push("    ],");
   }
-  const defaults = contract.axes.map((axis) => `${propKey(axis.name)}: ${q(axis.default)}`).join(", ");
+  const defaults = contract.axes.map((axis) => `${propKey(axis.name)}: ${cvaValue(contract, axis.name, axis.default)}`).join(", ");
   lines.push(`    defaultVariants: { ${defaults} },`, "  }),");
   return lines.join("\n");
 }
@@ -247,10 +279,25 @@ export function renderStyles(model: ComponentModel): string {
     "/** Le parti che si ripetono (un `.map` nel TSX, una `cva` sola). */",
     `export const ${id}ListParts = [${lists.join(", ")}] as const;`,
     "",
-    `export const ${id}Styles = {`,
-    ...parts.map((part) => renderCva(model, part)),
-    "};",
   );
+  const booleans = booleanAxes(contract);
+  if (booleans.length === 0) {
+    out.push(`export const ${id}Styles = {`, ...parts.map((part) => renderCva(model, part)), "};");
+  } else {
+    const conversions = booleans.map((name) => `${propKey(name)}: props${propAccess(name)} === undefined ? undefined : props${propAccess(name)} === "true"`).join(", ");
+    out.push(
+      `const ${id}Cva = {`,
+      ...parts.map((part) => renderCva(model, part)),
+      "};",
+      "",
+      `/** \`cva\` tipizza i valori "true"/"false" come booleani: l'editor passa stringhe, qui diventano booleani. */`,
+      `const ${id}Booleans = (props: ${comp}Axes = {}) => ({ ...props, ${conversions} });`,
+      "",
+      `export const ${id}Styles = {`,
+      ...parts.map((part) => `  ${propKey(part.key)}: (props?: ${comp}Axes): string => ${id}Cva${propAccess(part.key)}(${id}Booleans(props)),`),
+      "};",
+    );
+  }
   if (instances.length > 0) {
     const rendered = instances.map((part) => renderInstance(model, part));
     const tables = rendered.flatMap((item) => (item.table === undefined ? [] : [item.table, ""]));
@@ -301,22 +348,83 @@ function defaultChildren(model: ComponentModel): DefaultChildren {
   return { imports, jsx: `<>${children.map(defaultChild).join("")}</>` };
 }
 
-/** Il corpo di `<Comp>.stories.tsx`, senza intestazione: una story per cella non di stato. */
+/** Gli elementi che il browser disabilita con l'attributo `disabled`; gli altri prendono `aria-disabled`. */
+const DISABLEABLE_ELEMENTS: ReadonlySet<string> = new Set(["button", "fieldset", "input", "optgroup", "option", "select", "textarea"]);
+
+/** I controlli di un form senza testo proprio: la story dà loro un nome accessibile d'esempio. */
+const LABELLED_ELEMENTS: ReadonlySet<string> = new Set(["input", "select", "textarea"]);
+
+const INTERACTIVE_STATES = Object.keys(STATE_PREFIXES) as InteractiveState[];
+
+type StateStory = { readonly args: string[] } | { readonly note: string };
+
+/**
+ * Come una story mostra uno stato disegnato. `disabled` ed `error` hanno un
+ * attributo che attiva la loro variante. `hover`, `active` e `focus` sono
+ * pseudo-classi che una story non può forzare: la story passa a `className` le
+ * classi dello stato senza il prefisso, che `cn` fa vincere su quelle di base.
+ * Vale solo quando lo stato cambia la sola radice (l'unico elemento che riceve
+ * `className`); altrimenti al posto della story resta una nota.
+ */
+function stateStory(model: ComponentModel, base: ModelCell, state: InteractiveState, tag: string): StateStory {
+  if (state === "disabled") return { args: [DISABLEABLE_ELEMENTS.has(tag) ? "disabled: true" : `${q("aria-disabled")}: true`] };
+  if (state === "error") return { args: [`${q("aria-invalid")}: true`] };
+  const prefix = STATE_PREFIXES[state];
+  const [root, ...rest] = model.parts;
+  const others = rest.filter((part) => (part.classes.get(base.index) ?? []).some((cls) => cls.startsWith(prefix))).map((part) => part.key);
+  if (others.length > 0) {
+    return { note: `lo stato "${state}" cambia anche le parti [${others.join(", ")}]: una story non lo forza, si vede interagendo con il componente.` };
+  }
+  const classes = (root?.classes.get(base.index) ?? []).filter((cls) => cls.startsWith(prefix)).map((cls) => cls.slice(prefix.length));
+  if (classes.length === 0) return { note: `lo stato "${state}" non cambia classi sulla radice.` };
+  return { args: [`className: ${q(classes.join(" "))}`] };
+}
+
+/**
+ * Il corpo di `<Comp>.stories.tsx`, senza intestazione: una story per cella
+ * non di stato e, dopo ognuna, una per ogni cella di stato disegnata sugli
+ * stessi assi (e con gli assi di rendering al valore di base).
+ */
 export function renderStories(model: ComponentModel): string {
   const { comp, contract } = model;
   const taken = new Set<string>();
   const fields = fieldArgs(contract);
   const children = defaultChildren(model);
-  const stories = model.baseCells.map((cell) => {
+  const tag = model.parts[0]?.element ?? "div";
+  const label = LABELLED_ELEMENTS.has(tag) ? [`${q("aria-label")}: ${q(comp)}`] : [];
+  const declared = renderingAxesOf(contract.name);
+  const story = (name: string, cell: ModelCell, extra: readonly string[]): string => {
     const args = [
       ...contract.axes.map((axis) => `${propKey(axis.name)}: ${q(cell.axes[axis.name]!)}`),
       ...fields,
+      ...label,
+      ...extra,
       ...(children.jsx === undefined ? [] : [`children: (${children.jsx})`]),
     ];
     // La cella di Penpot ha una larghezza fissa: la radice la lascia a chi la
     // usa, quindi la story, che è chi la usa, la mette nel contenitore.
     const box = cell.width === undefined ? [] : [`decorators: [(Story) => <div style={{ width: ${cell.width} }}><Story /></div>]`];
-    return `export const ${storyName(contract, cell, taken)}: Story = { ${[...box, `args: { ${args.join(", ")} }`].join(", ")} };`;
+    return `export const ${name}: Story = { ${[...box, `args: { ${args.join(", ")} }`].join(", ")} };`;
+  };
+  const stories = model.baseCells.flatMap((cell) => {
+    const baseName = storyName(contract, cell, taken);
+    const out = [story(baseName, cell, [])];
+    const key = axesKey(contract, cell.axes);
+    for (const state of INTERACTIVE_STATES) {
+      const drawn = model.cells.some(
+        (candidate) =>
+          candidate.state === state &&
+          axesKey(contract, candidate.axes) === key &&
+          declared.every((axis) => (candidate.rendering[axis.name] ?? axis.base) === axis.base),
+      );
+      if (!drawn) continue;
+      const shown = stateStory(model, cell, state, tag);
+      let name = `${baseName === "Default" ? "" : baseName}${pascalCase(state)}`;
+      for (let i = 2; taken.has(name); i++) name = `${baseName === "Default" ? "" : baseName}${pascalCase(state)}${i}`;
+      taken.add(name);
+      out.push("args" in shown ? story(name, cell, shown.args) : `// ${name}: ${shown.note}`);
+    }
+    return out;
   });
   return [
     importLine("type { Meta, StoryObj }", "@storybook/react"),
@@ -336,8 +444,6 @@ export function renderStories(model: ComponentModel): string {
 }
 
 // --- scaffold <Comp>.tsx ----------------------------------------------------
-
-const VOID_ELEMENTS = new Set(["area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
 
 function nestedFieldAttributes(contract: ComponentContract): string {
   return fieldsOf(contract)
@@ -359,7 +465,7 @@ function renderPart(model: ComponentModel, part: ModelPart, fields: ReadonlySet<
   } else {
     const tag = part.element ?? "div";
     const field = fields.has(camelCase(part.key)) ? camelCase(part.key) : undefined;
-    const attributes = [`data-slot=${q(part.key)}`, `className={${className}}`];
+    const attributes = [`data-slot=${q(part.key)}`, `className={${className}}`, ...(part.attributes ?? []).map((name) => `${name}={${name}}`)];
     if (tag === "img") attributes.push(field === undefined ? 'alt=""' : `src={${field}}`, ...(field === undefined ? [] : ['alt=""']));
     const open = `${pad}<${tag} ${attributes.join(" ")}`;
     if (VOID_ELEMENTS.has(tag)) lines = [`${open} />`];

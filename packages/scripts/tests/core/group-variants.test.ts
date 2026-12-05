@@ -160,6 +160,23 @@ describe("planGroupVariants: niente da raggruppare", () => {
   });
 });
 
+describe("planGroupVariants: contratto senza assi, con gli stati disegnati", () => {
+  it("Input con le celle state → raggruppato sul solo asse state, default per prima", () => {
+    const states = ["disabled", "error", "hover", "default", "focus"];
+    const boards = states.map((state, index) => variantCell(`Input / state=${state}`, `i${index}`));
+    const plan = planGroupVariants(variantReading("input", boards));
+    expect(plan).toMatchObject({ outcome: "raggruppato", write: true, component: "input", container: "Input", axes: ["state"] });
+    expect(plan.cells[0]!.variant).toEqual({ state: "default" });
+    expect(plan.cells).toHaveLength(5);
+    expect(plan.notDrawn).toBeUndefined();
+  });
+
+  it("Input con gli stati ma senza state=default → rifiuta nominando la cella di partenza", () => {
+    const boards = ["hover", "focus"].map((state, index) => variantCell(`Input / state=${state}`, `i${index}`));
+    expect(() => planGroupVariants(variantReading("input", boards))).toThrow(/cella di partenza/);
+  });
+});
+
 describe("planGroupVariants: idempotenza", () => {
   it("container già presente → già raggruppato, con i suoi assi", () => {
     const plan = planGroupVariants(
