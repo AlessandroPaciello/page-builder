@@ -1,0 +1,14 @@
+{
+  "id": "tool-kit",
+  "version": "1.0.0",
+  "name": "Strumenti base",
+  "description": "Installa una lista di pacchetti apt",
+  "options": {
+    "packages": {
+      "type": "string",
+      "default": "jq htop",
+      "description": "Pacchetti da installare, separati da spazio"
+    }
+  },
+  "installsAfter": ["ghcr.io/devcontainers/features/common-utils"]
+}

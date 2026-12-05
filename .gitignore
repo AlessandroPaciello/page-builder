@@ -14,6 +14,7 @@ _bmad/config.user.yaml
 node_modules
 .pnp
 .pnp.js
+.pnpm-store/
 
 # Build outputs
 dist
@@ -78,3 +79,9 @@ temp
 
 # screenshot del pannello browser (artefatti di sessione)
 .openchamber/
+
+# backup che OpenChamber scrive quando modifica opencode.json
+*.openchamber.backup
+
+# store di pnpm creato nel workspace dal dev container
+.pnpm-store/
