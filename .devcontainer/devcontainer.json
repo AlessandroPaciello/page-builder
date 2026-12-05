@@ -1,0 +1,94 @@
+{
+  "name": "page-builder",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspaces/page-builder",
+  "shutdownAction": "stopCompose",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22.23.1"
+    },
+    "./tool-kit": {
+      "packages": "jq htop tree"
+    },
+    "./ai-tools": {},
+    "ghcr.io/devcontainers-extra/features/uv:1": {},
+    "./hardening": {}
+  },
+  "overrideFeatureInstallOrder": [
+    "./ai-tools",
+    "ghcr.io/devcontainers/features/node",
+    "ghcr.io/devcontainers/features/github-cli",
+    "./tool-kit",
+    "ghcr.io/devcontainers-extra/features/uv",
+    "./hardening"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "OPENCHAMBER_HOST": "0.0.0.0",
+    "OPENCHAMBER_ALLOW_UNAUTHENTICATED_LAN": "true"
+  },
+  "postCreateCommand": {
+    "opencode-port": "opencode service set port 49384",
+    "openchamber-shared-service": "f=~/.config/openchamber/settings.json; mkdir -p ~/.config/openchamber; [ -f $f ] || echo '{}' > $f; jq '.useGlobalOpenCodeService = true' $f > $f.tmp && mv $f.tmp $f",
+    "openchamber-plugin": "f=~/.config/opencode/opencode.json; p=$HOME/.config/openchamber/plugins/openchamber; mkdir -p ~/.config/opencode; [ -f $f ] || echo '{}' > $f; jq --arg p $p '.plugins = ((.plugins // []) - [$p] + [$p])' $f > $f.tmp && mv $f.tmp $f"
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "workbench.colorTheme": "Default Dark Modern",
+        "workbench.colorCustomizations": {
+          "editor.background": "#0d1a15",
+          "sideBar.background": "#0a1511",
+          "activityBar.background": "#0a1511",
+          "panel.background": "#0a1511",
+          "terminal.background": "#0a1511",
+          "titleBar.activeBackground": "#0a1511",
+          "titleBar.inactiveBackground": "#0a1511",
+          "statusBar.background": "#0a1511",
+          "statusBar.noFolderBackground": "#0a1511",
+          "statusBarItem.remoteBackground": "#1f8a5f",
+          "statusBarItem.remoteForeground": "#e6fff3",
+          "tab.activeBackground": "#0d1a15",
+          "tab.inactiveBackground": "#0a1511",
+          "editorGroupHeader.tabsBackground": "#0a1511",
+          "editorWidget.background": "#11231b",
+          "dropdown.background": "#11231b",
+          "input.background": "#11231b",
+          "quickInput.background": "#11231b",
+          "sideBar.border": "#163024",
+          "activityBar.border": "#163024",
+          "panel.border": "#163024",
+          "titleBar.border": "#163024",
+          "statusBar.border": "#163024",
+          "tab.border": "#0a1511",
+          "editorGroup.border": "#163024",
+          "list.activeSelectionBackground": "#1a3d2f",
+          "list.inactiveSelectionBackground": "#153226",
+          "list.hoverBackground": "#12291f",
+          "editor.selectionBackground": "#22553f",
+          "editor.lineHighlightBackground": "#11231b",
+          "focusBorder": "#34c48a",
+          "tab.activeBorderTop": "#3ddc97",
+          "activityBar.activeBorder": "#3ddc97",
+          "activityBar.foreground": "#3ddc97",
+          "activityBarBadge.background": "#2aa870",
+          "badge.background": "#1f8a5f",
+          "button.background": "#1f8a5f",
+          "button.hoverBackground": "#26a370",
+          "textLink.foreground": "#4fe0a8",
+          "progressBar.background": "#3ddc97",
+          "editorCursor.foreground": "#3ddc97",
+          "terminalCursor.foreground": "#3ddc97",
+          "foreground": "#cfe0d7",
+          "sideBar.foreground": "#b6cbbf",
+          "descriptionForeground": "#86a395"
+        }
+      }
+    }
+  }
+}

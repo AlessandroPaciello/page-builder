@@ -2,7 +2,7 @@
 name: "Page Builder — Experience"
 description: "Comportamento, IA e flussi dell'editor drag-and-drop, del render pubblico e della vetrina commerce."
 status: final
-updated: 2026-07-26
+updated: 2026-11-29
 sources:
   - "_bmad-output/initiative-page-builder/spec-page-builder/SPEC.md"
   - "_bmad-output/initiative-page-builder/spec-page-builder/design-system.md"
@@ -29,16 +29,16 @@ sources:
 ```
 /login                              — accesso (Admin/Editor/Cliente)
 /pages                              — PageList (Admin, Editor) → [mock](./mockups/key-pagelist.html)
-  /pages/[id]/editor                — editor denso drag-and-drop (Admin, Editor) → [mock](./mockups/key-editor-canvas.html)
+  /pages/[id]/editor                — editor denso drag-and-drop (Admin, Editor) → [mock](./mockups/key-editor-canvas-v2.html)
   /pages/[id]/editor?version=draft  — anteprima bozza dinamica, non cachata (Admin, Editor)
   /pages/[id]/versions              — VersionList / storico versioni (Admin, Editor)
 /my-pages                           — vista Cliente: sole pagine assegnate
-  /my-pages/[id]/editor             — editor semplificato content-only (Cliente)
+  /my-pages/[id]/editor             — editor semplificato content-only (Cliente) → [mock](./mockups/key-editor-cliente.html)
 /audit                              — audit trail (solo Admin)
 /[slug]                             — render pubblico by-slug (chiunque, anonimo incluso) → [mock](./mockups/key-storefront.html)
 ```
 
-Spine-only (nessun mock visivo, per scelta esplicita — sufficientemente descritte dalle tabelle sopra): `/login`, `/pages/[id]/versions`, `/my-pages` + `/my-pages/[id]/editor` (vista Cliente semplificata), `/audit`.
+Spine-only (nessun mock visivo, per scelta esplicita — sufficientemente descritte dalle tabelle sopra): `/login`, `/pages/[id]/versions`, `/my-pages`, `/audit`.
 
 - **PageList vs /my-pages:** stessa capability sottostante (elenco pagine), due composizioni UI diverse per via del confine RBAC — un Cliente non vede mai pagine non assegnate, nemmeno in lista (non solo azioni disabilitate: la query stessa è scoperta per assegnazione).
 - **`/pages/[id]/editor` vs `/[slug]`:** l'editor lavora sempre sull'ultima bozza/versione selezionata; il render pubblico mostra di default la PUBLISHED e la draft solo su richiesta esplicita e autorizzata (CAP-11).
@@ -62,7 +62,9 @@ Specifica comportamentale (i visual spec vivono in DESIGN.md.components):
 - **VersionList** — elenco versioni con azione di ripristino (rollback); la versione PUBLISHED corrente è visivamente distinta dalle DRAFT storiche (badge + posizione, non solo colore).
 - **SaveStateIndicator** — 3 stati: "Salvato" / "Salvataggio…" / "Modifiche non salvate", annunciati via `aria-live="polite"` (mai un solo stato "Salvato" statico che nasconde il salvataggio in corso).
 - **Blocchi Puck (Box/Flex/Grid/Columns/Spacer + blocchi su contratto)** — ogni blocco in editing mostra un affordance di selezione/hover chiara (outline) distinta dal focus-visible da tastiera (due segnali visivi diversi, stesso principio "mai solo colore").
-- **Sezioni (es. "Hero collezione", disegnate in Penpot)** — in editor la struttura è bloccata, segnalata da un indicatore con testo ("Struttura bloccata"), non solo dal colore; il pannello proprietà mostra solo i campi content; gli slot dichiarati sono drop-target evidenziati con un contatore quando esiste un `max` (es. "Azioni · 2 di 3"). Uno slot pieno o un blocco fuori dall'allow-list rifiutano il drop con un messaggio visibile e annunciato allo screen reader. *(Correct-course 2026-09-12: Hero/Section non sono più blocchi liberi.)*
+- **Sezioni (es. "Hero collezione", disegnate in Penpot)** — in editor la struttura è bloccata, segnalata da un indicatore con testo ("Struttura bloccata"), non solo dal colore; il pannello proprietà mostra solo i campi content; gli slot dichiarati sono drop-target evidenziati con un contatore quando esiste un `max` (es. "Azioni · 2 di 3"). Uno slot pieno o un blocco fuori dall'allow-list rifiutano il drop con un messaggio visibile e annunciato allo screen reader. *(Correct-course 2026-09-12: Hero/Section non sono più blocchi liberi.)* Testi dei messaggi (mock [stati dello slot](./mockups/key-editor-slot-stati.html)): rifiuto "[Blocco] non è ammesso in [Slot]. Ammessi: [elenco]"; slot pieno "Slot pieno: massimo [n] elementi"; rilascio valido "Rilascia qui · posizione [n]". Puck impedisce il drop non ammesso ma non mostra alcun messaggio: messaggio e annuncio sono lavoro custom sopra Puck.
+- **Pannello Proprietà** — campi del blocco selezionato in gruppi Contenuto / Layout / Aspetto (`renderFields` + `FieldGroup` di Puck ≥0.24). Spaziatura e raggio sono controlli segmentati sui nomi dei token; il colore è una scelta tra campioni token con nome. Nessun pulsante "Salva" nel pannello: il salvataggio è autosave e il suo stato vive solo nel SaveStateIndicator della TopBar.
+- **Editor Cliente (`/my-pages/[id]/editor`)** — vista distinta, non l'editor denso con campi disabilitati: niente palette blocchi, albero, controlli di layout, riordino o "Pubblica"; pannello "Contenuti della pagina" con i soli campi content raggruppati per sezione, avviso "Puoi modificare testi e immagini. Layout e struttura sono gestiti dal team.", azione "Salva bozza" con la nota "Un Editor pubblicherà le modifiche" (mock [editor Cliente](./mockups/key-editor-cliente.html)).
 - **Blocchi commerce (ProductCard/ProductGrid/AddToCart)** — in editor mostrano dati di anteprima/placeholder quando il provider non è raggiungibile o il prodotto referenziato non esiste più; in pagina pubblicata un prodotto rimosso dal catalogo non deve rompere il render (stato vuoto/fallback, non errore fatale) — [ASSUMPTION, gap non coperto esplicitamente da SPEC CAP-15, da confermare].
 
 ## State Patterns
@@ -84,7 +86,9 @@ Specifica comportamentale (i visual spec vivono in DESIGN.md.components):
   - **Esposizione struttura:** il canvas è esposto come albero (`role="tree"`/`role="treeitem"`, o in alternativa `role="application"`) con `aria-label` di posizione, es. "Button, blocco 2 di 3, nello slot Azioni della sezione Hero collezione" — la tastiera risolve l'operabilità motoria, questo risolve la leggibilità screen reader (sono due assi distinti, entrambi richiesti).
   - **Vale anche per resize/nesting** di blocchi contenitore (Box/Flex/Grid/Columns e slot di sezione), non solo per riordino lineare.
   - **Criterio di accettazione:** non solo axe automatico — richiede un test manuale con almeno uno screen reader reale (NVDA/VoiceOver) prima di considerare l'Epic editor completa.
-  - Riferimento visivo: [mock editor canvas](./mockups/key-editor-canvas.html) (nota tastiera inclusa nel mock).
+  - **Resa visiva della modalità sposta:** anello di focus doppio e spesso sul blocco afferrato (distinto dall'outline di selezione), linea di inserimento sulla destinazione, la stessa posizione evidenziata nell'albero "Struttura", banner con l'annuncio in alto e barra dei tasti in basso ("← → Sposta · Invio Conferma · Esc Annulla · Tab Esci").
+  - **Non è nativo in Puck:** la modalità grab APG, gli annunci e l'albero ARIA vanno costruiti sopra Puck (API interna `usePuck`/`dispatch` per lo spostamento). È la parte più costosa dell'editor.
+  - Riferimento visivo: [mock spostamento da tastiera](./mockups/key-editor-sposta-tastiera.html).
 - **Autosave:** trigger su pausa di input (debounce) — non richiede un'azione esplicita "Salva" per la bozza, ma "Salva" resta disponibile come azione esplicita/rassicurante in TopBar [ASSUMPTION sul meccanismo di trigger, CAP-7 specifica solo il risultato non il trigger].
 - **Pubblica/Rollback/Archivia:** azioni distruttive/di stato — richiedono conferma esplicita (dialog modale con focus trap, focus iniziale sull'azione meno distruttiva "Annulla", messaggio d'impatto esplicito) prima dell'esecuzione, dato l'impatto (retrocessione automatica della versione precedente). Riferimento visivo: [mock dialog pubblicazione](./mockups/key-publish-dialog.html).
 - **Focus management overlay:** Dialog aperto → focus trap + focus iniziale sul primo elemento interattivo; alla chiusura, focus torna al trigger (da a11y-baseline.md, non negoziabile).

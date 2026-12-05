@@ -1,0 +1,75 @@
+# Dev container isolato: niente socket Docker dell'host, niente rete host.
+# "dev", "postgres" e "penpot-proxy" condividono lo stesso namespace di rete
+# (quello di postgres), così dentro il container localhost:5432 è Postgres e
+# localhost:9001 è il Penpot che gira sull'host, come prima.
+name: page-builder-devcontainer
+
+services:
+  dev:
+    image: mcr.microsoft.com/devcontainers/base:ubuntu@sha256:e15941f70f26542ef9b0ef4bb64f88b8ecdfe8c3372e730ab6e405792805e742
+    command: sleep infinity
+    network_mode: service:postgres
+    env_file: ../.env
+    # Porta di OpenChamber: la stessa variabile decide la porta pubblicata da
+    # postgres. Si imposta nell'ambiente dell'host o in .devcontainer/.env
+    # (non nel .env della root, che compose non legge per l'interpolazione).
+    environment:
+      OPENCHAMBER_PORT: ${OPENCHAMBER_PORT:-3000}
+    volumes:
+      - ..:/workspaces/page-builder:cached
+      - gh:/home/vscode/.config/gh
+      - opencode-data:/home/vscode/.local/share/opencode
+      - opencode-config:/home/vscode/.config/opencode
+      - openchamber:/home/vscode/.config/openchamber
+      - claude:/home/vscode/.claude
+    depends_on:
+      - postgres
+
+  # Stessa configurazione di packages/db/docker-compose.yml e stesso volume:
+  # i dati restano. Non avviare insieme quello sull'host (page-builder-postgres).
+  postgres:
+    image: postgres:18.1
+    environment:
+      POSTGRES_DB: page_builder
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Porte del namespace condiviso, pubblicate solo su localhost dell'host.
+    ports:
+      - "127.0.0.1:${OPENCHAMBER_PORT:-3000}:${OPENCHAMBER_PORT:-3000}" # OpenChamber
+      - "127.0.0.1:3001:3001" # apps/web (next dev)
+      - "127.0.0.1:6006:6006" # Storybook
+
+  # Penpot gira sull'host (docker/penpot): inoltra localhost:9001 del container
+  # a host.docker.internal:9001, così .mcp.json, opencode.json e gli script
+  # restano invariati. I servizi dell'host legati a 127.0.0.1 restano irraggiungibili.
+  penpot-proxy:
+    image: alpine/socat:1.8.1.3
+    network_mode: service:postgres
+    command: TCP-LISTEN:9001,fork,reuseaddr,bind=127.0.0.1 TCP:host.docker.internal:9001
+    restart: unless-stopped
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
+    name: page-builder_page_builder_postgres_data
+  gh:
+    name: page-builder-gh
+  opencode-data:
+    name: page-builder-opencode-data
+  opencode-config:
+    name: page-builder-opencode-config
+  openchamber:
+    name: page-builder-openchamber
+  claude:
+    name: page-builder-claude
