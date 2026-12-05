@@ -82,3 +82,6 @@ temp
 
 # backup che OpenChamber scrive quando modifica opencode.json
 *.openchamber.backup
+
+# store di pnpm creato nel workspace dal dev container
+.pnpm-store/
