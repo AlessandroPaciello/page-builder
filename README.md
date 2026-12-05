@@ -149,6 +149,36 @@ page-builder/
 - `pnpm run db:migrate`: Run database migrations
 - `pnpm run db:studio`: Open database studio UI
 
+## Controllo dei segreti
+
+Il repo è privato su piano Free: il secret scanning e la push protection di GitHub
+non ci sono. Il controllo è [gitleaks](https://github.com/gitleaks/gitleaks), in due punti:
+
+- **CI (il gate)**: il job `secrets` di `.github/workflows/ci.yml` scansiona i commit
+  della PR o del push (tutta la storia se il range non c'è). Se trova qualcosa, è rosso.
+- **pre-commit (aiuto locale)**: `pnpm install` installa con [lefthook](https://lefthook.dev)
+  l'hook di `lefthook.yml`, che esegue `gitleaks git --staged` sulle modifiche in stage e
+  blocca il commit se trova un segreto. Se gitleaks non è nel PATH, l'hook avvisa e lascia
+  passare: il gate resta la CI.
+
+**Installare gitleaks** (la CI usa la 8.30.1): `brew install gitleaks`, oppure il binario
+dalle [release](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) verificato con
+`gitleaks_8.30.1_checksums.txt` (`sha256sum -c --ignore-missing`) e messo nel PATH.
+Il devcontainer (`.devcontainer/`) non lo installa: va installato a mano in ogni ambiente dove si lavora.
+
+**Se trova un segreto vero**: non committarlo. Toglilo, mettilo nel `.env` (non
+committato) e, se era già stato pushato, revocalo: riscrivere la storia non basta.
+
+**Falso positivo**:
+
+- un caso singolo va in `.gitleaksignore`, con l'impronta `commit:file:regola:riga`
+  presa dal campo `Fingerprint` di `gitleaks git --redact -f json` (in stage l'impronta
+  è `file:regola:riga`) e un commento che dice perché non è un segreto;
+- un file generato che dà sempre falsi positivi va nell'allowlist per percorso di
+  `.gitleaks.toml`, con il commento sul perché;
+- `git commit --no-verify` salta l'hook: solo come eccezione, mai come abitudine. La CI
+  lo segnalerà comunque.
+
 ## Deploy (release)
 
 L'app è deployabile come **immagine Docker standalone** (Next `output: standalone`,

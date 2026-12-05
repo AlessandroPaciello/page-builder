@@ -6,6 +6,9 @@ allowBuilds:
   sharp: true
   "@prisma/engines": true
   prisma: true
+  # Il postinstall di lefthook installa gli hook git (lefthook.yml). Salta se
+  # CI è impostata e non fallisce fuori da un repo git (stage deps del Dockerfile).
+  lefthook: true
 catalog:
   dotenv: ^17.4.2
   zod: ^4.4.3

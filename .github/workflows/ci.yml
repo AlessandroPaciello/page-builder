@@ -146,3 +146,56 @@ jobs:
       - name: Tear down
         if: always()
         run: docker compose -f docker-compose.release.yml down -v --remove-orphans
+
+  # Gate segreti: il repo è privato su piano Free, quindi niente secret
+  # scanning né push protection di GitHub. gitleaks è l'unico controllo;
+  # l'hook pre-commit (lefthook) è solo un aiuto locale, questo è il gate.
+  # Configurazione in .gitleaks.toml, falsi positivi in .gitleaksignore.
+  secrets:
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+    steps:
+      # Storia completa: serve per scansionare i commit del range (o tutti).
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # Binario dalle release ufficiali, verificato col file di checksum
+      # pubblicato con la release. Nessuna action di terze parti.
+      - name: Install gitleaks
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          sums="gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          cd "$RUNNER_TEMP/gitleaks"
+          curl -sSfLO "$base/$tarball"
+          curl -sSfLO "$base/$sums"
+          sha256sum -c --ignore-missing "$sums"
+          tar -xzf "$tarball" gitleaks
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+
+      # Range: commit della PR (base..head) o del push (before..sha). Se il
+      # range non c'è (primo push di un ref: before tutto zeri), tutta la storia.
+      - name: Scan for secrets
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          range=""
+          if [ -n "$PR_BASE" ] && [ -n "$PR_HEAD" ]; then
+            range="$PR_BASE..$PR_HEAD"
+          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ] \
+              && git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+            range="$PUSH_BEFORE..$PUSH_AFTER"
+          fi
+          if [ -n "$range" ]; then
+            echo "Scansione del range $range"
+            gitleaks git --redact --no-banner --log-opts="$range" .
+          else
+            echo "Nessun range utilizzabile: scansione di tutta la storia"
+            gitleaks git --redact --no-banner .
+          fi
