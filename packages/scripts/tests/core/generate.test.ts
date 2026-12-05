@@ -136,8 +136,12 @@ describe("generateComponent — matrice della spec", () => {
     expect(styles).toContain('        default: "bg-primary hover:bg-accent",');
     expect(styles).toContain('        secondary: "bg-secondary",');
     expect(styles).not.toContain("compoundVariants");
-    // Nessuna story per le celle di stato.
-    expect(contentOf(result.changes, ".stories.tsx")).not.toContain("hover");
+    // La cella di stato ha la sua story, dopo quella della sua cella di partenza:
+    // le classi dello stato senza prefisso, in `className`.
+    const stories = contentOf(result.changes, ".stories.tsx");
+    expect(stories).toContain('export const DefaultMd: Story = { args: { variant: "default", size: "md", label: "label" } };\nexport const DefaultMdHover: Story = { args: { variant: "default", size: "md", label: "label", className: "bg-accent" } };');
+    // Solo sugli assi disegnati: default/sm prende le classi, non la story.
+    expect(stories).not.toContain("DefaultSmHover");
   });
 
   it("rosso/verde: un hover soltanto additivo su default/md arriva a default/sm, non a secondary", () => {
@@ -426,9 +430,11 @@ describe("assi di rendering (Story 2.28)", () => {
     // `open` non è un asse del contratto: non compare in `MultiselectAxes` né tra le varianti.
     expect(styles).toContain("export type MultiselectAxes = {\n  readonly size?: \"md\" | \"sm\";\n  readonly search?: \"false\" | \"true\";\n};");
     expect(styles).not.toContain("readonly open");
-    // Una story per cella di partenza: gli assi di rendering non moltiplicano le story.
+    // Una story per cella di partenza più quella dello stato disegnato sugli
+    // stessi assi: gli assi di rendering (`open`) non moltiplicano le story.
     const stories = contentOf(result.changes, ".stories.tsx");
-    expect(stories.match(/export const \w+: Story = /g)).toHaveLength(1);
+    expect(stories.match(/export const \w+: Story = /g)).toEqual(["export const MdFalse: Story = ", "export const MdFalseHover: Story = "]);
+    expect(stories).toContain('className: "bg-secondary"');
   });
 });
 
@@ -453,5 +459,109 @@ describe("assi del contratto (Story 2.37)", () => {
     expect(styles).toContain("[&[aria-invalid=true]]:bg-muted");
     // Lo stato non è spiegato dall'asse: nessun valore di `search` porta la classe.
     expect(styles).toContain('search: {\n        false: "",\n        true: "",\n      },');
+  });
+
+  it("un asse con valori `true`/`false`: la cva usa booleani, la funzione esportata converte la stringa dell'editor", () => {
+    const root = (fill: string) => layer({ name: "Multiselect", kind: "board", tokens: { fill }, style: { layoutDir: "column" } });
+    const result = generate(
+      {
+        component: "Multiselect",
+        pluginData: { contract: "multiselect@1" },
+        cells: [
+          { variant: { size: "md", search: "false" }, root: root("primary") },
+          { variant: { size: "md", search: "true" }, root: root("muted") },
+          { variant: { size: "sm", search: "false" }, root: root("muted") },
+          { variant: { size: "sm", search: "true" }, root: root("primary") },
+        ],
+      },
+      { contracts: COMPONENT_CONTRACTS },
+    );
+    expect(result.findings).toEqual([]);
+    const styles = contentOf(result.changes, ".styles.ts");
+    // cva tipizza le chiavi "true"/"false" come booleani e confronta compound e default con ===.
+    expect(styles).toContain('defaultVariants: { size: "md", search: false },');
+    expect(styles).toContain('{ size: "md", search: true, class: "bg-muted" },');
+    expect(styles).not.toContain('search: "false"');
+    // L'editor passa stringhe: la funzione esportata le converte prima della cva.
+    expect(styles).toContain('search: props.search === undefined ? undefined : props.search === "true"');
+    expect(styles).toContain("  root: (props?: MultiselectAxes): string => multiselectCva.root(multiselectBooleans(props)),");
+  });
+
+  it("senza assi `true`/`false` lo styles.ts resta un oggetto di cva", () => {
+    const styles = contentOf(generate(badgeLettura()).changes, ".styles.ts");
+    expect(styles).toContain("export const badgeStyles = {\n  root: cva(");
+    expect(styles).not.toContain("Booleans");
+  });
+});
+
+describe("testo dentro un elemento void (Input)", () => {
+  const types: Readonly<Record<string, string>> = { "muted-foreground": "color" };
+  const inputTokenTypeOf = ((name: string) => types[name] ?? tokenTypeOf(name)) as typeof tokenTypeOf;
+  const input = { ...base, tokenTypeOf: inputTokenTypeOf, contracts: { ...CONTRACTS, input: COMPONENT_CONTRACTS.input } };
+
+  const placeholder = (fill = "muted-foreground"): LetturaLayer =>
+    layer({ name: "placeholder", kind: "text", pluginData: { part: "placeholder" }, tokens: { fill, fontSize: "text.sm" }, style: { sizingH: "fill" } });
+
+  const inputLettura = (extra: (state: string) => LetturaLayer[] = () => []): Lettura => {
+    const cell = (state: string, fill: string, text = placeholder()) => ({
+      variant: { state },
+      root: layer({ name: "Input", kind: "board", tokens: { fill }, style: { layoutDir: "row" }, children: [text, ...extra(state)] }),
+    });
+    return {
+      component: "Input",
+      pluginData: { contract: "input@1" },
+      cells: [
+        cell("default", "muted"),
+        cell("hover", "accent"),
+        cell("focus", "muted", placeholder("primary")),
+        cell("error", "destructive"),
+        cell("disabled", "secondary"),
+      ],
+    };
+  };
+
+  it("il testo placeholder diventa l'attributo e le sue classi passano alla radice con placeholder:", () => {
+    const result = generateComponent(inputLettura(), input);
+    expect(result.findings).toEqual([]);
+    const styles = contentOf(result.changes, ".styles.ts");
+    expect(styles).toContain('export const inputParts = ["root"] as const;');
+    expect(styles).toContain("placeholder:text-muted-foreground");
+    expect(styles).toContain("placeholder:text-sm");
+    // Lo stato sul testo: la variante dello pseudo-elemento va per ultima.
+    expect(styles).toContain("focus-visible:placeholder:text-primary");
+    // La disposizione del testo nel flusso non si traduce sullo pseudo-elemento.
+    expect(styles).not.toContain("flex-1");
+    const tsx = contentOf(result.changes, "Input.tsx");
+    expect(tsx).toContain('<input data-slot="input" className={cn(s.root(axes), className)} {...props} placeholder={placeholder} />');
+  });
+
+  it("una story per stato: attributi per error e disabled, classi senza prefisso per hover e focus; il campo ha un nome", () => {
+    const stories = contentOf(generateComponent(inputLettura(), input).changes, ".stories.tsx");
+    const common = 'placeholder: "placeholder", "aria-label": "Input"';
+    expect(stories).toContain(`export const Default: Story = { args: { ${common} } };`);
+    expect(stories).toContain(`export const Hover: Story = { args: { ${common}, className: "bg-accent" } };`);
+    expect(stories).toContain(`export const Focus: Story = { args: { ${common}, className: "placeholder:text-primary" } };`);
+    expect(stories).toContain(`export const Error: Story = { args: { ${common}, "aria-invalid": true } };`);
+    expect(stories).toContain(`export const Disabled: Story = { args: { ${common}, disabled: true } };`);
+  });
+
+  it("con il TSX che non usa la parte tradotta nessun avviso di export inutilizzato", () => {
+    expect(verifyComponent(inputLettura(), { ...input, existingTsx: "s.root(axes)" })).toEqual([]);
+  });
+
+  it("un altro testo dentro il void non si rende: avviso che lo nomina", () => {
+    const hint = () => [layer({ name: "Hint", kind: "text", pluginData: { part: "hint" }, tokens: { fontSize: "text.xs" } })];
+    const findings = verifyComponent(inputLettura(hint), input);
+    expect(findings).toEqual([expect.objectContaining({ level: "avviso", where: 'parte "hint" (layer "Hint")' })]);
+    expect(findings[0]!.message).toContain("<input>");
+  });
+
+  it("uno stato che cambia una parte diversa dalla radice resta una nota, non una story", () => {
+    const lettura = badgeLettura();
+    const hover = badgeRoot("default", "md", [layer({ name: "Testo", kind: "text", pluginData: { part: "label" }, tokens: { fill: "accent", fontSize: "text.sm" } })]);
+    lettura.cells.push({ variant: { variant: "default", size: "md", state: "hover" }, root: hover });
+    const stories = contentOf(generate(lettura).changes, ".stories.tsx");
+    expect(stories).toContain('// DefaultMdHover: lo stato "hover" cambia anche le parti [label]');
+    expect(stories).not.toContain("export const DefaultMdHover");
   });
 });

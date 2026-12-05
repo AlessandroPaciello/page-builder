@@ -270,9 +270,14 @@ export function planGroupVariants(reading: VariantCellsReading, input: PlanGroup
     );
   }
 
+  // Le proprietà del nome: gli assi del contratto, quelli di rendering e, se il
+  // disegno ha gli stati, `state` (con `state=default` dove lo stato non c'è).
+  const usesState = cells.some((cell) => Object.hasOwn(cell.variant, STATE_AXIS));
+
   // Una matrice di una combinazione sola non è un container di varianti:
-  // Penpot ne crea uno solo con almeno due celle.
-  if (matrixCombinations(axes).length <= 1) {
+  // Penpot ne crea uno solo con almeno due celle. Le celle `state` contano: un
+  // contratto senza assi (Input) con gli stati disegnati è un set.
+  if (!usesState && matrixCombinations(axes).length <= 1) {
     return {
       outcome: "singolo",
       write: false,
@@ -283,9 +288,6 @@ export function planGroupVariants(reading: VariantCellsReading, input: PlanGroup
   }
 
   const label = labels[0]!;
-  // Le proprietà del nome: gli assi del contratto, quelli di rendering e, se il
-  // disegno ha gli stati, `state` (con `state=default` dove lo stato non c'è).
-  const usesState = cells.some((cell) => Object.hasOwn(cell.variant, STATE_AXIS));
   const properties = [...axisNames, ...(usesState ? [STATE_AXIS] : [])];
   const propertySet = new Set(properties);
 
