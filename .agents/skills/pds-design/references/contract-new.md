@@ -24,7 +24,7 @@ Se non trovi niente di questi tre, dillo e fermati: un contratto inventato è pe
 
 ## Proposta
 
-Mostra una tabella: assi (nome, valori, default), field (nome, tipo, `structure`/`content`, obbligatorio), slot (id, ammessi, max). Poi il **file completo** che scriverai e, **elencati uno per uno**, i file che toccherai: `packages/contracts/src/registry.ts`, `packages/contracts/src/index.ts`, `packages/contracts/src/schema-version.ts`, `packages/contracts/tests/contracts.fingerprint.json` (es. `SCHEMA_VERSION` 6 → 7), `packages/contracts/tests/components.test.ts`; per una sezione anche l'elenco in `packages/contracts/tests/section.test.ts`. Controlla i nomi di assi e field con `IDENTIFIER`, `HTML_GLOBAL_ATTRIBUTES` e `REACT_RESERVED_PROPS` di `contract.ts` (P4): un nome riservato si cambia nella proposta, non nella regola.
+Mostra una tabella: assi (nome, valori, default), field (nome, tipo, `structure`/`content`, obbligatorio), slot (id, ammessi, max). Poi il **file completo** che scriverai e, **elencati uno per uno**, i file che toccherai: `packages/contracts/src/registry.ts`, `packages/contracts/src/index.ts`, `packages/contracts/src/schema-version.ts`, `packages/contracts/tests/contracts.fingerprint.json` (es. `SCHEMA_VERSION` N → N+1), `packages/contracts/tests/components.test.ts`; per una sezione anche l'elenco in `packages/contracts/tests/section.test.ts`. Controlla i nomi di assi e field con `IDENTIFIER`, `HTML_GLOBAL_ATTRIBUTES` e `REACT_RESERVED_PROPS` di `contract.ts` (P4): un nome riservato si cambia nella proposta, non nella regola.
 
 Dì esplicitamente cosa **non** entra: parti, ruoli, comportamento, a11y. Se l'utente vuole aggiungerli al contratto, spiega perché non si può (non è il vocabolario dell'editor) e dove vivono.
 

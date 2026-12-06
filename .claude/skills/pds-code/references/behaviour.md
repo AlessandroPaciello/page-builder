@@ -32,7 +32,7 @@ Se il comportamento chiede una dipendenza nuova (un pacchetto del primitivo, una
 - Non salvi la ricetta shadcn né il pattern APG nel repo: si leggono dal vivo, ogni volta.
 - Non scegli una dipendenza al posto dell'utente e non ne installi una senza il sì.
 - Non tocchi `styles.ts`, la story o un altro file `@generated`: il comportamento vive nel `<Comp>.tsx` e nel suo test.
-- Non estendi il comportamento a componenti assenti (Badge, ShopCard e Carousel sono della 2.31): qui si lavora solo sul componente dato.
+- Non estendi il comportamento a componenti assenti: qui si lavora solo sul componente dato.
 - Non proponi il comportamento senza richiesta, né lo riproponi a ogni giro.
 - Non apri una voce nuova nel menu: il comportamento resta dentro GC.
 - Non dichiari verde un test che non hai eseguito, e non lo esegui tu al posto di GA.
