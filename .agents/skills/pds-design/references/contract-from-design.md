@@ -6,7 +6,7 @@ Il designer ha già disegnato. Leggi Penpot, ricava la bozza del contratto dell'
 
 `describe_component { name }` (server `pds`) con il nome del contratto (`alert`, `alert@1`) o il nome del layer/container in Penpot (`Alert`, `Carousel`). Restituisce la `Lettura`: `component`, `pluginData`, `cells[]`; ogni cella ha `variant` (le proprietà di variante con i valori) e `root`, l'albero dei layer (`name`, `kind`, `pluginData`, `tokens`, `style`, `instance`, `children`).
 
-Se il componente non si trova o la lettura dà errore, fermati e riporta il messaggio: non indovinare il nome. Se l'elenco dei componenti del file contiene nomi con `/` (es. `Chip / size=md`), sono celle non raggruppate: fermati e chiedi a DC di completare il raggruppamento, invece di cercare il nome giusto.
+Se il componente non si trova o la lettura dà errore, fermati e riporta il messaggio: non indovinare il nome. Se l'elenco dei componenti del file contiene nomi con `/` (es. `Chip / size=md`), sono celle non raggruppate: fermati e chiedi a DC di completare il raggruppamento (`group_variants` raggruppa anche senza contratto, dai nomi delle celle), invece di cercare il nome giusto.
 
 Se la lettura trova una cella sciolta — nome con `/` e `variant` vuoto — il componente non è raggruppato: fermati e chiedi a DC di completarlo. Non proporre un contratto senza assi: gli assi stanno nel container, non nella cella. Un componente senza assi ha invece una cella sola e un nome senza `/`: quella è una lettura buona.
 
