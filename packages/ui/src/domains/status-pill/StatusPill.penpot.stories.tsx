@@ -1,4 +1,4 @@
-// Story scritte a mano (spike 2.44), nello stesso gruppo delle story @generated: i valori sono quelli delle celle in Penpot
+// Story scritte a mano (spike 2.44): sono le sole story dei domini in Storybook (main.ts): i valori sono quelli delle celle in Penpot
 // («Desgign system Bmad UI»), letti il 2026-12-06. Aggiramento di P24: le story
 // `@generated` usano il nome del field come testo. Non si aggiornano da sole.
 import type { Meta, StoryObj } from "@storybook/react";
@@ -11,10 +11,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const BacklogPenpot: Story = { args: { status: "backlog", label: "backlog" } };
-export const ReadyPenpot: Story = { args: { status: "ready", label: "pronto" } };
-export const InProgressPenpot: Story = { args: { status: "in-progress", label: "in corso" } };
-export const ReviewPenpot: Story = { args: { status: "review", label: "review" } };
-export const DonePenpot: Story = { args: { status: "done", label: "fatto" } };
-export const BlockedPenpot: Story = { args: { status: "blocked", label: "bloccato" } };
-export const DroppedPenpot: Story = { args: { status: "dropped", label: "abbandonato" } };
+export const Backlog: Story = { args: { status: "backlog", label: "backlog" } };
+export const Ready: Story = { args: { status: "ready", label: "pronto" } };
+export const InProgress: Story = { args: { status: "in-progress", label: "in corso" } };
+export const Review: Story = { args: { status: "review", label: "review" } };
+export const Done: Story = { args: { status: "done", label: "fatto" } };
+export const Blocked: Story = { args: { status: "blocked", label: "bloccato" } };
+export const Dropped: Story = { args: { status: "dropped", label: "abbandonato" } };

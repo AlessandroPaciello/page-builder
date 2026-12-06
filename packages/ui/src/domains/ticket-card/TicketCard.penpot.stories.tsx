@@ -1,4 +1,4 @@
-// Story scritte a mano (spike 2.44), nello stesso gruppo delle story @generated: valori della cella in Penpot (testi, varianti
+// Story scritte a mano (spike 2.44): sono le sole story dei domini in Storybook (main.ts): valori della cella in Penpot (testi, varianti
 // delle istanze annidate e larghezza), letti il 2026-12-06. Aggiramento di P24.
 import type { Meta, StoryObj } from "@storybook/react";
 
@@ -21,7 +21,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Penpot: Story = {
+export const Default: Story = {
   args: {
     ticketId: "3.4",
     issue: "#42",

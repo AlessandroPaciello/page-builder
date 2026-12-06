@@ -1,4 +1,4 @@
-// Story scritte a mano (spike 2.44), nello stesso gruppo delle story @generated: valori delle due celle in Penpot (testi,
+// Story scritte a mano (spike 2.44): sono le sole story dei domini in Storybook (main.ts): valori delle due celle in Penpot (testi,
 // varianti delle istanze annidate, larghezze), letti il 2026-12-06. Aggiramento
 // di P24. Gli `href` non vengono da Penpot: sono valori d'esempio.
 import type { Meta, StoryObj } from "@storybook/react";
@@ -11,7 +11,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const CollegataPenpot: Story = {
+export const Collegata: Story = {
   args: {
     linked: "true",
     caption: "COLLEGATA A",
@@ -32,7 +32,7 @@ export const CollegataPenpot: Story = {
   ],
 };
 
-export const NessunTicketPenpot: Story = {
+export const NessunTicket: Story = {
   args: {
     linked: "false",
     caption: "COLLEGATA A",

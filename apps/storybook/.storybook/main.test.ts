@@ -45,7 +45,15 @@ function resolvePattern(fromDir: string, pattern: string): string[] {
     return [];
   }
   const exts = extsOf(pattern);
-  return files.filter((f) => f.includes(".stories.") && exts.some((e) => f.endsWith(e)));
+  // Il nome del file nel glob (es. `*.penpot.stories.@(…)`): la parte prima di `.stories.` deve combaciare.
+  const fileGlob = pattern.slice(pattern.lastIndexOf("/") + 1);
+  const stem = fileGlob.slice(0, fileGlob.indexOf(".stories."));
+  const stemRe = new RegExp(`^${stem.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*")}$`);
+  return files.filter((f) => {
+    if (!f.includes(".stories.") || !exts.some((e) => f.endsWith(e))) return false;
+    const name = f.slice(f.lastIndexOf("/") + 1);
+    return stemRe.test(name.slice(0, name.indexOf(".stories.")));
+  });
 }
 
 describe("storybook config — catalogo e addon pinnati", () => {
@@ -68,10 +76,22 @@ describe("storybook config — catalogo e addon pinnati", () => {
     expect(patterns).toHaveLength(SCOPES.length);
     for (const scope of SCOPES) expect(patterns.some((p) => p.includes(`/packages/ui/src/${scope}/**/`))).toBe(true);
     const mainResolved = patterns.flatMap((p) => resolvePattern(here, p)).sort();
+    // Spike 2.44: nei domini Storybook mostra solo le story `*.penpot.stories.tsx`; le
+    // `@generated` restano nello smoke e nel gate axe. Ogni story mostrata è nello smoke.
     const smokeResolved = SCOPES.flatMap((scope) => walk(join(uiSrc, scope)))
       .filter((f) => f.endsWith(".stories.tsx"))
+      .filter((f) => !f.includes(`${join(uiSrc, "domains")}/`) || f.endsWith(".penpot.stories.tsx"))
       .sort();
     expect(mainResolved).toEqual(smokeResolved);
+  });
+
+  it("ogni componente dei domini con una story generata ha la sua story Penpot (nessuno sparisce)", () => {
+    const domains = walk(join(uiSrc, "domains")).filter((f) => f.endsWith(".stories.tsx"));
+    const generated = domains.filter((f) => !f.endsWith(".penpot.stories.tsx"));
+    for (const f of generated) {
+      const penpot = f.replace(/\.stories\.tsx$/, ".penpot.stories.tsx");
+      expect(domains, `${f}: manca ${penpot}`).toContain(penpot);
+    }
   });
 
   it("addon a11y registrato", () => {
