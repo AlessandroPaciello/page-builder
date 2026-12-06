@@ -10,5 +10,8 @@
  *
  * 3 (spike 2.44): entrano `badge@1` (field `label`) e `button@1` (field
  * `label`, `href` stringa facoltativa), senza assi.
+ *
+ * 4 (spike 2.44): entra `ticket-card@1` (composizione di badge e status-pill;
+ * field ticketId, issue, heading, status, statusLabel, tags, note facoltativo).
  */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;

@@ -9,6 +9,7 @@ import { contractId, defineContract, propsSchema, type ComponentContract } from 
 import { badge } from "../src/components/badge";
 import { button } from "../src/components/button";
 import { statusPill } from "../src/components/status-pill";
+import { ticketCard } from "../src/components/ticket-card";
 import { COMPONENT_CONTRACTS } from "../src/registry";
 
 /**
@@ -101,5 +102,22 @@ describe("button@1 (spike 2.44, una cella)", () => {
     expect(schema.parse({ label: "Apri" })).toEqual({ label: "Apri" });
     expect(schema.parse({ label: "Apri", href: "/ticket/3.4" })).toEqual({ label: "Apri", href: "/ticket/3.4" });
     expect(schema.safeParse({ href: "/x" }).success).toBe(false);
+  });
+});
+
+describe("ticket-card@1 (spike 2.44, composizione)", () => {
+  it("nessun asse; i field dei figli ripetuti, note facoltativo", () => {
+    expect(contractId(ticketCard)).toBe("ticket-card@1");
+    expect(ticketCard.axes).toEqual([]);
+    expect(Object.keys(ticketCard.fields)).toEqual(["ticketId", "issue", "heading", "status", "statusLabel", "tags", "note"]);
+    const schema = propsSchema(ticketCard);
+    const base = { ticketId: "3.4", issue: "#42", heading: "Pannello", status: "in-progress", statusLabel: "in corso", tags: [] };
+    expect(schema.parse(base)).toEqual(base);
+    expect(schema.safeParse({ ...base, status: "doing" }).success).toBe(false);
+    expect(schema.safeParse({ ...base, tags: undefined }).success).toBe(false);
+  });
+
+  it("status ripete esattamente i valori dell'asse di status-pill", () => {
+    expect(ticketCard.fields.status.schema.options).toEqual(statusPill.axes[0]!.values);
   });
 });
