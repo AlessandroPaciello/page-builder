@@ -404,10 +404,10 @@ id = 42
 type = "bug"
 title = "DC raggruppa celle che non sono componenti e `group_variants` non le trova"
 description = "La procedura DC di `pds-design` costruisce le celle come board e non dice di renderle componenti: `group_variants` legge solo i componenti della library e risponde che il componente non esiste. La reference di DC deve dire di rendere componente ogni cella appena costruita, con la verifica del nome."
-verify = "La reference di DC fa rendere componente ogni cella subito dopo averla costruita e fa verificare, in una chiamata separata, che l'istanza principale resti `Component / Axis=Value`; seguendola su due celle nuove, `group_variants` raggruppa al primo tentativo."
+verify = "La reference di DC fa rendere componente ogni cella subito dopo averla costruita e fa verificare, in una chiamata separata, che l'istanza principale abbia il nome costruito, rinominandola se Penpot lo cambia; seguendola su due celle nuove, `group_variants` raggruppa al primo tentativo."
 covers = ["R2"]
 after = []
-hitl = false
+hitl = true
 risk = "low"
 
 [[entry]]
