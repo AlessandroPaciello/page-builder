@@ -404,10 +404,10 @@ id = 42
 type = "bug"
 title = "DC raggruppa celle che non sono componenti e `group_variants` non le trova"
 description = "La procedura DC di `pds-design` costruisce le celle come board e non dice di renderle componenti: `group_variants` legge solo i componenti della library e risponde che il componente non esiste. La reference di DC deve dire di rendere componente ogni cella appena costruita, con la verifica del nome."
-verify = "La reference di DC fa rendere componente ogni cella subito dopo averla costruita e fa verificare, in una chiamata separata, che l'istanza principale resti `Component / Axis=Value`; seguendola su due celle nuove, `group_variants` raggruppa al primo tentativo."
+verify = "La reference di DC fa rendere componente ogni cella subito dopo averla costruita e fa verificare, in una chiamata separata, che l'istanza principale abbia il nome costruito, rinominandola se Penpot lo cambia; seguendola su due celle nuove, `group_variants` raggruppa al primo tentativo."
 covers = ["R2"]
 after = []
-hitl = false
+hitl = true
 risk = "low"
 
 [[entry]]
@@ -458,11 +458,11 @@ risk = "low"
 id = 45
 type = "bug"
 title = "Strada dal design: un componente nuovo con assi non si raggruppa senza contratto"
-description = "Su un catalogo senza il contratto del componente, `group_variants` si ferma perché calcola la matrice attesa dal contratto (`resolveContract`, `core/group-variants.ts:96`), mentre CD vuole un container già raggruppato e si ferma sulle celle sciolte: la strada DC libero → CD → raggruppamento non chiude per nessun componente con assi. Lo spike 2.44 l'ha aggirata scrivendo il contratto dai nomi delle celle prima di raggruppare (P10). Parte dopo la 2.42, che rende componenti le celle di DC; dopo CD il server va riavviato finché la 2.43 non decide."
+description = "Su un catalogo senza il contratto del componente, la strada dal design non chiude per nessun componente con assi: `group_variants` si ferma perché la matrice attesa viene solo dal contratto, e CD si ferma sulle celle sciolte perché vuole un container già raggruppato (P10 dello spike 2.44). Senza contratto `group_variants` raggruppa leggendo proprietà e valori dai nomi delle celle, poi CD legge il container come oggi. Parte dopo la 2.42; dopo CD il server va riavviato finché la 2.43 non decide."
 verify = "Su un file Penpot duplicato con celle sciolte `Comp / asse=valore` e nessun contratto, seguendo DC e CD si arriva al container raggruppato e al contratto scritto da CD senza aggiramenti; un set incompleto è ancora rifiutato nominando la cella."
 covers = ["R2"]
 after = [42]
-hitl = false
+hitl = true
 risk = "medium"
 references = ["_bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md"]
 
