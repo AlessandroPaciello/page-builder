@@ -1,0 +1,56 @@
+/*
+ * Seme del tema per lo spike 2.44 — dai wireframe di bmad-ui
+ * (file Penpot "Bmad ui", pagina 01 Blocchi: palette wf/*, tipografie wf/*,
+ * raggi e spaziature letti da StatusPill, TicketCard, LinkedCard).
+ * Tutto ciò che non è qui arriva dal default di Tailwind v4.
+ */
+@theme {
+  /* Font: i testi dei tre componenti usano Inter Tight e Roboto Mono
+     (le tipografie wf/* dicono "Inter": vince ciò che è disegnato). */
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+
+  /* Scala del testo dei wireframe (line-height 1.3 per tutte). */
+  --text-micro: 10px;
+  --text-small: 11px;
+  --text-caption: 12px;
+  --text-body: 13px;
+  --text-heading: 15px;
+  --text-title: 22px;
+
+  /* Pillola dello StatusPill (alto 20, raggio 10). Badge 4, Button 6, card 8
+     sono già i default sm/md/lg di Tailwind. */
+  --radius-full: 9999px;
+
+  /* Bordo di 1px (StatusPill, TicketCard, LinkedCard). */
+  --border-width-default: 1px;
+
+  /* Primitive: la palette wf/* così com'è. */
+  --color-wf-surface: #ffffff;
+  --color-wf-canvas: #f7f7f7;
+  --color-wf-fill: #ededed;
+  --color-wf-fill-strong: #d9d9d9;
+  --color-wf-line: #c8c8c8;
+  --color-wf-muted: #8a8a8a;
+  --color-wf-text: #4a4a4a;
+  --color-wf-accent: #3d3d3d;
+  --color-wf-ink: #1f1f1f;
+  --color-wf-note: #fff4c2;
+
+  /* Ruoli shadcn → palette wf/* */
+  --color-background: var(--color-wf-surface);
+  --color-foreground: var(--color-wf-ink);
+  --color-card: var(--color-wf-surface);
+  --color-card-foreground: var(--color-wf-ink);
+  --color-primary: var(--color-wf-ink);
+  --color-primary-foreground: var(--color-wf-surface);
+  --color-secondary: var(--color-wf-fill);
+  --color-secondary-foreground: var(--color-wf-ink);
+  --color-muted: var(--color-wf-canvas);
+  --color-muted-foreground: var(--color-wf-text);
+  --color-accent: var(--color-wf-fill-strong);
+  --color-accent-foreground: var(--color-wf-ink);
+  --color-border: var(--color-wf-line);
+  --color-input: var(--color-wf-line);
+  --color-ring: var(--color-wf-muted);
+}
