@@ -12,7 +12,7 @@ risk: low
 severity: P2
 tracker_id: "131"
 remote: "https://github.com/AlessandroPaciello/page-builder/issues/131"
-tracker_status: in-progress
+tracker_status: done
 ---
 
 # DC raggruppa celle che non sono componenti e `group_variants` non le trova

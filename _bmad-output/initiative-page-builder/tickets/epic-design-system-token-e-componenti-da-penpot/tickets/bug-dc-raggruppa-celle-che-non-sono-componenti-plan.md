@@ -3,7 +3,7 @@ title: 'DC rende componente ogni cella, con la verifica del nome, prima di group
 type: 'bugfix'
 ticket: '42'
 created: '2026-12-06'
-status: 'built'
+status: 'done'
 baseline_revision: 'b4f670386f5088a669c26973427eda56891c8dfc'
 route: 'oneshot'
 route_source: 'auto'
