@@ -8,6 +8,7 @@ after: []
 assignee: ""
 hitl: true
 risk: medium
+tracker_status: done
 ---
 
 # La suite pds regge un catalogo nuovo e componenti di libreria?
