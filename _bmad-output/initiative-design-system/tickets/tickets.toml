@@ -1,0 +1,58 @@
+# A container's agreed children, in its tickets/ folder; tickets.py ignores unknown keys.
+# Table order is build order. `id` is permanent, never reused.
+# No status here: the plan carries `status`.
+
+[[epic]]
+id = 1
+slug = "epic-design-system-come-progetto-separato"
+title = "Il design system come progetto separato"
+description = "La pipeline rigenera tema e un componente da una root diversa da quella di page-builder, e `pds/` passa installazione, build e test copiato in una cartella vuota."
+covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R11"]
+
+[[epic]]
+id = 2
+slug = "epic-contratto-di-componente-e-icone"
+title = "Il contratto di componente e le icone"
+description = "Un componente di libreria che non è un blocco dell'editor ha il suo contratto senza `SCHEMA_VERSION`, e mostra un'icona scelta per nome."
+covers = ["R7", "R8"]
+after = [{ epic = 1, needs = "il progetto isolato e la pipeline portabile" }]
+
+[[epic]]
+id = 3
+slug = "epic-modulo-pds"
+title = "Il modulo pds si installa con bmad setup"
+description = "`bmad setup pds` installa il modulo su un progetto vuoto e le skill usano le chiavi di configurazione al posto dei percorsi di page-builder."
+covers = ["R9", "R10"]
+after = [{ epic = 1, needs = "le chiavi di configurazione e la fonte unica letta anche dal server" }]
+
+[[epic]]
+id = 4
+slug = "epic-pacchetto-pubblicabile"
+title = "Il pacchetto dei componenti è pubblicato"
+description = "Un progetto ospite installa il pacchetto pubblicato e mostra un componente col suo tema senza Tailwind v4."
+covers = ["R12"]
+after = [{ epic = 1, needs = "il progetto isolato con pipeline portabile" }]
+
+[[epic]]
+id = 5
+slug = "epic-bmad-ui-adotta-il-pacchetto"
+title = "bmad-ui adotta il pacchetto"
+description = "bmad-ui mostra i componenti del design system col loro tema, costruito senza Tailwind v4."
+covers = ["R13"]
+after = [{ epic = 4, needs = "il pacchetto pubblicato" }]
+
+[[epic]]
+id = 6
+slug = "epic-page-builder-passa-al-pacchetto"
+title = "page-builder passa al pacchetto"
+description = "L'editor di page-builder gira sul pacchetto del design system senza `packages/ui/src/domains` né `packages/tokens` locali."
+covers = ["R14"]
+after = [{ epic = 4, needs = "il pacchetto pubblicato" }, { epic = 5, needs = "il primo consumatore provato" }]
+
+[[epic]]
+id = 7
+slug = "epic-trasferimento-in-un-repo-dedicato"
+title = "Il design system ha un repo dedicato"
+description = "Il design system vive in un repo suo, e page-builder e bmad-ui lo usano come pacchetto pubblicato."
+covers = ["R15"]
+after = [{ epic = 3, needs = "il modulo pronto a spostarsi" }, { epic = 6, needs = "tutti i consumatori sul pacchetto" }]
