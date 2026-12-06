@@ -3,7 +3,7 @@ title: 'DC rende componente ogni cella, con la verifica del nome, prima di group
 type: 'bugfix'
 ticket: '42'
 created: '2026-12-06'
-status: 'in-progress'
+status: 'built'
 baseline_revision: 'b4f670386f5088a669c26973427eda56891c8dfc'
 route: 'oneshot'
 route_source: 'auto'
@@ -41,7 +41,10 @@ Route oneshot: due file di testo della skill più la copia, poche decine di righ
 
 - 2026-12-06: `draw-component.md` passo 3 (paragrafo «Ogni cella diventa componente…»: `createComponent` nella chiamata di costruzione, verifica separata che ritrova la cella per id, nome esatto, rinomina e rilettura) e passo 6 (definizione di «senza celle» come componente principale; `group_variants` legge solo componenti della library, con i due messaggi possibili). `kit-wrappers.md`: riga su `createComponent` in «Limiti da ricordare». Copia in `.agents/skills/pds-design/` identica; `.claude/` non toccata (Open question del ticket).
 - Sorpresa dal codice (review): una cella col nome raddoppiato non è «non trovata»: `readVariantCells` la trova per l'etichetta prima del primo `/`, e `parseCellName` la rifiuta con «dopo "/" c'è più di un livello». La Note P14 del ticket («va rinominata perché `group_variants` la trovi») è imprecisa sul messaggio, non sulla regola.
-- Criterio 4 (prova dal vivo): in attesa della persona in Penpot.
+- Criterio 4 (prova dal vivo), 2026-12-06, Penpot 2.18.3, file «Prova 2.42» (copia di «Desgign system Bmad UI», usa e getta), contratti di `develop` (`shop-card@1` asse `size`; `input@1` senza assi), seguendo solo la reference aggiornata:
+  - celle costruite una per chiamata, `createComponent` nella stessa chiamata, verifica separata per id: `ShopCard / size=default` (11 + 4 + 3 token), `ShopCard / size=sm` (11 + 4 + 3), `Input` (10 + 3); tutte istanza principale, nome invariato (Penpot ha registrato path `ShopCard` + nome `size=…`, senza raddoppio: P14 non si è ripetuto, conferma che non è costante);
+  - `group_variants { "component": "ShopCard" }` → `raggruppato`, componente `shop-card`, container `ShopCard`, asse `size`, 2 varianti, al primo tentativo; rilettura: un componente per container, `variantError` nullo, token intatti;
+  - `group_variants { "component": "Input" }` → `singolo`, nessuna scrittura, al primo tentativo.
 
 ## Review Triage Log
 
