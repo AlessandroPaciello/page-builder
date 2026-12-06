@@ -3,7 +3,7 @@ title: 'La tabella dei percorsi di bmad-git-flow è spezzata e manca la mappatur
 type: 'bugfix'
 ticket: 'bug-git-flow-tabella-mappatura-rotta'
 created: '2026-12-06'
-status: 'built'
+status: 'done'
 baseline_revision: 'af1e2d2ec7e48d93cef45f989be361705bc4e596'
 route: 'oneshot'
 route_source: 'auto'
