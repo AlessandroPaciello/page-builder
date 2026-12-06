@@ -2,7 +2,7 @@
 type: spike-report
 report_of: spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri.md
 worktree: ~/page-builder-pds-test (branch test/pds-clean-slate, mai fuso)
-status: review
+status: done
 ---
 
 # Report — spike 2.44: la suite pds regge un catalogo nuovo e componenti di libreria?
