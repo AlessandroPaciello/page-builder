@@ -110,8 +110,9 @@ describe("font del tema: una famiglia, un pacchetto (Story 2.29)", () => {
 
   it("il tema ha almeno una famiglia propria (il test non è vacuo)", () => {
     const own = themeFamilies(themeCss).filter((family) => !isSystemOrGeneric(family));
-    expect(own).toContain("Inter");
-    expect(fontsourceSlug("Inter")).toBe("inter");
+    // Neutro sul tema (spike 2.44): prima voleva "Inter", la famiglia del tema di page-builder.
+    expect(own.length).toBeGreaterThan(0);
+    expect(fontsourceSlug("Inter Tight")).toBe("inter-tight");
   });
 
   it("rosso: una famiglia nuova senza pacchetto e senza @import non passa il gate", () => {

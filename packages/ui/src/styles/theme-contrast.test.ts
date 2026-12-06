@@ -130,7 +130,8 @@ const variants = (existsSync(themesDir) ? readdirSync(themesDir) : [])
 describe("contrasto delle coppie di ruolo del tema (Story 2.29)", () => {
   it("il tema ha le coppie di ruolo attese (il test non è vacuo)", () => {
     const names = contrastPairs(baseVars).map((pair) => pair.name);
-    expect(names).toEqual(expect.arrayContaining(["background", "card", "destructive", "muted", "primary"]));
+    // Neutro sul tema (spike 2.44): `destructive` non è un ruolo obbligatorio di ogni tema.
+    expect(names).toEqual(expect.arrayContaining(["background", "card", "muted", "primary"]));
     expect(names.length).toBeGreaterThanOrEqual(8);
   });
 
@@ -167,8 +168,8 @@ describe("contrasto delle coppie di ruolo del tema (Story 2.29)", () => {
     expect(contrastRatio("#8A8A8A", "#9A9A9A")).toBeLessThan(TEXT_FLOOR);
 
     // Anche una variante che abbassa una coppia della base è un rosso.
-    const variant = variantVars(baseVars, '[data-brand="rotto"] {\n  --color-destructive-foreground: #E7000B;\n}');
-    expect(contrastFailures(variant).some((failure) => failure.startsWith("destructive:"))).toBe(true);
+    const variant = variantVars(baseVars, '[data-brand="rotto"] {\n  --color-primary-foreground: #3A3A3A;\n}');
+    expect(contrastFailures(variant).some((failure) => failure.startsWith("primary:"))).toBe(true);
   });
 
   it("verde: la stessa coppia sopra soglia passa", () => {

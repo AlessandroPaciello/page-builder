@@ -53,4 +53,13 @@
   --color-border: var(--color-wf-line);
   --color-input: var(--color-wf-line);
   --color-ring: var(--color-wf-muted);
+
+  /* Ruoli che l'editor di page-builder usa dallo stesso tema (spike 2.44,
+     aggiunti dopo ET: theme-in-css e theme-contrast li richiedono).
+     destructive dal default di Tailwind: la palette wf non ha un rosso. */
+  --opacity-disabled: 0.5;
+  --color-popover: var(--color-wf-surface);
+  --color-popover-foreground: var(--color-wf-ink);
+  --color-destructive: var(--color-red-600);
+  --color-destructive-foreground: var(--color-white);
 }

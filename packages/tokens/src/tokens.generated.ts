@@ -1,4 +1,4 @@
-// @generated pds 1 sha256:ec3af7a0b93113463ba0c83d36cc73e03aa6e95f86bc98c837a68dbd236dc203 — non modificare a mano
+// @generated pds 1 sha256:7430eccd49da9bc2c52367dc39aca30bf4003793b70ee6e86addf6b850df7c6f — non modificare a mano
 export const spacing = {
   "0": 0,
   "1": 4,
@@ -428,6 +428,16 @@ export const colorNames = [
   "taupe-950",
   "black",
   "white",
+  "wf-surface",
+  "wf-canvas",
+  "wf-fill",
+  "wf-fill-strong",
+  "wf-line",
+  "wf-muted",
+  "wf-text",
+  "wf-accent",
+  "wf-ink",
+  "wf-note",
   "background",
   "foreground",
   "card",
@@ -440,13 +450,13 @@ export const colorNames = [
   "muted-foreground",
   "accent",
   "accent-foreground",
-  "destructive",
-  "destructive-foreground",
   "border",
   "input",
   "ring",
   "popover",
   "popover-foreground",
+  "destructive",
+  "destructive-foreground",
 ] as const;
 
 export const fontSizeNames = [
@@ -463,6 +473,12 @@ export const fontSizeNames = [
   "7xl",
   "8xl",
   "9xl",
+  "micro",
+  "small",
+  "caption",
+  "body",
+  "heading",
+  "title",
 ] as const;
 
 export const fontWeightNames = [
@@ -473,8 +489,6 @@ export const fontWeightNames = [
   "medium",
   "semibold",
   "bold",
-  "extrabold",
-  "black",
 ] as const;
 
 export const trackingNames = [
@@ -488,4 +502,5 @@ export const trackingNames = [
 
 export const fontFamilyNames = [
   "sans",
+  "mono",
 ] as const;
