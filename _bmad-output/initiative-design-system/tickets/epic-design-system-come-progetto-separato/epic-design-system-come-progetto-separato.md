@@ -40,5 +40,5 @@ La pipeline rigenera tema e un componente da una root diversa da quella di page-
 
 ## Notes
 
-- Decision: la fonte unica della configurazione (proposta: `_bmad/config.toml` `[modules.pds]`) si decide qui; l'epica 3 aspetta questo punto.
+- Decision: 2026-12-06 — la fonte unica della configurazione è il campo `pds` del `package.json` della root del progetto (committato, validato con zod); il server lo legge, le skill lo leggono tramite uno strumento MCP e `bmad setup pds` lo scrive; il `.env` resta per i valori di macchina. L'epica 3 aspetta che lo strumento di lettura esista.
 - Waits on page-builder 2.46 (assi di rendering senza modificare pds) e 2.54 (regole delle skill pds) perché cambiano ciò che si sposta; è un'altra iniziativa, quindi non sta in `after`.
