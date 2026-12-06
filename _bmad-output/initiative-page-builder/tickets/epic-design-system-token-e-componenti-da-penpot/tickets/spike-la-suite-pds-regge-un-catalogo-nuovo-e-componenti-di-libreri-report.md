@@ -1,13 +1,13 @@
 ---
 type: spike-report
-ticket: spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri.md
+report_of: spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri.md
 worktree: ~/page-builder-pds-test (branch test/pds-clean-slate, mai fuso)
-status: in-progress
+status: review
 ---
 
 # Report — spike 2.44: la suite pds regge un catalogo nuovo e componenti di libreria?
 
-Aggiornato man mano. Sessione 1: 2026-12-06.
+Aggiornato man mano. Sessione 1: 2026-12-06 (fasi 1–2). Sessione 2: 2026-12-06 (fase 3, verdetti e risposte).
 
 ## Pulizia
 
@@ -113,46 +113,103 @@ _Da compilare nella fase 2: una riga per voce (TB, DC, CD, VC, GC, AC, GA) e com
 
 ## Osservazioni
 
-_Verdetti nella fase 3. Raccolte finora (dalla pulizia):_
+Verdetti della fase 3 (sessione 2, 2026-12-06), approvati dall'utente. *Bug pds* → entry dell'epica 2 prima della 2.38; *libreria* → `initiative-design-system`; *si accetta* con il motivo. P36–P42 sono osservazioni della tabella Flusso che non avevano un numero.
+
+### Entry nell'epica 2
+
+| Entry | Titolo | Osservazioni |
+|---|---|---|
+| 2.45 | Strada dal design: un componente nuovo con assi non si raggruppa senza contratto | P10 |
+| 2.46 | Gli assi di rendering si dichiarano senza modificare pds | P1 |
+| 2.47 | Tema da un seme nuovo: pesi dei font inesistenti e opacità | P17, P19 |
+| 2.48 | Testo barrato e interlinea dal disegno al codice | P7, P22 |
+| 2.49 | Dimensionamento hug nel codice: radice, testo e istanze | P26, P35 |
+| 2.50 | Lo scaffold produce HTML valido | P23, P28 (in parte) |
+| 2.51 | Le story `@generated` mostrano i valori di Penpot | P24 |
+| 2.52 | Testo fisso diverso per cella: avviso e icona proposta dallo scaffold | P21 |
+| 2.53 | Parti presenti solo in alcune celle | P30 |
+| 2.54 | Regole delle skill pds emerse dal catalogo nuovo | P4, P8, P16, P20, P31, P34; workaround di P12 e P37 |
+| 2.42 (esistente) | DC raggruppa celle che non sono componenti | P11, P14 (riproduzione nelle Notes) |
+| 2.43 (esistente) | Il server `pds` deve ricaricare i contratti cambiati | P15, P9 (nelle Notes) |
+
+### Tabella
 
 | # | Punto | Osservazione | Verdetto |
 |---|---|---|---|
-| P1 | registri | `RENDERING_AXES` (`core/rendering.ts`) è catalogo scritto nel codice della pipeline, senza seam: un componente nuovo con un asse di rendering richiede di modificare pds. | da decidere |
-| P2 | registri | `classifyField` legge i registri senza parametro; nei test serve `vi.mock`. | da decidere |
-| P3 | gate | axe e contrasto delle varianti presumono un catalogo non vuoto (`toBeGreaterThan(0)`); un catalogo che parte da zero li rende rossi. | da decidere |
-| P4 | skill | `pds-design/references/contract-rules.md:51` porta uno stato fisso del repo («è il caso della 6 in questo branch»). | da decidere |
-| P5 | Storybook | con `domains/` vuoto `storybook build` avvisa «No story files found» ma resta verde. | da decidere |
-| P6 | tema | `tokens_from_css` scarta i passi di spaziatura frazionari (0.5, 1.5, 2.5, 3.5): i wireframe usano 2/3/6/14 px, che non hanno token. | da decidere |
-| P7 | tema | Le interlinee (`--text-*--line-height`, `--leading-*`) non diventano token: l'interlinea 1.3 dei wireframe non ha un token. | da decidere |
-| P8 | flusso | Nessun controllo su file Penpot «sporco»: la skill non avvisa se la library ha già componenti omonimi di quelli da disegnare. | da decidere |
-| P9 | server | Con più checkout (develop + worktree) girano più server `pds`; nessuno strumento dice la root del repo su cui scrive. | da decidere |
-| P10 | flusso | Strada «dal design» in stallo senza contratto: `group_variants` richiede il contratto, CD richiede il container raggruppato. | da decidere (candidato bug pds) |
-| P11 | skill | `draw-component.md` non dice che ogni cella va resa componente principale prima di `group_variants`, che legge solo `library.local.components`. | da decidere (candidato bug pds) |
-| P12 | plugin | `applyToken` su più proprietà con `columnGap` lascia il gap a 0; riapplicare toglie il legame. | da decidere |
-| P13 | perimetro | TicketCard annida Badge, LinkedCard annida Button: il perimetro reale dello spike è 5 componenti (decisione 2026-12-06: Badge e Button diventano componenti). | si accetta |
-| P14 | skill | `createComponent` su una board `Comp / asse=valore` produce path `Comp` e istanza `Comp / Comp / asse=valore`: va rinominata perché `group_variants` la trovi. La reference non lo dice. | da decidere |
-| P15 | server | Il server `pds` non ricarica i contratti: dopo ogni CD serve un riavvio manuale (spike già aperto). | da decidere |
-| P16 | skill | Versione mai rilasciata: `contract-rules.md` dice «+1» al passo 3 e «si riscrive» al passo 4. | da decidere |
-| P17 | tema | `extract_theme` importa in `fonts.css` pesi che il pacchetto fontsource non ha (`roboto-mono/800.css`): il CSS non compila. | da decidere (candidato bug pds) |
-| P18 | gate / tema | Tema unico per editor e libreria: il gate (`theme-in-css`, `theme-contrast`, `fonts.test`) richiede i ruoli e il font del tema di page-builder (`popover`, `destructive`, `--opacity-disabled`, `Inter`, ≥ 8 coppie). | da decidere (candidato cambiamento per la libreria) |
-| P19 | tema | TB non produce token `opacity` mentre ET li scrive: `--opacity-disabled` non fa il giro seme → Penpot → CSS. | da decidere |
-| P20 | flusso | ET non è nel percorso TB → … → GA del ticket ma serve prima di GC: il flusso documentato non lo dice. | da decidere |
-| P21 | codice generato | Testo fisso per variante (glifo) perso: nessuna resa né avviso; un componente che distingue gli stati con icona + testo esce affidato al solo colore. | da decidere (candidato bug pds) |
-| P22 | codice generato | `textDecoration` (line-through) non tradotto in classi, senza avviso. | da decidere (candidato bug pds) |
-| P23 | codice generato | Elemento scelto dal nome del layer: «label» → `<label>`; per una libreria serve chiedere o usare `span`. | da decidere |
-| P24 | story | Le story `@generated` non rappresentano Penpot (nome del field come testo, field facoltativi vuoti, nessuna misura, nomi `True`/`False`). Requisiti espressi dall'utente per la correzione: (1) testi della cella — il lettore oggi non porta `characters`; (2) valori delle istanze annidate e field facoltativi presenti nella cella; (3) larghezza della cella (decorator) se hug o fissa; (4) una story per cella, `Default` senza varianti e nomi leggibili per i valori d'asse — aperto: da dove pds prende un nome leggibile per `true`/`false`; (5) con la correzione si tolgono i file `*.penpot.stories.tsx` e il glob di `main.ts` torna originale. Aggiramento in uso: story a mano `*.penpot.stories.tsx` (l'utente non vuole il suffisso: il nome giusto è quello generato, quindi è compito di pds). | da decidere (candidato bug pds, con requisiti) |
-| P25 | gate | axe non rileva uno stato affidato al solo colore: resta al giudizio umano (come previsto da 2.29). | da decidere |
-| P26 | codice generato | Radice hug → `flex`: il componente si allarga a tutto il contenitore; serve `inline-flex` o `w-fit`. | da decidere (candidato bug pds) |
-| P27 | libreria | Icone: nessun canale Penpot → codice (vettori ignorati); per una libreria serve una convenzione (icone da un pacchetto come Lucide, scelte nel contratto o nel TSX). | da decidere (candidato cambiamento per la libreria) |
-| P28 | codice generato | Scaffold del Button: field `href` non usato, `<label>` dentro `<button>` (HTML non valido), `<button>` senza `type`. axe non rileva nessuno dei tre. | da decidere (candidato bug pds) |
-| P29 | codice generato | `repeat=lista` lega il field solo per nome di parte: parte `tag` + field `tags` → `Array.from({ length: 2 })`; la regola dei nomi spinge a un field al singolare per una lista. | da decidere (candidato bug pds) |
-| P30 | codice generato | Parti presenti in una sola variante rese in tutte (nessun `hidden` né condizione) e ordine delle parti = unione delle celle. | da decidere (candidato bug pds) |
-| P31 | VC | La domanda `part` offre solo «chiave» o «ignora»; su un contenitore `ignora` fa perdere il layout dei figli e la domanda non lo dice. | da decidere |
-| P32 | contratti | Un valore d'asse ripetuto in tre contratti (`status` di pill, ticket-card, linked-card): nessun modo di riferirsi all'asse di un altro contratto. | da decidere (candidato cambiamento per la libreria) |
-| P33 | contratti | Asse dai dati (`linked`): il contratto non esprime field obbligatori per un solo valore dell'asse; per una libreria servirebbe un'unione discriminata. | da decidere (candidato cambiamento per la libreria) |
-| P34 | Storybook | Storybook dev avviato prima di GC non ricompila il CSS per i componenti nuovi: TicketCard e LinkedCard apparivano senza layout (classi presenti nel DOM e nel build statico, assenti nel CSS servito). Dopo il riavvio è corretto. Il giudizio in Storybook (GC passo 3) non lo dice. | da decidere |
-| P35 | codice generato | Testo `auto-width` (mai a capo in Penpot) senza `whitespace-nowrap` e istanze hug in una riga senza `shrink-0`: con 1–2 px di differenza di rendering il testo va a capo dentro pillole e badge. | da decidere (candidato bug pds) |
+| P1 | registri | `RENDERING_AXES` (`core/rendering.ts`) è catalogo scritto nel codice della pipeline, senza seam: un componente nuovo con un asse di rendering richiede di modificare pds (caso `linked` della LinkedCard). | **bug pds** → 2.46. Contro il criterio di SPEC R2 «senza codice per componente nella pipeline». |
+| P2 | registri | `classifyField` legge i registri senza parametro; nei test serve `vi.mock`. | **libreria** — punto di configurazione di (b); in page-builder il registro è uno solo. |
+| P3 | gate | axe e contrasto delle varianti presumono un catalogo non vuoto (`toBeGreaterThan(0)`); un catalogo che parte da zero li rende rossi. | **si accetta** — scelta della review 2.29 (finding 8: contro il verde vuoto). Rosso solo fino al primo GC; lo `skipIf` resta nel worktree. |
+| P4 | skill | `pds-design/references/contract-rules.md:51` porta uno stato fisso del repo («è il caso della 6 in questo branch»). | **bug pds** → 2.54 |
+| P5 | Storybook | con `domains/` vuoto `storybook build` avvisa «No story files found» ma resta verde. | **si accetta** — solo un avviso, sparisce con il primo componente. |
+| P6 | tema | `tokens_from_css` scarta i passi di spaziatura frazionari (0.5, 1.5, 2.5, 3.5). | **si accetta** — limite dei nomi Penpot (il punto è un separatore), con avviso (`tokens-from-css.ts:169`); il designer sta sulla scala (Badge 4/8). |
+| P7 | tema | Le interlinee non diventano token: l'interlinea 1.3 dei wireframe non ha un token. | **bug pds** → 2.48 |
+| P8 | flusso | Nessun controllo su file Penpot «sporco» con componenti omonimi. | **bug pds** → 2.54 |
+| P9 | server | Con più checkout girano più server `pds`; nessuno strumento dice la root su cui scrive. | **bug pds** → Notes della 2.43 (la stessa sonda risponde). |
+| P10 | flusso | Strada «dal design» in stallo senza contratto. | **bug pds** → 2.45 |
+| P11 | skill | `draw-component.md` non dice di rendere componente ogni cella prima di `group_variants`. | **bug pds** → 2.42 (esistente) |
+| P12 | plugin | `applyToken` con `columnGap` lascia il gap a 0; riapplicare toglie il legame. | **si accetta** — limite del plugin Penpot; il workaround va in 2.54. |
+| P13 | perimetro | Perimetro reale a 5 componenti. | **si accetta** (decisione del 2026-12-06). |
+| P14 | skill | `createComponent` su `Comp / asse=valore` produce `Comp / Comp / asse=valore`. | **bug pds** → 2.42 (la sua verifica chiede già il nome dell'istanza principale). |
+| P15 | server | Il server `pds` non ricarica i contratti. | **bug pds** → 2.43 (esistente) |
+| P16 | skill | Versione mai rilasciata: «+1» al passo 3 e «si riscrive» al passo 4. | **bug pds** → 2.54 |
+| P17 | tema | `extract_theme` importa pesi che il pacchetto fontsource non ha. | **bug pds** → 2.47 |
+| P18 | gate / tema | Il gate richiede ruoli e font del tema di page-builder. | **libreria** — il gate tiene le regole e prende i valori dal consumatore; non riapre la decisione 2 della 2.29. |
+| P19 | tema | TB non produce token `opacity` mentre ET li scrive. | **bug pds** → 2.47 |
+| P20 | flusso | ET serve prima di GC e il flusso non lo dice. | **bug pds** → 2.54 |
+| P21 | codice generato | Testo fisso per variante (glifo) perso senza avviso. | **bug pds** → 2.52 |
+| P22 | codice generato | `textDecoration` non tradotto, senza avviso. | **bug pds** → 2.48 |
+| P23 | codice generato | «label» → `<label>`. | **bug pds** → 2.50 |
+| P24 | story | Le story `@generated` non rappresentano Penpot (requisiti dell'utente nella riga del Flusso e nell'entry). | **bug pds** → 2.51 |
+| P25 | gate | axe non rileva uno stato affidato al solo colore. | **si accetta** — «testo + colore» è voce fissa del giudizio umano (2.29). |
+| P26 | codice generato | Radice hug → `flex`. | **bug pds** → 2.49 (terza volta: Chip 2.29, Badge 2.40, spike). |
+| P27 | libreria | Icone: nessun canale Penpot → codice. | **libreria** — convenzione per un pacchetto di icone. In page-builder resta la regola di `penpot-pipeline.md` (icona nel componente dello sviluppatore). |
+| P28 | codice generato | Scaffold del Button: `href` non usato, `<label>` dentro `<button>`, `<button>` senza `type`. | **bug pds** → 2.50 per `<label>` e `type`; `href` non usato **si accetta** (vedi P36). |
+| P29 | codice generato | `repeat=lista` lega il field solo per nome di parte. | **si accetta** — field → parte è del componente dello sviluppatore (`penpot-pipeline.md:24`); lo scaffold si scrive una volta. |
+| P30 | codice generato | Parti di una sola variante rese in tutte; ordine = unione delle celle. | **bug pds** → 2.53 (era «non instradata» dalla 2.29). |
+| P31 | VC | `ignora` su un contenitore perde il layout dei figli e la domanda non lo dice. | **bug pds** → 2.54 |
+| P32 | contratti | Valore d'asse ripetuto in tre contratti. | **libreria** — modello del contratto di componente, risposta (a). |
+| P33 | contratti | Nessun field obbligatorio per un solo valore d'asse. | **libreria** — risposta (a). |
+| P34 | Storybook | Storybook avviato prima di GC non compila il CSS dei componenti nuovi. | **bug pds** → 2.54 (già visto nella 2.40, mai entrato nella skill). |
+| P35 | codice generato | `auto-width` senza `whitespace-nowrap`, istanze hug senza `shrink-0`. | **bug pds** → 2.49 |
+| P36 | composizioni | Field della composizione non passati alle istanze (`label={"label"}`), field facoltativi resi come span vuoti, `href` destrutturato e non usato. | **si accetta** — per `penpot-pipeline.md` è lavoro del componente dello sviluppatore; i dati d'esempio sono in 2.51. |
+| P37 | plugin | Misure lette prima del calcolo flex, `applyToken` asincrono, `insertChild` con indici invertiti nei flex, `isComponentInstance()` vero per board dentro un principale, `export_shape` della pagina in timeout, `library.connected` inaffidabile. | **si accetta** — comportamenti di Penpot, non di pds; i workaround vanno in 2.54. |
+| P38 | AC | Il suggerimento di struttura è generico (`<div … />` vuoto, senza `.map`). | **si accetta** — è un diff da adattare e il TSX è dello sviluppatore. La prova chiude la voce di deferred della 2.29 «AC non provata su un cambio di struttura». |
+| P39 | VC | 21 domande per 3 decisioni; domanda `overflow` nata dal clip di default di Penpot. | **si accetta** — la skill raggruppa per layer (regola della 2.29); il ritaglio segue le regole della 2.21. |
+| P40 | tema | `tokens_from_css` vuole la stringa CSS, non il file. | **si accetta** — strumento senza stato (2.24); il seme si incolla una volta. |
+| P41 | design | Palette `status-*` e card fluide decise nello spike, con il `DESIGN.md` di bmad-ui vuoto. | **libreria** — da riportare in bmad-ui nell'epica di adozione. |
+| P42 | contratti | `SCHEMA_VERSION` da 1 a 5 per componenti che non sono blocchi: fingerprint e versione proteggono pagine salvate che una libreria non ha. | **libreria** — risposta (a). |
 
 ## Risposte
 
-_(a) e (b) nella fase 3. Per (b), i punti raccolti finora sono nella tabella «Punti del codice» della sezione Pulizia._
+### (a) Un componente di libreria deve avere un contratto dell'editor?
+
+**Sì a un contratto, no al contratto dell'editor come unico tipo.** Due livelli:
+
+- **contratto di componente** — assi, field, slot. pds ne ha bisogno per la matrice delle varianti (`group_variants`), `verify_component`, i tipi delle props, le story e `build_order`: nello spike ognuno dei 5 componenti l'ha usato. Ogni componente di libreria ne ha uno, versionato con la semver del pacchetto, senza fingerprint. Qui entrano P1 (assi di rendering), P32 (riferimento all'asse di un altro contratto) e P33 (field obbligatori per un valore d'asse).
+- **contratto dell'editor** — classificazione structure/content, `SCHEMA_VERSION` + fingerprint, sezioni: rimanda al contratto di componente e esiste solo per ciò che Puck espone.
+
+Scartata l'alternativa di un flag `editor: false` sul contratto di oggi: lascerebbe nel modello dell'editor ciò che manca alla libreria (P32, P33) e il versionamento che non le serve (P42).
+
+### (b) Punti da rendere configurabili per usare la pipeline in un altro repo
+
+1. **Percorsi di scrittura:** `scripts/src/shared/paths.ts:23` (tokens), `server/write-theme.ts:20` (`TOKENS_SRC_DIR`), `core/generate.ts:30` (`DOMAINS_DIR`), confine di `server/write-changes.ts` (`domains/<name>/`), `server/generated-files.ts:24-26,38` (comando di rigenerazione per prefisso `packages/tokens/src/`, scansione di `packages/` e `apps/`), descrizioni degli strumenti in `server/tools.ts:55,67`.
+2. **Import nei file generati:** `core/generate.ts:520` (`cn` da `../../lib/utils`), `:270` (`class-variance-authority`), `:430` (`@storybook/react`), profondità `../<name>/` (una cartella per componente).
+3. **Registri di default:** 8 punti iniettabili in 5 file (`core/verify.ts:1068-1069`, `core/build-order.ts:30-31` e `:70-71`, `core/group-variants.ts:233`, `server/server.ts:126`, `contracts/src/section.ts:94`); 2 senza seam: `contracts/src/classifier.ts:5-6` (P2) e `RENDERING_AXES` (P1 → 2.46).
+4. **Pacchetto dei contratti:** il nome `@app/contracts` importato da `scripts`, e i file che CD scrive, elencati in `pds-design/references/contract-rules.md` (`registry.ts`, `index.ts`, `schema-version.ts`, `contracts.fingerprint.json`, test).
+5. **Server `pds`:** avvio da `scripts/mcp-pds.sh` (`cd` alla root, `.env`) e `.mcp.json`; contratti caricati all'avvio (2.43); root su cui scrive (P9).
+6. **Gate legati al consumatore:** `packages/ui/src/styles/theme-in-css.test.ts` (ruoli dell'editor, `--opacity-disabled`, postcss di `packages/ui`), `theme-contrast.test.ts` (coppie minime, `destructive`, pavimento di `muted`), `fonts.test.ts` (`Inter`, `packages/tokens/package.json`), glob di `domains/stories-axe.test.tsx`, `apps/storybook/.storybook/main.ts` e `main.test.ts` (P18).
+7. **Skill:** valori fissati di `pds-setup` e percorsi scritti nelle reference di `pds-design` e `pds-code`.
+
+## Confronto con i plan delle story 2.29 e 2.30
+
+Nessun verdetto riapre una scelta presa:
+
+- **P3** — la 2.29 (review, finding 8) asserisce di proposito `generated.length > 0` e ha tolto lo `skipIf`: il verdetto la conferma.
+- **P18** — la decisione 2 della 2.29 (contrasto `X`/`X-foreground`, un pacchetto font per famiglia) resta; si spostano solo i valori propri di page-builder. La decisione 6 (`muted` a 3:1) è uno di quei valori.
+- **P25** — coerente con «testo + colore» voce fissa del giudizio (2.29).
+- **P26, P21/P27** — erano voci di deferred della prova sul Chip (2.29), non decisioni; le icone Lucide nel TSX su richiesta sono la stessa strada della 2.29.
+- **P30** — la decisione 5 della 2.29 l'aveva solo tolta dal perimetro («non instradata»); 2.53 parte dalla regola di deduzione che mancava.
+- **P23/P28 (2.50)** — porta nello scaffold il `type="button"` che la 2.30 ha deciso per il componente dello sviluppatore.
+- **P38** — chiude la voce di deferred della 2.29 su AC con un cambio di struttura.
+- Le modifiche al TSX dello spike sono tutte su richiesta dell'utente, come vuole la 2.29 («Never»).
+- **Non esercitato:** la reference del comportamento della 2.30 (`behaviour.md`) non è stata usata; il Button `<a>`/`<button>` è stato scritto su richiesta. Lo spike non dice niente sul ramo Base UI / shadcn.

@@ -56,3 +56,5 @@ Passaggio che richiede una persona: riavviare il server dal client (pannello MCP
 ## Notes
 
 - Open question: perché il primo riavvio del 2026-11-03 non ha fatto ripartire il processo (riavvio fatto da un altro client, o reconnect che riusa il processo).
+- Spike 2.44 (2026-12-06): riavvio necessario dopo ogni CD, cinque volte nella sessione (P15); la sonda usata per verificarlo è `group_variants` su un nome inesistente, che elenca i contratti caricati.
+- Open question (dallo spike 2.44, P9): con più checkout (develop e un worktree) girano più server `pds` figli dello stesso client, e nessuno strumento dice la root del repo su cui scrive. La strada scelta qui dovrebbe dire anche la root (per esempio nella stessa risposta della sonda).
