@@ -2,11 +2,11 @@
 type: epic
 title: "Il design system come progetto separato"
 parent: initiative-design-system
-covers: [R1, R2, R3, R4, R5, R6, R11]
+covers: [R1, R2, R3, R4, R5, R6, R11, R16]
 sources: []
 companions: []
 risk: medium
-refined: false
+refined: true
 ---
 
 # Il design system come progetto separato
@@ -19,13 +19,33 @@ Il progetto `pds/` di questo repo, con workspace pnpm proprio, esegue la pipelin
 
 La pipeline rigenera tema e un componente da una root diversa da quella di page-builder, e `pds/` passa installazione, build e test copiato in una cartella vuota.
 
+## Requirements
+
+- R1 (parent R1): i punti in cui la pipeline scrive o scansiona tema e componenti (cartella dei token e dei componenti, file generati, comando di rigenerazione) si leggono dalla configurazione del progetto; nel codice di `pds/` nessun percorso di page-builder. Si dimostra con la pipeline che rigenera tema e un componente da una root diversa da quella di page-builder.
+- R2 (parent R2): gli import nei file generati (utility `cn`, variante, tipi di Storybook, profondità delle cartelle per componente) sono una convenzione dichiarata dal progetto, non scritta nel generatore. Si dimostra con un componente generato che compila con la convenzione del DS e con una diversa.
+- R3 (parent R3): i registri di default (classificazione dei field, assi di rendering, ordine di build, raggruppamento, server) si passano come parametro; un test non richiede di sostituire moduli. Si dimostra con i test della pipeline senza `vi.mock` sui registri.
+- R4 (parent R4): il pacchetto dei contratti e la sua radice sono del progetto consumatore e la pipeline li riceve da configurazione (`contracts_dir`, `contracts_package`); i nomi dei file dentro la radice restano convenzione del nucleo. Si dimostra con una pipeline che scrive i contratti in un pacchetto con nome diverso da quello di page-builder.
+- R5 (parent R5): il server `pds` lavora su una root esplicita che sa dichiarare, e skill e server leggono le chiavi da una fonte unica. Si dimostra con uno strumento che restituisce la root attiva e con lo stesso valore letto da skill e server.
+- R6 (parent R6): i gate del tema (ruoli, font, coppie minime di contrasto, accessibilità delle story, Storybook) tengono le regole nel progetto e prendono i valori dal consumatore. Si dimostra con un gate verde su un tema che non è quello di page-builder.
+- R7 (parent R11): il progetto `pds/` è isolato: copiato in una cartella vuota fuori dal repo, installa, compila e passa i test senza vedere altro. Si dimostra con una verifica nella CI.
+- R8 (parent R16): durante lo spostamento page-builder usa i pacchetti di `pds/` con `link:` e la sua CI resta verde, senza copia parallela. Si dimostra con build, test ed editor di page-builder verdi dopo ogni spostamento.
+
+## Constraints
+
+- C1 (parent C1): una sola libreria UI; page-builder non ne tiene una copia parallela.
+- C2 (parent C2): il namespace plugin data `pagebuilder` nei file Penpot non si rinomina.
+- C3 (parent C3): i contratti dell'editor e `@app/contracts` restano al progetto consumatore; il DS li raggiunge solo da configurazione.
+- C5 (parent C5): `pds/` non entra nei glob del workspace della root e non condivide `catalog:` né `@app/config` con page-builder.
+- C6 (parent C6): ogni lettura, verifica e scrittura di file generati passa da uno strumento MCP.
+
 ## Done when
 
 - Il progetto `pds/` esiste con workspace, lockfile e `turbo.json` propri, fuori dai glob del workspace della root.
 - La pipeline rigenera tema e almeno un componente da una root diversa, con la CI verde.
 - Il codice di `pds/` non contiene percorsi di page-builder.
 - Una verifica nella CI copia `pds/` in una cartella vuota fuori dal repo e installa, compila e testa senza vedere altro.
-- Il server `pds` dichiara la root attiva e legge le chiavi dalla fonte unica di configurazione.
+- Il server `pds` dichiara la root attiva e legge le chiavi dal campo `pds` del `package.json` del progetto.
+- Dopo ogni spostamento, build, test ed editor di page-builder restano verdi con `link:` verso `pds/`.
 
 ## Boundaries
 
@@ -42,3 +62,4 @@ La pipeline rigenera tema e un componente da una root diversa da quella di page-
 
 - Decision: 2026-12-06 — la fonte unica della configurazione è il campo `pds` del `package.json` della root del progetto (committato, validato con zod); il server lo legge, le skill lo leggono tramite uno strumento MCP e `bmad setup pds` lo scrive; il `.env` resta per i valori di macchina. L'epica 3 aspetta che lo strumento di lettura esista.
 - Waits on page-builder 2.46 (assi di rendering senza modificare pds) e 2.54 (regole delle skill pds) perché cambiano ciò che si sposta; è un'altra iniziativa, quindi non sta in `after`.
+- Decision: 2026-12-06 — tracer: lo spike 1.1 su `link:` + Next 16 + Turborepo, poi la story 1.2 (nasce `pds/` con `tokens`, page-builder verde con `link:`). In parallelo dopo la 1.3: 1.4, 1.5, 1.6 e 1.8. Rischio più alto: 1.1 e 1.9; se lo spike fallisce cambiano la 1.2, la 1.9 e l'epica 6.
