@@ -1,8 +1,11 @@
-import { chip as chipContract, input as inputContract, multiselect as multiselectContract } from "@app/contracts";
 import { describe, expect, it } from "vitest";
 
-import { groupVariantsResult, parseCellName, planGroupVariants, variantAxes } from "../../src/core";
+import { groupVariantsResult, parseCellName, planGroupVariants as planWith, variantAxes, type VariantCellsReading } from "../../src/core";
 import { CHIP_CELLS, CHECKBOX_CELLS, variantCell, variantReading } from "../fixtures/components";
+import { chip as chipContract, FIXTURE_CONTRACTS, input as inputContract, multiselect as multiselectContract } from "../fixtures/contracts";
+
+/** Il registro di prova al posto del default `COMPONENT_CONTRACTS` (vuoto dallo spike 2.44). */
+const planGroupVariants = (reading: VariantCellsReading) => planWith(reading, { contracts: FIXTURE_CONTRACTS });
 
 /**
  * Livello 1 (Story 2.28, `group_variants`): la matrice attesa dal contratto e

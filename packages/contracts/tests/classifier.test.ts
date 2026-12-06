@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { classifyField } from "../src/classifier";
-import { COMPONENT_CONTRACTS, SECTION_DEFINITIONS } from "../src/registry";
+import type { ComponentContract } from "../src/contract";
+import { COMPONENT_CONTRACTS as COMPONENTS, SECTION_DEFINITIONS as SECTIONS } from "../src/registry";
+import type { SectionDefinition } from "../src/section";
+
+// Tipo largo: con il catalogo vuoto il tipo letterale dei registri è `{}`.
+const COMPONENT_CONTRACTS: Readonly<Record<string, ComponentContract>> = COMPONENTS;
+const SECTION_DEFINITIONS: Readonly<Record<string, SectionDefinition>> = SECTIONS;
 
 const KINDS = ["structure", "content"];
 
@@ -27,15 +33,9 @@ describe("classifyField", () => {
     }
   });
 
-  it("asse option → structure, field content → content", () => {
-    expect(classifyField("badge", "variant")).toBe("structure");
-    expect(classifyField("badge", "size")).toBe("structure");
-    expect(classifyField("badge", "label")).toBe("content");
-  });
-
-  it("field structure di una sezione → structure", () => {
-    expect(classifyField("accordion", "type")).toBe("structure");
-  });
+  // I casi structure/content con contratti e sezioni di prova sono in
+  // `classifier-fixture.test.ts`: `classifyField` legge i registri senza un
+  // parametro, e il registry vero può essere vuoto (spike 2.44).
 
   it("fail-safe: campo ignoto, componente ignoto e asse non-option → content", () => {
     expect(classifyField("badge", "ignoto")).toBe("content");

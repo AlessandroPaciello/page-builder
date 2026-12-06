@@ -1,14 +1,16 @@
-import { badge, checkbox, chip, defineContract, input, multiselect, multiselectPanel, type ComponentContract } from "@app/contracts";
+import { defineContract, type ComponentContract } from "@app/contracts";
 import { z } from "zod";
+
+import { badge, checkbox, chip, input, multiselect, multiselectPanel } from "./contracts";
 
 import type { Cella, Lettura, LetturaLayer, Scale, TokenType, VariantCellsReading } from "../../src/core";
 
 /**
  * Letture scritte a mano per i test del nucleo (Story 2.22, livello 1): Badge
- * (contratto vero di `@app/contracts`) e ShopCard⊃Badge (contratto di prova,
+ * (contratto di prova di `./contracts`) e ShopCard⊃Badge (contratto di prova,
  * scritto qui: la ShopCard vera nasce nella Story 2.40, e questi test restano
  * indipendenti dalla sua forma). Dalla Story 2.28 anche Multiselect, col
- * contratto vero: l'asse di rendering `open` sta in `packages/scripts`
+ * contratto di prova: l'asse di rendering `open` sta in `packages/scripts`
  * (`rendering.ts`), non nel contratto.
  */
 

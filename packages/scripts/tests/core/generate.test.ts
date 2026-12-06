@@ -1,4 +1,4 @@
-import { badge, COMPONENT_CONTRACTS, defineContract } from "@app/contracts";
+import { defineContract } from "@app/contracts";
 import { z } from "zod";
 import { describe, expect, it } from "vitest";
 
@@ -18,6 +18,7 @@ import {
   type LetturaLayer,
 } from "../../src/core";
 import { badgeInstance, badgeLettura, badgeRoot, CONTRACTS, layer, multiselectLettura, SCALE, shopCardLettura, tokenTypeOf } from "../fixtures/components";
+import { badge, FIXTURE_CONTRACTS, input as inputContract } from "../fixtures/contracts";
 
 /**
  * Livello 1 della CI (Story 2.22): generazione di `styles.ts`, story e
@@ -452,7 +453,7 @@ describe("assi del contratto (Story 2.37)", () => {
           { variant: { size: "md", search: "true", open: "false", state: "error" }, root: root("muted") },
         ],
       },
-      { contracts: COMPONENT_CONTRACTS },
+      { contracts: FIXTURE_CONTRACTS },
     );
     expect(result.findings).toEqual([]);
     const styles = contentOf(result.changes, ".styles.ts");
@@ -474,7 +475,7 @@ describe("assi del contratto (Story 2.37)", () => {
           { variant: { size: "sm", search: "true" }, root: root("primary") },
         ],
       },
-      { contracts: COMPONENT_CONTRACTS },
+      { contracts: FIXTURE_CONTRACTS },
     );
     expect(result.findings).toEqual([]);
     const styles = contentOf(result.changes, ".styles.ts");
@@ -497,7 +498,7 @@ describe("assi del contratto (Story 2.37)", () => {
 describe("testo dentro un elemento void (Input)", () => {
   const types: Readonly<Record<string, string>> = { "muted-foreground": "color" };
   const inputTokenTypeOf = ((name: string) => types[name] ?? tokenTypeOf(name)) as typeof tokenTypeOf;
-  const input = { ...base, tokenTypeOf: inputTokenTypeOf, contracts: { ...CONTRACTS, input: COMPONENT_CONTRACTS.input } };
+  const input = { ...base, tokenTypeOf: inputTokenTypeOf, contracts: { ...CONTRACTS, input: inputContract } };
 
   const placeholder = (fill = "muted-foreground"): LetturaLayer =>
     layer({ name: "placeholder", kind: "text", pluginData: { part: "placeholder" }, tokens: { fill, fontSize: "text.sm" }, style: { sizingH: "fill" } });

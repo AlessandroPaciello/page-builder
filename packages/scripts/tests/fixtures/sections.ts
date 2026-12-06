@@ -1,7 +1,8 @@
-import { carousel, type SectionDefinition } from "@app/contracts";
+import type { SectionDefinition } from "@app/contracts";
 
 import type { Cella, Lettura, LetturaLayer } from "../../src/core";
 import { layer, SCALE, tokenTypeOf } from "./components";
+import { carousel } from "./contracts";
 
 /**
  * `Lettura` scritte a mano per la sezione Carousel (Story 2.27): la radice con

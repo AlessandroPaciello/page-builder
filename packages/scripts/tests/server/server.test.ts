@@ -11,6 +11,7 @@ import { createPdsServer, type PdsServerOptions, type PenpotAdapter } from "../.
 import { TOOL_NAMES } from "../../src/server/tools";
 import type { ThemeCatalog } from "../../src/shared/theme-generator";
 import { badgeLettura, CHIP_CELLS, CONTRACTS, GROUP_CONTRACTS, layer, SCALE, shopCardLettura, variantCell, variantReading } from "../fixtures/components";
+import { FIXTURE_SECTIONS } from "../fixtures/contracts";
 import { carouselLettura } from "../fixtures/sections";
 
 /**
@@ -83,7 +84,7 @@ afterEach(() => {
 
 async function connect(options: Partial<PdsServerOptions> = {}): Promise<{ client: Client; root: string }> {
   const root = options.root ?? tempRoot();
-  const server = createPdsServer({ penpot: adapter(), contracts: CONTRACTS, ...options, root });
+  const server = createPdsServer({ penpot: adapter(), contracts: CONTRACTS, sections: FIXTURE_SECTIONS, ...options, root });
   const client = new Client({ name: "test", version: "0.0.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);

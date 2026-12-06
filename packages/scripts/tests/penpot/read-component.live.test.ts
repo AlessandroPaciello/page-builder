@@ -1,9 +1,10 @@
-import { badge, defineContract, type ComponentContract } from "@app/contracts";
+import { defineContract, type ComponentContract } from "@app/contracts";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { kebabOf, Lettura, verifyComponent, type LetturaLayer } from "../../src/core";
 import { readComponent } from "../../src/penpot/read-component";
 import { SCALE, tokenTypeOf } from "../fixtures/components";
+import { badge } from "../fixtures/contracts";
 
 /**
  * Test dal vivo (Story 2.23): legge Badge, ShopCard e Carousel dal file

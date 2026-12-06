@@ -1,12 +1,61 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
+import { defineContract } from "../src/contract";
 import { SECTION_DEFINITIONS } from "../src/registry";
 import { type SectionDefinition, type SectionNode, SectionDefinitionSchema, validateSectionDefinition } from "../src/section";
-import { accordion } from "../src/sections/accordion";
-import { carousel } from "../src/sections/carousel";
 
-/** Sezione di test con `max: 1`, per non dipendere dall'Accordion (che non ha `max`). */
+/**
+ * Contratti e sezione di prova (spike 2.44): il registry vero può essere vuoto,
+ * quindi `validateSectionDefinition` riceve qui il suo registro dei contratti.
+ */
+const badge = defineContract({
+  name: "badge",
+  version: 1,
+  axes: [{ name: "variant", type: "option", values: ["default", "secondary"], default: "default" }],
+  fields: { label: { schema: z.string(), kind: "content" } },
+});
+
+const input = defineContract({
+  name: "input",
+  version: 1,
+  axes: [],
+  fields: { placeholder: { schema: z.string(), kind: "content" } },
+});
+
+const accordionItem = defineContract({
+  name: "accordion-item",
+  version: 1,
+  axes: [],
+  fields: {
+    label: { schema: z.string(), kind: "content" },
+    body: { schema: z.string(), kind: "content" },
+  },
+});
+
+const CONTRACTS = { badge, input, "accordion-item": accordionItem };
+
+/** Sezione di prova con un field structure enum e uno slot aperto, senza `max`. */
+const accordion: SectionDefinition = {
+  name: "accordion",
+  version: 1,
+  fields: {
+    type: { schema: z.enum(["single", "multiple"]).default("single"), kind: "structure" },
+  },
+  root: {
+    id: "root",
+    component: "accordion",
+    props: { type: "single" },
+    slot: "items",
+    children: [
+      { id: "item-1", component: "accordion-item", props: { label: "Titolo della voce", body: "Testo della voce." } },
+      { id: "item-2", component: "accordion-item", props: { label: "Titolo della voce", body: "Testo della voce." } },
+    ],
+  },
+  slots: [{ id: "items", allow: ["accordion-item"] }],
+};
+
+/** Sezione di test con `max: 1`. */
 function demoList(overrides: Partial<SectionDefinition> = {}): SectionDefinition {
   return {
     name: "demo-list",
@@ -25,76 +74,38 @@ function demoList(overrides: Partial<SectionDefinition> = {}): SectionDefinition
 }
 
 function errorsOf(def: unknown): string[] {
-  const result = validateSectionDefinition(def);
+  const result = validateSectionDefinition(def, CONTRACTS);
   if (result.valid) throw new Error("attesa una definizione non valida");
   return result.errors;
 }
 
-describe("Accordion Root", () => {
-  it("è una definizione di sezione valida", () => {
-    expect(validateSectionDefinition(accordion)).toEqual({ valid: true });
-    expect(SectionDefinitionSchema.safeParse(accordion).success).toBe(true);
-  });
-
-  it("ha il field type structure e lo slot items aperto ad accordion-item senza max", () => {
-    expect(accordion.name).toBe("accordion");
-    expect(accordion.version).toBe(1);
-    expect(accordion.fields.type?.kind).toBe("structure");
-    expect(accordion.fields.type?.schema.parse(undefined)).toBe("single");
-    expect(accordion.fields.type?.schema.safeParse("multiple").success).toBe(true);
-    expect(accordion.slots).toEqual([{ id: "items", allow: ["accordion-item"] }]);
-    expect(accordion.root.component).toBe("accordion");
-    expect(accordion.root.slot).toBe("items");
-    expect(accordion.root.children?.map((child) => child.component)).toEqual(["accordion-item", "accordion-item"]);
-  });
-
-  it("è elencata nel registry delle sezioni", () => {
-    expect(SECTION_DEFINITIONS).toEqual({ accordion, carousel });
+describe("registry delle sezioni", () => {
+  it("elenca le sezioni (elenco scritto a mano: una sezione nuova si aggiunge qui)", () => {
+    expect(SECTION_DEFINITIONS).toEqual({});
   });
 
   it("ogni sezione del registry è valida (iterazione, come il classifier)", () => {
-    for (const section of Object.values(SECTION_DEFINITIONS)) {
+    for (const section of Object.values(SECTION_DEFINITIONS) as SectionDefinition[]) {
       expect(validateSectionDefinition(section), `sezione "${section.name}"`).toEqual({ valid: true });
     }
   });
 });
 
-describe("Carousel", () => {
+describe("sezione di prova (accordion)", () => {
   it("è una definizione di sezione valida", () => {
-    expect(validateSectionDefinition(carousel)).toEqual({ valid: true });
-    expect(SectionDefinitionSchema.safeParse(carousel).success).toBe(true);
+    expect(validateSectionDefinition(accordion, CONTRACTS)).toEqual({ valid: true });
+    expect(SectionDefinitionSchema.safeParse(accordion).success).toBe(true);
   });
 
-  it("ha perView structure enum default 3 e tre field content", () => {
-    expect(carousel.name).toBe("carousel");
-    expect(carousel.version).toBe(1);
-    expect(carousel.fields.perView?.kind).toBe("structure");
-    expect(carousel.fields.perView?.schema.parse(undefined)).toBe("3");
-    for (const value of ["1", "2", "3"]) expect(carousel.fields.perView?.schema.safeParse(value).success).toBe(true);
-    expect(carousel.fields.autoplay?.kind).toBe("content");
-    expect(carousel.fields.interval?.kind).toBe("content");
-    expect(carousel.fields.label?.kind).toBe("content");
-  });
-
-  it("ha lo slot slides su shop-card e tre figli di default", () => {
-    expect(carousel.slots).toEqual([{ id: "slides", allow: ["shop-card"] }]);
-    expect(carousel.root.component).toBe("carousel");
-    expect(carousel.root.slot).toBe("slides");
-    expect(carousel.root.children?.map((child) => child.component)).toEqual(["shop-card", "shop-card", "shop-card"]);
-    expect(carousel.root.children?.map((child) => child.id)).toEqual(["slide-1", "slide-2", "slide-3"]);
-  });
-
-  it("i figli di default usano i field di shop-card", () => {
-    const props = carousel.root.children![0]!.props;
-    expect(Object.keys(props).sort()).toEqual(
-      ["ctaLabel", "description", "heading", "href", "image", "imageAlt", "price", "tags"].sort(),
-    );
+  it("con il registry vero (vuoto) il figlio accordion-item è un componente ignoto", () => {
+    const result = validateSectionDefinition(accordion);
+    expect(result.valid).toBe(false);
   });
 });
 
 describe("validateSectionDefinition", () => {
   it("accetta la sezione di test", () => {
-    expect(validateSectionDefinition(demoList())).toEqual({ valid: true });
+    expect(validateSectionDefinition(demoList(), CONTRACTS)).toEqual({ valid: true });
   });
 
   it("rifiuta una forma non valida senza lanciare", () => {

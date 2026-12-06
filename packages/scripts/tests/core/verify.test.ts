@@ -1,4 +1,4 @@
-import { COMPONENT_CONTRACTS, multiselect, propsSchema } from "@app/contracts";
+import { propsSchema } from "@app/contracts";
 import { describe, expect, it } from "vitest";
 
 import { analyzeComponent, Finding, isPartUsed, RENDERING_AXES, verifyComponent, type Lettura, type LetturaLayer } from "../../src/core";
@@ -13,6 +13,7 @@ import {
   shopCardLettura,
   tokenTypeOf,
 } from "../fixtures/components";
+import { FIXTURE_CONTRACTS, multiselect } from "../fixtures/contracts";
 
 /**
  * Livello 1 della CI (Story 2.22): verifica di un componente intero — chiavi
@@ -242,7 +243,7 @@ describe("assi di rendering (Story 2.28)", () => {
   it("la tabella nomina solo contratti registrati, con il valore base tra i valori", () => {
     expect(Object.keys(RENDERING_AXES).sort()).toEqual(["checkbox", "chip", "multiselect", "multiselect-panel", "multiselect-trigger", "option"]);
     for (const [name, axes] of Object.entries(RENDERING_AXES)) {
-      expect(Object.hasOwn(COMPONENT_CONTRACTS, name), `contratto "${name}" non registrato`).toBe(true);
+      expect(Object.hasOwn(FIXTURE_CONTRACTS, name), `contratto "${name}" non registrato`).toBe(true);
       for (const axis of axes) expect(axis.values).toContain(axis.base);
     }
   });
@@ -331,7 +332,7 @@ describe("assi di rendering (Story 2.28)", () => {
         { variant: { content: "empty" }, root: root("muted") },
       ],
     };
-    const { findings, model } = analyzeComponent(lettura, { ...input, contracts: COMPONENT_CONTRACTS });
+    const { findings, model } = analyzeComponent(lettura, { ...input, contracts: FIXTURE_CONTRACTS });
     expect(of(findings, "blocco")).toEqual([]);
     expect([...(model!.parts[0]!.classes.get(model!.baseCells[0]!.index) ?? [])]).toContain("data-[content=empty]:bg-muted");
   });
@@ -348,7 +349,7 @@ describe("assi di rendering (Story 2.28)", () => {
           { variant: { content: "options", search: "true" }, root: root("primary") },
         ],
       },
-      { ...input, contracts: COMPONENT_CONTRACTS },
+      { ...input, contracts: FIXTURE_CONTRACTS },
     );
     expect(of(findings, "blocco")).toEqual([]);
   });
@@ -398,7 +399,7 @@ describe("assi di rendering (Story 2.28)", () => {
           { variant: { open: "false", size: "md", display: "placeholder" }, root: root("placeholder") },
         ],
       },
-      { ...input, contracts: COMPONENT_CONTRACTS },
+      { ...input, contracts: FIXTURE_CONTRACTS },
     );
     expect(of(findings, "blocco")).toEqual([]);
     const part = model!.parts.find((candidate) => candidate.key === "trigger")!;
@@ -424,7 +425,7 @@ describe("assi di rendering (Story 2.28)", () => {
           { variant: { open: "false", size: "md", search: "true" }, root: root("true") },
         ],
       },
-      { ...input, contracts: COMPONENT_CONTRACTS },
+      { ...input, contracts: FIXTURE_CONTRACTS },
     );
     expect(of(findings, "blocco")).toEqual([]);
     const part = model!.parts.find((candidate) => candidate.key === "panel")!;

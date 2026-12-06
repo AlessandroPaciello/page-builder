@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { planGroupVariants, type GroupVariantsPlan, type VariantCellsReading } from "../../src/core";
+import { planGroupVariants as planWith, type GroupVariantsPlan, type VariantCellsReading } from "../../src/core";
 import {
   GROUP_VARIANTS_SOURCE,
   READ_VARIANT_CELLS_SOURCE,
@@ -11,6 +11,10 @@ import {
 } from "../../src/penpot/group-variants";
 import type { McpCallToolResult } from "../../src/penpot/mcp-client";
 import { CHIP_CELLS, variantCell, variantReading } from "../fixtures/components";
+import { FIXTURE_CONTRACTS } from "../fixtures/contracts";
+
+/** Il registro di prova al posto del default `COMPONENT_CONTRACTS` (vuoto dallo spike 2.44). */
+const planGroupVariants = (reading: VariantCellsReading) => planWith(reading, { contracts: FIXTURE_CONTRACTS });
 
 /**
  * Livello 1 (Story 2.28): l'adattatore `group_variants` senza Penpot. Il
