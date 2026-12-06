@@ -2,6 +2,7 @@
 type: initiative
 title: "Design system come libreria importabile"
 sources:
+  - _bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md
   - _bmad-output/initiative-design-system/skill-review-pds-2026-12-06/skill-review-pds-2026-12-06.md
 companions: []
 risk: medium
@@ -16,6 +17,35 @@ Il design system oggi vive dentro page-builder: la pipeline pds (`packages/scrip
 ## Outcome
 
 Un progetto ospite (bmad-ui per primo) installa il pacchetto pubblicato e mostra i componenti con il loro tema, senza adottare la pipeline pds né Tailwind v4.
+
+## Requirements
+
+Gli id citati sono quelli del report dello spike 2.44 («spike», con le risposte (a) e (b) e le osservazioni P) e della review delle skill pds («review»).
+
+- R1 (spike (b)1): i punti in cui la pipeline scrive o scansiona tema e componenti (cartella dei token e dei componenti, file generati, comando di rigenerazione) si leggono dalla configurazione del progetto; nel codice di `pds/` nessun percorso di page-builder. Si dimostra con la pipeline che rigenera tema e un componente da una root diversa da quella di page-builder.
+- R2 (spike (b)2): gli import nei file generati (utility `cn`, variante, tipi di Storybook, profondità delle cartelle per componente) sono una convenzione dichiarata dal progetto, non scritta nel generatore. Si dimostra con un componente generato che compila con la convenzione del DS e con una diversa.
+- R3 (spike (b)3, P1, P2): i registri di default (classificazione dei field, assi di rendering, ordine di build, raggruppamento, server) si passano come parametro; un test non richiede di sostituire moduli. Si dimostra con i test della pipeline senza `vi.mock` sui registri.
+- R4 (spike (b)4): il pacchetto dei contratti e la sua radice sono del progetto consumatore e la pipeline li riceve da configurazione (`contracts_dir`, `contracts_package`); i nomi dei file dentro la radice restano convenzione del nucleo. Si dimostra con una pipeline che scrive i contratti in un pacchetto con nome diverso da quello di page-builder.
+- R5 (spike (b)5, P9): il server `pds` lavora su una root esplicita che sa dichiarare, e skill e server leggono le chiavi da una fonte unica. Si dimostra con uno strumento che restituisce la root attiva e con lo stesso valore letto da skill e server.
+- R6 (spike (b)6, P18): i gate del tema (ruoli, font, coppie minime di contrasto, accessibilità delle story, Storybook) tengono le regole nel progetto e prendono i valori dal consumatore. Si dimostra con un gate verde su un tema che non è quello di page-builder.
+- R7 (spike (a), P32, P33, P42): ogni componente di libreria ha un contratto di componente (assi, field, slot) versionato con la semver del pacchetto, senza fingerprint; un contratto può riferirsi all'asse di un altro e dichiarare field obbligatori per un valore d'asse; il contratto dell'editor lo richiama. Si dimostra con un componente di libreria che non è un blocco dell'editor e non ha `SCHEMA_VERSION`.
+- R8 (spike P27): esiste una convenzione per le icone nei componenti: un pacchetto di icone dove si sceglie il nome. Si dimostra con un componente che mostra un'icona scelta per nome.
+- R9 (review Domanda 2): le skill `pds-design` e `pds-code` non contengono percorsi né nomi di pacchetto di page-builder: radici e pacchetti vengono dalle chiavi del modulo (`contracts_dir`, `contracts_package`, `tokens_dir`, `tokens_package`, `ui_components_dir`, `ui_package`, `storybook_command`, `a11y_baseline` facoltativa), con default uguali al layout attuale. Si dimostra cercando percorsi e nomi di page-builder nel testo delle skill senza trovarne.
+- R10 (review Domanda 3): il modulo pds è nel formato `bmod.toml` (record del modulo, `bmod.toml` per skill, help, `retired.toml` con `pds-setup`) e si installa con `bmad setup pds`; `pds-setup` non esiste più. Si dimostra installando il modulo su un progetto vuoto.
+- R11: il progetto `pds/` è isolato: copiato in una cartella vuota fuori dal repo, installa, compila e passa i test senza vedere altro. Si dimostra con una verifica nella CI.
+- R12: il pacchetto è pubblicato con JS, tipi, CSS compilato e tema; react e base-ui li fornisce il progetto ospite, che non adotta Tailwind v4. Si dimostra con un progetto ospite che lo installa e mostra un componente col tema.
+- R13 (spike P41): bmad-ui installa il pacchetto pubblicato e rende i componenti col tema, con la palette `status-*` e le card fluide decise nello spike. Si dimostra con la build di bmad-ui senza Tailwind v4.
+- R14: page-builder usa il pacchetto al posto dei suoi domini e token locali e l'editor continua a funzionare. Si dimostra con i test e la build dell'editor sul pacchetto.
+- R15: il design system vive in un repo dedicato, con la storia git di `pds/`, il contesto BMad e il devcontainer installati, le issue aperte trasferite e la CI verde. Si dimostra con la CI verde nel repo nuovo e con page-builder e bmad-ui che lo usano come pacchetto pubblicato.
+
+## Constraints
+
+- C1: una sola libreria UI; page-builder non ne tiene una copia parallela (envelope).
+- C2: il namespace plugin data `pagebuilder` nei file Penpot non si rinomina: è una costante del nucleo scritta nei file esistenti (review Domanda 2).
+- C3: i contratti dell'editor e `@app/contracts` restano al progetto consumatore; il DS li raggiunge solo da configurazione (review Domanda 2).
+- C4: lo stack react, base-ui, tailwind-v4, fontsource è un presupposto dichiarato del modulo, non una configurazione rifiutante (review Domanda 3).
+- C5: `pds/` non entra nei glob del workspace della root e non condivide `catalog:` né `@app/config` con page-builder.
+- C6: ogni lettura, verifica e scrittura di file generati passa da uno strumento MCP; la skill tiene il giudizio e le conferme (review, punti di forza).
 
 ## Done when
 
@@ -63,4 +93,4 @@ Un progetto ospite (bmad-ui per primo) installa il pacchetto pubblicato e mostra
 - Decision: 2026-12-06 — skill e server `pds` leggono la configurazione dalla stessa fonte, proposta `_bmad/config.toml` `[modules.pds]`; gli strumenti `extract_theme` e `generate_component` leggono `tokens_dir` e `ui_components_dir` direttamente. I file interni del nucleo (`rendering.ts`, `naming.ts`) si espongono tramite gli strumenti MCP e non per percorso.
 - Open question: nomi delle chiavi nuove (radici di scansione, root del server) e dove il file del consumatore per i gate è dichiarato.
 - Decision: 2026-12-06 — le copie `.agents/skills` e `.claude/skills` di `pds-design`, `pds-code`, `pds-setup` e `bmad-git-flow` sono state riallineate a `skills/` (PR #152, #153, #154, con i quattro bug D1, C4, G2, G3 della review).
-- Requisiti in arrivo dallo spike 2.44 (verdetto *libreria*): P2 `classifyField` senza seam; P18 il gate prende ruoli, font e coppie minime dal consumatore; P27 convenzione per le icone (pacchetto come Lucide, dove si sceglie il nome); P32 un contratto si riferisce all'asse di un altro; P33 field obbligatori per un valore d'asse (unione discriminata); P41 palette `status-*` e card fluide da riportare in bmad-ui (epica di adozione); P42 niente `SCHEMA_VERSION`/fingerprint per componenti che non sono blocchi.
+- Decision: 2026-12-06 — i requisiti sono derivati dal report dello spike 2.44 e dalla review delle skill pds; R1–R15 coprono i sette gruppi (b), la risposta (a) e i verdetti *libreria* (P2, P18, P27, P32, P33, P41, P42). Le osservazioni *bug pds* restano nelle entry 2.45–2.54 di page-builder: l'epica 1 dipende da 2.46 e 2.54.
