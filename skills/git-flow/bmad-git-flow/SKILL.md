@@ -19,8 +19,8 @@ Applies the team's Git & GitHub Collaboration Playbook to **this** project's rea
 
 | Playbook concept             | Real path here                                                                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `.bmad/context/`           | `docs/` (project knowledge) + `_bmad-output/initiative-page-builder/` (prd.md, architecture.md, epics.md)                       |
-| `.bmad/stories/active        | completed                                                                                                                      |
+| `.bmad/context/`           | `docs/` (project knowledge) + `_bmad-output/initiative-page-builder/` (`spec-page-builder/SPEC.md`, `architecture-page-builder-*/`; `epics.md` archived in `archive-v6/`)                       |
+| `.bmad/stories/{active,completed}/` | `_bmad-output/initiative-page-builder/tickets/epic-*/tickets/` (a story's plan `story-*-plan.md`, with `status` in its frontmatter) |
 | `.bmad/agents/`            | `_bmad/custom/*.toml` (agent/workflow overrides) — installer-managed `_bmad/` itself is read-only, never edit directly    |
 | `.copilot-instructions.md` | N/A — skip                                                                                                                    |
 | `CLAUDE.md`                | `{project-root}/CLAUDE.md` — doesn't exist yet; if a session needs it, offer to create one only when asked, not proactively |
@@ -210,7 +210,7 @@ Draft a PR body from this shape, filled from the actual diff and the story's pla
 
 ## Checklist
 - [ ] Tests added/updated
-- [ ] `_bmad-output/initiative-page-builder/architecture.md` updated if a new architectural decision was made
+- [ ] the architecture (`_bmad-output/initiative-page-builder/architecture-page-builder-*/`) updated if a new architectural decision was made
 - [ ] Self-reviewed all AI-generated code line by line
 - [ ] No secrets in any file
 ```
@@ -240,12 +240,12 @@ Conflict risk levels, from the playbook, mapped to real paths:
 | Files in conflict                                               | Risk        | Resolution owner                               |
 | --------------------------------------------------------------- | ----------- | ---------------------------------------------- |
 | App source code                                                 | Low–Medium | Story owner, AI-assisted                       |
-| `_bmad-output/initiative-page-builder/` (prd, architecture, epics) | High        | Story owner + team lead review                 |
-| `_bmad-output/initiative-page-builder/tickets/{story_key}.md`        | Medium      | Story owner's version wins; notify other party |
+| `_bmad-output/initiative-page-builder/` (SPEC, architecture, `archive-v6/`) | High        | Story owner + team lead review                 |
+| `_bmad-output/initiative-page-builder/tickets/epic-*/tickets/story-*-plan.md` | Medium      | Story owner's version wins; notify other party |
 | `_bmad/custom/*.toml`                                         | High        | Team lead decision, notify whole team          |
 | `docs/`                                                       | Medium      | Team consensus — read by every agent session  |
 
-**Preventing conflicts, not just resolving them** (playbook §5.3): treat `_bmad-output/initiative-page-builder/` as read-only while any story branch is active — updates to it go through their own dedicated PR to `develop`, never bundled silently into a story branch. If the user is mid-story and wants to change `architecture.md` or `prd.md`, suggest splitting that into a separate `chore/update-shared-context` branch instead of carrying it on the story branch — it's what causes the high-risk conflicts in the first place.
+**Preventing conflicts, not just resolving them** (playbook §5.3): treat `_bmad-output/initiative-page-builder/` as read-only while any story branch is active — updates to it go through their own dedicated PR to `develop`, never bundled silently into a story branch. If the user is mid-story and wants to change the architecture (`architecture-page-builder-*/`) or the SPEC (`spec-page-builder/SPEC.md`), suggest splitting that into a separate `chore/update-shared-context` branch instead of carrying it on the story branch — it's what causes the high-risk conflicts in the first place.
 
 Never auto-resolve conflicts in these files with a blind merge. When asked to help resolve one:
 
