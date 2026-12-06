@@ -7,7 +7,7 @@ id = 1
 slug = "epic-design-system-come-progetto-separato"
 title = "Il design system come progetto separato"
 description = "La pipeline rigenera tema e un componente da una root diversa da quella di page-builder, e `pds/` passa installazione, build e test copiato in una cartella vuota."
-covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R11"]
+covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R11", "R16"]
 
 [[epic]]
 id = 2

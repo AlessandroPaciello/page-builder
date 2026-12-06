@@ -13,15 +13,15 @@ refined: false
 
 ## Description
 
-page-builder usa il pacchetto al posto dei suoi domini e token locali, prima come dipendenza `link:` e poi come pacchetto pubblicato; l'editor continua a funzionare e non resta una copia parallela.
+page-builder passa dal `link:` verso `pds/` (messo dall'epica 1) al pacchetto pubblicato; l'editor continua a funzionare e non resta una copia parallela.
 
 ## Outcome
 
-L'editor di page-builder gira sul pacchetto del design system senza `packages/ui/src/domains` né `packages/tokens` locali.
+L'editor di page-builder gira sul pacchetto pubblicato del design system, senza `link:` né copie locali.
 
 ## Done when
 
-- page-builder dipende dal pacchetto e non tiene i domini e i token locali.
+- page-builder dipende dal pacchetto pubblicato e non dal `link:` verso `pds/`.
 - I test e la build dell'editor passano sul pacchetto.
 - Il contratto dell'editor richiama il contratto di componente.
 
