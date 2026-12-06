@@ -422,6 +422,17 @@ hitl = true
 risk = "low"
 
 [[entry]]
+id = 44
+type = "spike"
+title = "La suite pds regge un catalogo nuovo e componenti di libreria?"
+description = "Su un worktree usa-e-getta ripulito (nessun contratto, storico azzerato, nessun componente nei domini) si esegue tutto il flusso pds, TB → DC → CD → VC → GC → AC → GA, su StatusPill, TicketCard e LinkedCard dei wireframe di bmad-ui, in un file Penpot nuovo. Il report classifica ogni osservazione come bug pds (→ epica 2), cambiamento per la libreria (→ initiative-design-system) o accettata, e risponde alle due domande che decidono la forma di quell'iniziativa: il contratto per i componenti che non sono blocchi dell'editor, e cosa rendere configurabile."
+verify = "Il report dello spike mostra la suite verde dopo la pulizia e prima di TB, il flusso completo sui tre componenti con GA verde e le story in Storybook, un verdetto classificato per ogni punto osservato, le due risposte con una `Decision:` datata, e l'approvazione dell'utente."
+covers = ["R2", "R3"]
+after = []
+hitl = true
+risk = "medium"
+
+[[entry]]
 id = 41
 type = "story"
 title = "Carousel: sezione con slot e comportamento"
@@ -439,7 +450,7 @@ title = "Libreria componenti accessibile"
 description = "La libreria dei domini (data-display, inputs, feedback, layout, navigation, overlays, commerce) vive in `packages/ui/src/domains`, ciascun componente con contratto dell'editor, `styles.ts` e story `@generated` e componente dello sviluppatore, conforme alla a11y baseline. Nasce dai componenti della 2.31, 2.40 e 2.41."
 verify = "Ogni componente interattivo ha focus visibile WCAG AA, stato comunicato da testo + colore e ARIA corretto, axe è verde su ogni story generata, e `domains/` non importa da `editor/` (lint bloccante)."
 covers = ["R3"]
-after = [31, 40, 41]
+after = [31, 40, 41, 44]
 hitl = false
 risk = "low"
 
@@ -450,6 +461,6 @@ title = "Refactor sweep dell'epica"
 description = "Pulizia di ciò che i plan e le review dell'epica hanno rimandato, con lo scope fissato all'inizio del lavoro e solo cleanup: nessun nuovo comportamento. Chiude l'epica dopo ogni altra entry aperta."
 verify = "Il piano della sweep elenca ogni voce di `deferred-work.md` che tocca l'epica con la sua chiusura o il suo rinvio motivato, e `pnpm check-types`, `pnpm lint` e `pnpm test` sono verdi dopo la pulizia."
 covers = []
-after = [28, 29, 30, 31, 32, 33, 36, 37, 39, 40, 41, 42, 43]
+after = [28, 29, 30, 31, 32, 33, 36, 37, 39, 40, 41, 42, 43, 44]
 hitl = false
 risk = "low"

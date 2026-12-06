@@ -4,7 +4,7 @@ type: story
 title: "Libreria componenti accessibile"
 parent: epic-design-system-token-e-componenti-da-penpot
 covers: [R3]
-after: [31, 40, 41]
+after: [31, 40, 41, 44]
 hitl: false
 risk: low
 tracker_id: "91"
