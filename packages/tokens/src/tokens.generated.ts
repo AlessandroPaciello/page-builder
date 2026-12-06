@@ -1,4 +1,4 @@
-// @generated pds 1 sha256:7430eccd49da9bc2c52367dc39aca30bf4003793b70ee6e86addf6b850df7c6f — non modificare a mano
+// @generated pds 1 sha256:82cf89e2abab8d774d47dde4c0d87ec1ceb261d5e6364f84f9e296801e2928c5 — non modificare a mano
 export const spacing = {
   "0": 0,
   "1": 4,
@@ -457,6 +457,20 @@ export const colorNames = [
   "popover-foreground",
   "destructive",
   "destructive-foreground",
+  "status-backlog",
+  "status-backlog-foreground",
+  "status-ready",
+  "status-ready-foreground",
+  "status-in-progress",
+  "status-in-progress-foreground",
+  "status-review",
+  "status-review-foreground",
+  "status-done",
+  "status-done-foreground",
+  "status-blocked",
+  "status-blocked-foreground",
+  "status-dropped",
+  "status-dropped-foreground",
 ] as const;
 
 export const fontSizeNames = [

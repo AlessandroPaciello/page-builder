@@ -1,4 +1,4 @@
-/* @generated pds 1 sha256:899663ac6689011dd2bd93410d0d762d15e23c9ef7b20bc2241ba15018060c0e — non modificare a mano */
+/* @generated pds 1 sha256:0b2cc9be09f17de7a1cd01617fabb24260b3d2b495e0296b255863e99106dda7 — non modificare a mano */
 @import "./tailwind-extras.css";
 
 @theme static {
@@ -406,4 +406,18 @@
   --color-destructive: var(--color-red-600);
   --color-destructive-foreground: var(--color-white);
   --opacity-disabled: 0.5;
+  --color-status-backlog: var(--color-slate-100);
+  --color-status-backlog-foreground: var(--color-slate-700);
+  --color-status-ready: var(--color-sky-100);
+  --color-status-ready-foreground: var(--color-sky-800);
+  --color-status-in-progress: var(--color-amber-100);
+  --color-status-in-progress-foreground: var(--color-amber-800);
+  --color-status-review: var(--color-violet-100);
+  --color-status-review-foreground: var(--color-violet-800);
+  --color-status-done: var(--color-green-100);
+  --color-status-done-foreground: var(--color-green-800);
+  --color-status-blocked: var(--color-red-600);
+  --color-status-blocked-foreground: var(--color-white);
+  --color-status-dropped: var(--color-zinc-50);
+  --color-status-dropped-foreground: var(--color-zinc-600);
 }
