@@ -1,4 +1,5 @@
 export { classifyField } from "./classifier";
+export { statusPill } from "./components/status-pill";
 export {
   type Axis,
   type AxisType,

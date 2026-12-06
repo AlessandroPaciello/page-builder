@@ -4,5 +4,8 @@
  * esplicito, con una nuova voce in `tests/contracts.fingerprint.json`.
  *
  * 1: catalogo vuoto (nessun contratto né sezione). Versione mai rilasciata.
+ *
+ * 2 (spike 2.44): entra `status-pill@1` (asse `status` backlog/ready/
+ * in-progress/review/done/blocked/dropped, default `backlog`; field `label`).
  */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;

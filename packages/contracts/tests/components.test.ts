@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { contractId, defineContract, propsSchema, type ComponentContract } from "../src/contract";
+import { statusPill } from "../src/components/status-pill";
 import { COMPONENT_CONTRACTS } from "../src/registry";
 
 /**
@@ -49,5 +50,31 @@ describe("registry e contractId", () => {
     });
     expect(contractId(prova)).toBe("status-prova@2");
     expect(propsSchema(prova).parse({ label: "x" })).toEqual({ tone: "neutral", label: "x" });
+  });
+});
+
+describe("status-pill@1 (spike 2.44, dalle celle disegnate)", () => {
+  it("ha l'asse option status a sette valori, default backlog, e il field content label", () => {
+    expect(statusPill.name).toBe("status-pill");
+    expect(statusPill.version).toBe(1);
+    expect(statusPill.axes).toEqual([
+      {
+        name: "status",
+        type: "option",
+        values: ["backlog", "ready", "in-progress", "review", "done", "blocked", "dropped"],
+        default: "backlog",
+      },
+    ]);
+    expect(Object.keys(statusPill.fields)).toEqual(["label"]);
+    expect(statusPill.fields.label.kind).toBe("content");
+    expect(contractId(statusPill)).toBe("status-pill@1");
+  });
+
+  it("valida le props: status fuori elenco rifiutato, default backlog, label obbligatoria", () => {
+    const schema = propsSchema(statusPill);
+    expect(schema.parse({ label: "x" })).toEqual({ status: "backlog", label: "x" });
+    expect(schema.parse({ status: "in-progress", label: "in corso" })).toEqual({ status: "in-progress", label: "in corso" });
+    expect(schema.safeParse({ status: "doing", label: "x" }).success).toBe(false);
+    expect(schema.safeParse({ status: "done" }).success).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { statusPill } from "./components/status-pill";
 import type { ComponentContract } from "./contract";
 import type { SectionDefinition } from "./section";
 
@@ -6,7 +7,9 @@ import type { SectionDefinition } from "./section";
  * da qui. Vuoto: il catalogo parte da zero, e i contratti si aggiungono con
  * `pds-design` (DC/CD).
  */
-export const COMPONENT_CONTRACTS = {} as const satisfies Readonly<Record<string, ComponentContract>>;
+export const COMPONENT_CONTRACTS = {
+  [statusPill.name]: statusPill,
+} as const satisfies Readonly<Record<string, ComponentContract>>;
 
 /** Unico punto che elenca le definizioni di sezione. Vuoto. */
 export const SECTION_DEFINITIONS = {} as const satisfies Readonly<Record<string, SectionDefinition>>;
