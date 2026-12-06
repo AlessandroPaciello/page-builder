@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { contractId, defineContract, propsSchema, type ComponentContract } from "../src/contract";
+import { badge } from "../src/components/badge";
+import { button } from "../src/components/button";
 import { statusPill } from "../src/components/status-pill";
 import { COMPONENT_CONTRACTS } from "../src/registry";
 
@@ -76,5 +78,28 @@ describe("status-pill@1 (spike 2.44, dalle celle disegnate)", () => {
     expect(schema.parse({ status: "in-progress", label: "in corso" })).toEqual({ status: "in-progress", label: "in corso" });
     expect(schema.safeParse({ status: "doing", label: "x" }).success).toBe(false);
     expect(schema.safeParse({ status: "done" }).success).toBe(false);
+  });
+});
+
+describe("badge@1 (spike 2.44, una cella)", () => {
+  it("nessun asse, il field content label obbligatorio", () => {
+    expect(contractId(badge)).toBe("badge@1");
+    expect(badge.axes).toEqual([]);
+    expect(Object.keys(badge.fields)).toEqual(["label"]);
+    expect(badge.fields.label.kind).toBe("content");
+    expect(propsSchema(badge).safeParse({}).success).toBe(false);
+    expect(propsSchema(badge).parse({ label: "#42" })).toEqual({ label: "#42" });
+  });
+});
+
+describe("button@1 (spike 2.44, una cella)", () => {
+  it("nessun asse, label obbligatoria, href facoltativo e anche relativo", () => {
+    expect(contractId(button)).toBe("button@1");
+    expect(button.axes).toEqual([]);
+    expect(Object.keys(button.fields)).toEqual(["label", "href"]);
+    const schema = propsSchema(button);
+    expect(schema.parse({ label: "Apri" })).toEqual({ label: "Apri" });
+    expect(schema.parse({ label: "Apri", href: "/ticket/3.4" })).toEqual({ label: "Apri", href: "/ticket/3.4" });
+    expect(schema.safeParse({ href: "/x" }).success).toBe(false);
   });
 });

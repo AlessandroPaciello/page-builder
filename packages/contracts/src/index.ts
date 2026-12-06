@@ -1,4 +1,6 @@
 export { classifyField } from "./classifier";
+export { badge } from "./components/badge";
+export { button } from "./components/button";
 export { statusPill } from "./components/status-pill";
 export {
   type Axis,

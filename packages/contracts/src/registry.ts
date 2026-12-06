@@ -1,3 +1,5 @@
+import { badge } from "./components/badge";
+import { button } from "./components/button";
 import { statusPill } from "./components/status-pill";
 import type { ComponentContract } from "./contract";
 import type { SectionDefinition } from "./section";
@@ -9,6 +11,8 @@ import type { SectionDefinition } from "./section";
  */
 export const COMPONENT_CONTRACTS = {
   [statusPill.name]: statusPill,
+  [badge.name]: badge,
+  [button.name]: button,
 } as const satisfies Readonly<Record<string, ComponentContract>>;
 
 /** Unico punto che elenca le definizioni di sezione. Vuoto. */

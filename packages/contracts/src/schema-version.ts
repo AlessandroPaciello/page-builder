@@ -7,5 +7,8 @@
  *
  * 2 (spike 2.44): entra `status-pill@1` (asse `status` backlog/ready/
  * in-progress/review/done/blocked/dropped, default `backlog`; field `label`).
+ *
+ * 3 (spike 2.44): entrano `badge@1` (field `label`) e `button@1` (field
+ * `label`, `href` stringa facoltativa), senza assi.
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
