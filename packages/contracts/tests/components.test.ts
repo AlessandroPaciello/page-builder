@@ -8,6 +8,7 @@ import { z } from "zod";
 import { contractId, defineContract, propsSchema, type ComponentContract } from "../src/contract";
 import { badge } from "../src/components/badge";
 import { button } from "../src/components/button";
+import { linkedCard } from "../src/components/linked-card";
 import { statusPill } from "../src/components/status-pill";
 import { ticketCard } from "../src/components/ticket-card";
 import { COMPONENT_CONTRACTS } from "../src/registry";
@@ -119,5 +120,29 @@ describe("ticket-card@1 (spike 2.44, composizione)", () => {
 
   it("status ripete esattamente i valori dell'asse di status-pill", () => {
     expect(ticketCard.fields.status.schema.options).toEqual(statusPill.axes[0]!.values);
+  });
+});
+
+describe("linked-card@1 (spike 2.44, asse linked)", () => {
+  it("asse linked true/false default true; i field delle due celle", () => {
+    expect(contractId(linkedCard)).toBe("linked-card@1");
+    expect(linkedCard.axes).toEqual([{ name: "linked", type: "option", values: ["true", "false"], default: "true" }]);
+    expect(Object.keys(linkedCard.fields)).toEqual([
+      "caption", "position", "status", "statusLabel", "blocked", "blockedLabel", "message", "actionLabel", "actionHref",
+    ]);
+  });
+
+  it("valida le due forme: collegata e senza ticket", () => {
+    const schema = propsSchema(linkedCard);
+    expect(schema.parse({ caption: "COLLEGATA A", message: "Nessun ticket", actionLabel: "Vai", linked: "false" })).toEqual({
+      caption: "COLLEGATA A", message: "Nessun ticket", actionLabel: "Vai", linked: "false", blocked: false,
+    });
+    const linked = schema.parse({ caption: "C", position: "Epic 3 › Story 3.4", status: "in-progress", statusLabel: "in corso", blocked: true, blockedLabel: "bloccato", actionLabel: "Apri", actionHref: "/ticket/3.4" });
+    expect(linked.linked).toBe("true");
+    expect(schema.safeParse({ caption: "C", actionLabel: "A", status: "doing" }).success).toBe(false);
+  });
+
+  it("status ripete esattamente i valori dell'asse di status-pill", () => {
+    expect(linkedCard.fields.status.schema.unwrap().options).toEqual(statusPill.axes[0]!.values);
   });
 });

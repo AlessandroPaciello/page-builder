@@ -13,5 +13,9 @@
  *
  * 4 (spike 2.44): entra `ticket-card@1` (composizione di badge e status-pill;
  * field ticketId, issue, heading, status, statusLabel, tags, note facoltativo).
+ *
+ * 5 (spike 2.44): entra `linked-card@1` (asse `linked` true/false; field
+ * caption, actionLabel e, facoltativi, position, status, statusLabel,
+ * blockedLabel, message, actionHref; `blocked` boolean default false).
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;

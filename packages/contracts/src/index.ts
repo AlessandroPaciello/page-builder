@@ -1,6 +1,7 @@
 export { classifyField } from "./classifier";
 export { badge } from "./components/badge";
 export { button } from "./components/button";
+export { linkedCard } from "./components/linked-card";
 export { statusPill } from "./components/status-pill";
 export { ticketCard } from "./components/ticket-card";
 export {

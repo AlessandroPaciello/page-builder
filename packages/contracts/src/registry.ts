@@ -1,5 +1,6 @@
 import { badge } from "./components/badge";
 import { button } from "./components/button";
+import { linkedCard } from "./components/linked-card";
 import { statusPill } from "./components/status-pill";
 import { ticketCard } from "./components/ticket-card";
 import type { ComponentContract } from "./contract";
@@ -15,6 +16,7 @@ export const COMPONENT_CONTRACTS = {
   [badge.name]: badge,
   [button.name]: button,
   [ticketCard.name]: ticketCard,
+  [linkedCard.name]: linkedCard,
 } as const satisfies Readonly<Record<string, ComponentContract>>;
 
 /** Unico punto che elenca le definizioni di sezione. Vuoto. */
