@@ -23,6 +23,7 @@ covers = ["R7", "R8"]
 after = [1]
 hitl = false
 risk = "medium"
+refine = true
 
 [[entry]]
 id = 3
