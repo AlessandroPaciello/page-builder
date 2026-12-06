@@ -32,6 +32,11 @@ describe("TicketCard", () => {
     expect(screen.getByText("⏳ aspetta 3.2")).toBeTruthy();
   });
 
+  it("la riga meta va a capo se la card è stretta", () => {
+    const { container } = render(<TicketCard {...base} tags={[...base.tags]} />);
+    expect(container.querySelector('[data-slot="meta"]')?.className).toContain("flex-wrap");
+  });
+
   it("nessuna violazione axe", async () => {
     const { container } = render(
       <main>

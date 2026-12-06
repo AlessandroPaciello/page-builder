@@ -35,7 +35,8 @@ export function TicketCard({ className, ticketId, issue, heading, status, status
       <h3 data-slot="heading" className={s.heading(axes)}>
         {heading}
       </h3>
-      <div data-slot="meta" className={s.meta(axes)}>
+      {/* flex-wrap: in una card stretta i badge vanno a capo invece di schiacciarsi o uscire (P35). */}
+      <div data-slot="meta" className={cn(s.meta(axes), "flex-wrap")}>
         <StatusPill className={s.status(axes)} {...ticketCardInstances.status(axes)} status={status} label={statusLabel} />
         {tags.map((tag) => (
           <Badge key={tag} className={s.tag(axes)} {...ticketCardInstances.tag(axes)} label={tag} />

@@ -34,10 +34,11 @@ export function StatusPill({ className, status, label, ...props }: StatusPillPro
   const Icon = STATUS_ICON[status ?? "backlog"];
   return (
     // inline-flex: in Penpot la pillola è hug, il generato dà `flex` (spike 2.44, P26).
-    <div data-slot="status-pill" className={cn(s.root(axes), "inline-flex", className)} {...props}>
+    // shrink-0 + whitespace-nowrap: in Penpot il testo è auto-width e non va mai a capo (P35).
+    <div data-slot="status-pill" className={cn(s.root(axes), "inline-flex shrink-0", className)} {...props}>
       <Icon data-slot="icon" aria-hidden="true" className={cn(s.icon(axes), "size-3 shrink-0")} />
       {/* span, non label: un'etichetta di stato non è legata a un controllo (P23). line-through: disegnato in Penpot su dropped, perso dal generato (P22). */}
-      <span data-slot="label" className={cn(s.label(axes), status === "dropped" && "line-through")}>
+      <span data-slot="label" className={cn(s.label(axes), "whitespace-nowrap", status === "dropped" && "line-through")}>
         {label}
       </span>
     </div>

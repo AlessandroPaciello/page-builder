@@ -47,6 +47,12 @@ describe("StatusPill", () => {
     expect(screen.getByText("fatto").className).not.toContain("line-through");
   });
 
+  it("non va a capo né si restringe dentro una riga stretta", () => {
+    const { container } = render(<StatusPill status="in-progress" label="in corso" />);
+    expect(container.querySelector('[data-slot="status-pill"]')?.className).toContain("shrink-0");
+    expect(screen.getByText("in corso").className).toContain("whitespace-nowrap");
+  });
+
   it("nessuna violazione axe", async () => {
     const { container } = render(
       <main>

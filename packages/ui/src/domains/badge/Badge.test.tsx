@@ -21,6 +21,12 @@ describe("Badge", () => {
     expect(classes).not.toContain("flex");
   });
 
+  it("non va a capo né si restringe dentro una riga stretta", () => {
+    const { container } = render(<Badge label="rischio alto" />);
+    expect(container.querySelector('[data-slot="badge"]')?.className).toContain("shrink-0");
+    expect(screen.getByText("rischio alto").className).toContain("whitespace-nowrap");
+  });
+
   it("nessuna violazione axe", async () => {
     const { container } = render(
       <main>
