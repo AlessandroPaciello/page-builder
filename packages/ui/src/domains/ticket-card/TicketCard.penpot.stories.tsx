@@ -25,7 +25,7 @@ export const Default: Story = {
   args: {
     ticketId: "3.4",
     issue: "#42",
-    heading: "alto",
+    heading: "Pannello proprietà del blocco",
     status: "in-progress",
     statusLabel: "in corso",
     tags: ["rischio alto", "HITL"],

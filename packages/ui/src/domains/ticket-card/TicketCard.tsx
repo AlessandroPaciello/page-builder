@@ -35,13 +35,17 @@ export function TicketCard({ className, ticketId, issue, heading, status, status
       <h3 data-slot="heading" className={s.heading(axes)}>
         {heading}
       </h3>
-      {/* flex-wrap: in una card stretta i badge vanno a capo invece di schiacciarsi o uscire (P35). */}
-      <div data-slot="meta" className={cn(s.meta(axes), "flex-wrap")}>
+      <div data-slot="meta" className={s.meta(axes)}>
         <StatusPill className={s.status(axes)} {...ticketCardInstances.status(axes)} status={status} label={statusLabel} />
-        {tags.map((tag) => (
-          <Badge key={tag} className={s.tag(axes)} {...ticketCardInstances.tag(axes)} label={tag} />
-        ))}
       </div>
+      {/* Riga dedicata ai tag (disegnata in Penpot, wrap + gap 4): senza tag non c'è. */}
+      {tags.length > 0 ? (
+        <div data-slot="tags" className={s.tags(axes)}>
+          {tags.map((tag) => (
+            <Badge key={tag} className={s.tag(axes)} {...ticketCardInstances.tag(axes)} label={tag} />
+          ))}
+        </div>
+      ) : null}
       {note !== undefined ? (
         <span data-slot="note" className={s.note(axes)}>
           {note}

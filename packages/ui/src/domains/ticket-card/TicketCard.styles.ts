@@ -1,4 +1,4 @@
-// @generated pds 1 sha256:ea21822eae5af7d97f09f59b2c17980a249a9989682c5c71ead40a71e773a93a — non modificare a mano
+// @generated pds 1 sha256:f54ea8607298d7c0a5539b74b43c31910256785d54b7a123eb8100a2e3c62aa8 — non modificare a mano
 import { cva } from "class-variance-authority";
 
 import type { BadgeAxes } from "../badge/Badge.styles";
@@ -8,7 +8,7 @@ import type { StatusPillAxes } from "../status-pill/StatusPill.styles";
 export type TicketCardAxes = Record<never, never>;
 
 /** Le parti: la chiave è il `data-slot` dell'elemento nel TSX. */
-export const ticketCardParts = ["root", "head", "ticket-id", "issue", "heading", "meta", "status", "tag", "note"] as const;
+export const ticketCardParts = ["root", "head", "ticket-id", "issue", "heading", "meta", "status", "tags", "tag", "note"] as const;
 
 /** Le parti che si ripetono (un `.map` nel TSX, una `cva` sola). */
 export const ticketCardListParts = ["tag"] as const;
@@ -21,6 +21,7 @@ export const ticketCardStyles = {
   heading: cva("font-sans font-semibold text-body text-foreground"),
   meta: cva("flex flex-row gap-x-1 items-center"),
   status: cva(""),
+  tags: cva("flex flex-row flex-wrap gap-x-1 gap-y-1 items-center"),
   tag: cva(""),
   note: cva("font-normal font-sans text-muted-foreground text-small"),
 };
