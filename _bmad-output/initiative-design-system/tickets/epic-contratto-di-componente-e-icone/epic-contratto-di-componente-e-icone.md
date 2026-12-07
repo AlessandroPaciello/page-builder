@@ -25,6 +25,7 @@ Un componente di libreria che non è un blocco dell'editor ha il suo contratto s
 - Un contratto si riferisce all'asse di un altro e dichiara field obbligatori per un valore d'asse.
 - Il contratto dell'editor richiama il contratto di componente.
 - Un componente mostra un'icona scelta per nome, con la convenzione documentata.
+- Il Button si può rendere con la sola icona e un nome accessibile, senza testo visibile.
 
 ## Boundaries
 
@@ -36,3 +37,7 @@ Un componente di libreria che non è un blocco dell'editor ha il suo contratto s
 
 - parent — _bmad-output/initiative-design-system/initiative-design-system.md, section Requirements
 - initiative — _bmad-output/initiative-design-system/initiative-design-system.md, section Boundaries
+
+## Notes
+
+- Decision: 2026-12-07 — il Button con sola icona è di questa epica: serve al cambio tema di page-builder (7.2), e il contratto di oggi ha il testo obbligatorio. Questa epica la aspettano anche 7.3, 7.4 e le story di backlog Skeleton e Toaster.

@@ -18,11 +18,20 @@ description = "Dal catalogo Penpot si generano in modo riproducibile tema e stil
 covers = ["R1", "R2", "R3"]
 
 [[epic]]
+id = 7
+slug = "epic-page-builder-usa-i-componenti-del-design-system"
+title = "page-builder usa i componenti del design system"
+description = "Login, registrazione, menu utente e cambio tema usano Input, Button, Label e menu della libreria, accettati a video."
+covers = ["R3"]
+after = [{ epic = 2, needs = "le correzioni di scaffold e story (2.49–2.53)" }]
+
+[[epic]]
 id = 3
 slug = "epic-blocchi-ed-elementi-dell-editor"
 title = "Blocchi ed elementi dell'editor"
 description = "Esistono i blocchi Puck token-driven, le sezioni e le composizioni dell'editor; la config Puck è pronta per il montaggio nell'editor."
 covers = ["R4", "R5", "R13"]
+after = [{ epic = 7, needs = "Button e menu a tendina nella libreria" }]
 
 [[epic]]
 id = 4
