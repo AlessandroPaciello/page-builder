@@ -27,6 +27,7 @@ import {
 import { baseCatalog, extractTheme } from "../shared/extract-theme";
 import { generateTheme, type ThemeCatalog } from "../shared/theme-generator";
 import { tokensFromCss } from "../shared/tokens-from-css";
+import { readPdsConfig } from "./config";
 import { generatedComponents } from "./generated-files";
 import { TOOLS } from "./tools";
 import { writeChanges } from "./write-changes";
@@ -61,7 +62,7 @@ export interface PenpotAdapter {
 
 export interface PdsServerOptions {
   readonly penpot: PenpotAdapter;
-  /** La root del repo: i path dei `Change` sono relativi a questa. */
+  /** La root del progetto: i path dei `Change` sono relativi a questa, e il suo `package.json` ha il campo `pds`. */
   readonly root: string;
   /** I contratti; di default `COMPONENT_CONTRACTS` (come `CoreInput`). I test ne passano di scritti a mano. */
   readonly contracts?: ContractRegistry;
@@ -139,6 +140,12 @@ export function createPdsServer(options: PdsServerOptions): McpServer {
       ...(stories === undefined ? {} : { existingStories: stories }),
     };
   };
+
+  server.registerTool(
+    "read_config",
+    { description: TOOLS.read_config.description, outputSchema: TOOLS.read_config.output, annotations: { readOnlyHint: true } },
+    guarded(async () => ({ root, config: readPdsConfig(root) })),
+  );
 
   server.registerTool(
     "describe_component",

@@ -14,10 +14,33 @@ Il processo MCP eredita l'ambiente in cui parte il client: servono **Node 22** (
 
 **Dopo una modifica del nucleo o del server, riavvialo:** nella sessione di Claude Code `/mcp` → `pds` → reconnect. Il processo carica il codice una volta sola.
 
+## Root e configurazione (Story 1.3)
+
+**Root.** Il server lavora su una sola root, decisa all'avvio: la variabile d'ambiente facoltativa `PDS_ROOT` (percorso assoluto di una cartella esistente); assente o vuota, la root di questo repo. Un valore relativo, inesistente o che è un file ferma l'avvio con un messaggio su stderr. È un valore di macchina: si può mettere nel `.env`. Attenzione alla precedenza: `scripts/mcp-pds.sh` carica il `.env` sempre, quindi una riga `PDS_ROOT` lì (anche vuota) sovrascrive il valore passato dal client MCP. Dopo averla cambiata, riavvia il server.
+
+**Configurazione.** Il campo `pds` del `package.json` della root è la fonte unica, validata con zod (`config.ts`). Non c'è nessun default. Si rilegge a ogni chiamata di `read_config`: una modifica si vede senza riavvio.
+
+| Chiave | Valore | Obbligatoria |
+|---|---|---|
+| `tokens_dir` | percorso: i file del tema | sì |
+| `ui_components_dir` | percorso: le cartelle dei componenti | sì |
+| `contracts_dir` | percorso: i contratti | sì |
+| `scan_dirs` | lista non vuota di percorsi: le radici scansionate | sì |
+| `contracts_package` | nome del package dei contratti | sì |
+| `tokens_package` | nome del package dei token | sì |
+| `ui_package` | nome del package UI | sì |
+| `storybook_command` | comando che avvia Storybook | sì |
+| `a11y_baseline` | percorso: la baseline di accessibilità | no |
+
+I percorsi sono relativi alla root e non ne escono (niente percorsi assoluti né `..`); le stringhe non sono vuote. Una chiave mancante, sconosciuta o con un valore errato è un errore che la nomina, e gli errori arrivano tutti insieme.
+
+Per ora la usa solo `read_config`: gli altri strumenti, `paths.ts` e `generated-files.ts` hanno ancora i loro percorsi.
+
 ## Strumenti
 
 | Strumento | Ingresso | Uscita | Scrive |
 |---|---|---|---|
+| `read_config` | nessuno | `{ root, config }` | no |
 | `describe_component` | `{ name }` | la `Lettura` | no |
 | `verify_component` | `{ name }` | `{ findings }` (`existingTsx` letto dal disco) | no |
 | `build_order` | `{ names[] }` | `{ order, findings }` | no |
@@ -30,7 +53,7 @@ Il processo MCP eredita l'ambiente in cui parte il client: servono **Node 22** (
 
 ## Regole
 
-- **Iniezione.** `createPdsServer({ penpot, root, contracts?, sections? })` riceve l'adattatore `{ readComponent, readTokenCatalog, groupVariants }` e non importa da `src/penpot`. `sections` (default `SECTION_DEFINITIONS`) arriva a `verify_component`, `build_order` e `generate_component`, così una lettura di sezione ha lo stesso nome-cartella del contratto. Solo `main.ts` lega l'adattatore vero e la root del repo (`PATHS.repoRoot`); la regola `server` di `check-boundaries.mjs` lo impone.
+- **Iniezione.** `createPdsServer({ penpot, root, contracts?, sections? })` riceve l'adattatore `{ readComponent, readTokenCatalog, groupVariants }` e non importa da `src/penpot`. `sections` (default `SECTION_DEFINITIONS`) arriva a `verify_component`, `build_order` e `generate_component`, così una lettura di sezione ha lo stesso nome-cartella del contratto. Solo `main.ts` lega l'adattatore vero e la root del progetto (`PDS_ROOT`, altrimenti `PATHS.repoRoot`); la regola `server` di `check-boundaries.mjs` lo impone.
 - **Nessuno stato.** Ogni chiamata rilegge da Penpot il catalogo token (tutti i set più i temi) e i componenti. Dal catalogo: `tokenTypeOf` (nome → tipo) e `scale` (`scaleFromThemeCss(generateTheme(baseCatalog(catalog)).css)`) — solo la base, perché le varianti ripetono i nomi dei token.
 - **Una sola scrittura su Penpot** (`group_variants`, Story 2.36). L'adattatore legge le celle (`readVariantCells`, che non scrive), il nucleo decide (`planGroupVariants`: matrice dal contratto, nomi completi; un nome incompleto, un valore fuori contratto, una cella doppia o senza cella di partenza sono rifiutati, le combinazioni non disegnate una nota `notDrawn`) e solo allora la scrittura parte. Con `write: false` — `già raggruppato` o `singolo` — Penpot non si tocca: la chiamata è idempotente. Non si scrivono plugin data `pagebuilder` (li scrive `pds-code`) né token. Gli altri strumenti leggono soltanto, e gli esiti del nucleo tornano così come sono.
 - **`generated`** = le cartelle di `packages/ui/src/domains/` con un `<Comp>.styles.ts` che ha il marker `@generated` (`generated-files.ts`).
@@ -58,4 +81,4 @@ printf '%s\n' \
   | pnpm --silent --filter @penpot-ds/scripts pds
 ```
 
-Lo stdout contiene solo le due risposte JSON-RPC, con i sette strumenti. Con Penpot collegato, `describe_component {"name":"badge"}` restituisce la `Lettura` di Badge; `group_variants {"component":"chip"}` raggruppa le celle della Chip (o risponde `già raggruppato`).
+Lo stdout contiene solo le due risposte JSON-RPC, con gli otto strumenti. Con Penpot collegato, `describe_component {"name":"badge"}` restituisce la `Lettura` di Badge; `group_variants {"component":"chip"}` raggruppa le celle della Chip (o risponde `già raggruppato`).
