@@ -31,7 +31,7 @@ slug = "epic-pacchetto-pubblicabile"
 title = "Il pacchetto dei componenti è pubblicato"
 description = "Un progetto ospite installa il pacchetto pubblicato e mostra un componente col suo tema senza Tailwind v4."
 covers = ["R12"]
-after = [{ epic = 1, needs = "il progetto isolato con pipeline portabile" }]
+after = [{ epic = 1, needs = "il progetto isolato con pipeline portabile" }, { epic = 2, needs = "i contratti di componente da esportare" }]
 
 [[epic]]
 id = 5

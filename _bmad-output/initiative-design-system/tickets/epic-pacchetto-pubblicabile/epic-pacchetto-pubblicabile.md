@@ -23,6 +23,7 @@ Un progetto ospite installa il pacchetto pubblicato e mostra un componente col s
 
 - Lo spike sul CSS (b) risponde su reset, prefisso delle classi, layer e temi via data-attribute.
 - Il pacchetto è pubblicato con JS, tipi, CSS compilato e tema.
+- I contratti di componente si importano da un ingresso separato del pacchetto pubblicato; la build di chi importa solo un componente non li contiene.
 - Un progetto ospite lo installa e mostra un componente col tema, senza Tailwind v4 nel proprio build.
 
 ## Boundaries
@@ -39,3 +40,4 @@ Un progetto ospite installa il pacchetto pubblicato e mostra un componente col s
 ## Notes
 
 - Decision: lo spike sul CSS (b) non ha prerequisiti e parte in parallelo con l'epica 1; è la parte più rischiosa e non dipende da pds.
+- Decision: 2026-12-07 — l'epica aspetta la 2 (contratto di componente): si pubblica una volta, con i contratti; il nome dell'ingresso si decide in questa epica. Lo spike sul CSS resta senza prerequisiti.
