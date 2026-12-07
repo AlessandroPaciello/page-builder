@@ -1,4 +1,4 @@
-import { carousel, type SectionDefinition } from "@app/contracts";
+import { carousel, RENDERING_AXES, type SectionDefinition } from "@app/contracts";
 
 import type { Cella, Lettura, LetturaLayer } from "../../src/core";
 import { layer, SCALE, tokenTypeOf } from "./components";
@@ -11,7 +11,7 @@ import { layer, SCALE, tokenTypeOf } from "./components";
 
 export const SECTIONS: Readonly<Record<string, SectionDefinition>> = { carousel };
 
-export const SECTION_INPUT = { tokenTypeOf, scale: SCALE, sections: SECTIONS };
+export const SECTION_INPUT = { tokenTypeOf, scale: SCALE, sections: SECTIONS, renderingAxes: RENDERING_AXES };
 
 /** L'istanza di ShopCard dentro lo slot: un esempio, senza chiave di parte. */
 export function slide(n: number): LetturaLayer {

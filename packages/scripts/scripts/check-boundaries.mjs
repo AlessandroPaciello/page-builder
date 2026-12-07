@@ -5,9 +5,8 @@
  *
  * `scripts` legge Penpot via MCP e SCRIVE i file generati di
  * @penpot-ds/tokens. Regole di package, su tutto `src/`:
- * - vietati gli import di `@app/*`, con l'ECCEZIONE UNICA di `@app/contracts`
- *   (senza traversate `..`/`.`): i contratti sono una foglia senza dipendenze
- *   UI e la pipeline ne è un consumer;
+ * - vietati gli import di `@app/*`, `@app/contracts` compreso: il pacchetto
+ *   dei contratti arriva dal campo `pds` e lo carica `src/server/contracts.ts`;
  * - vietati `@penpot-ds/ui` e qualunque accesso ad `apps/*`;
  * - vietati gli import relativi che escono dalla radice del package
  *   (`../../ui/src/y` raggiungerebbe `@penpot-ds/ui` senza nominarlo); i
@@ -16,7 +15,7 @@
  * Regole delle cartelle v3 (Story 2.19, `BOUNDARY_RULES`), ognuna con il suo
  * caso rosso/verde in `tests/check-boundaries.test.ts`:
  * - `core`: `src/core` importa solo relativi interni a `src/core`,
- *   `@app/contracts`, `zod` e `node:crypto` (esatto: un hash è deterministico,
+ *   `zod` e `node:crypto` (esatto: un hash è deterministico,
  *   non rompe la purezza); import dinamici e `require` hanno un argomento
  *   letterale; il testo senza commenti non nomina `process`, `console`,
  *   `fetch`, `globalThis`, `global`, `eval`, `Buffer`, `__dirname`,
@@ -50,7 +49,7 @@
  *
  * Limiti dichiarati, tutti in direzione chiusa: la vista `raw` (commenti
  * tolti, literal intatti) resta un backstop sul testo, e segnala qualunque
- * `@app/` fuori dai casi ammessi, `@penpot-ds/ui` e `apps/` anche dentro una
+ * `@app/`, `@penpot-ds/ui` e `apps/` anche dentro una
  * stringa, e il client MCP fuori da `src/penpot` (cercato in ogni literal).
  * Un path composto a runtime fuori dal nucleo sfugge a un gate statico; nel
  * nucleo `import()`/`require()` con argomento non letterale sono rossi.
@@ -64,12 +63,8 @@ import ts from "typescript";
 
 const SOURCE_EXTENSION = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 
-/** `@app/*` è vietato tranne `@app/contracts` (senza traversate `..`). */
+/** `@app/*`, `@penpot-ds/ui` e `apps/*` sono vietati. */
 export function isForbiddenSpecifier(specifier) {
-  if (specifier === "@app/contracts") return false;
-  if (specifier.startsWith("@app/contracts/")) {
-    return specifier.split("/").some((segment) => segment === ".." || segment === ".");
-  }
   if (specifier.startsWith("@app/")) return true;
   if (specifier.startsWith("@penpot-ds/ui")) return true;
   if (specifier === "apps" || specifier.startsWith("apps/")) return true;
@@ -79,10 +74,9 @@ export function isForbiddenSpecifier(specifier) {
 /** Tutte le stringhe literal di una riga: servono solo al client MCP (regola `penpot`, fail-closed). */
 const STRING_LITERAL = /["'`]([^"'`\n]+)["'`]/g;
 
-/** Backstop sul testo: `@app/` fuori dai casi ammessi, `@penpot-ds/ui` e `apps/`, anche non in forma di import. */
+/** Backstop sul testo: `@app/`, `@penpot-ds/ui` e `apps/`, anche non in forma di import. */
 const FORBIDDEN_RAW = [
-  /@app\/(?!contracts(?![a-zA-Z0-9_-]))/,
-  /@app\/contracts\/\.\./,
+  /@app\//,
   /@penpot-ds\/ui/,
   /(^|[^\w@./-])apps\//,
 ];
@@ -100,7 +94,7 @@ export function escapesPackageRoot(packageRoot, file, specifier) {
 
 /** Le regole delle cartelle v3 (Story 2.19): la chiave compare in ogni `reason`. */
 export const BOUNDARY_RULES = Object.freeze({
-  core: "core: src/core puro (solo relativi interni, @app/contracts, zod e node:crypto; niente process, console, fetch, globalThis, global, eval, Buffer, __dirname, __filename, import.meta)",
+  core: "core: src/core puro (solo relativi interni, zod e node:crypto; niente process, console, fetch, globalThis, global, eval, Buffer, __dirname, __filename, import.meta)",
   penpot: "penpot: solo src/penpot importa il client MCP, e src/shared non importa src/penpot",
   server: "server: src/server non importa src/penpot (tranne src/server/main.ts)",
   v3: "v3: nessuna cartella v3",
@@ -115,11 +109,10 @@ export function isMcpClientSpecifier(specifier) {
     .some((segment) => segment === "client" || segment.startsWith("client."));
 }
 
-/** Specifier non relativi ammessi nel nucleo: `@app/contracts` e `zod` (senza traversate), `node:crypto` esatto. */
+/** Specifier non relativi ammessi nel nucleo: `zod` (senza traversate), `node:crypto` esatto. */
 function isCoreAllowedPackage(specifier) {
   if (specifier === "node:crypto") return true;
   const traverses = specifier.split("/").some((segment) => segment === ".." || segment === ".");
-  if (specifier === "@app/contracts" || specifier.startsWith("@app/contracts/")) return !traverses;
   if (specifier === "zod" || specifier.startsWith("zod/")) return !traverses;
   return false;
 }
@@ -464,7 +457,7 @@ function main() {
   console.log(
     [
       `✔ Confine scripts rispettato (${scannedFileCount} file)`,
-      "  package: @app/contracts ammesso, resto di @app/*, @penpot-ds/ui, apps/* e relativi fuori dal package vietati (import letti dal parser TypeScript)",
+      "  package: @app/*, @penpot-ds/ui, apps/* e relativi fuori dal package vietati (import letti dal parser TypeScript)",
       ...Object.values(BOUNDARY_RULES).map((rule) => `  ${rule}`),
     ].join("\n"),
   );

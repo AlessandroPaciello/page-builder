@@ -472,3 +472,7 @@ Pianificato da `sprint-change-proposal-2026-09-17.md` (SPEC `_bmad-output/initia
 - source_plan: `_bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/story-skill-pds-code-plan.md`
   summary: **chiusa con lo spike 2.44 (2026-12-06)** — su TicketCard (riga `tags` aggiunta in Penpot) `generate_component` ha riscritto solo `styles.ts`, il TSX è rimasto identico e il suggerimento `aggiunta` è stato mostrato e applicato solo su richiesta (P38 del report). Voce originale: la voce AC di `pds-code` non è stata provata dal vivo su un cambio di struttura: nella prova sul Chip `generate_component` non ha dato `suggestions`, quindi «mostrati come diff senza essere applicati» resta verificato solo sul testo della skill.
   evidence: review quick 2.29 (finding 3). Si chiude alla prima parte aggiunta o tolta in Penpot su un componente generato (2.40 o 2.41).
+
+- source_plan: `_bmad-output/initiative-design-system/tickets/epic-design-system-come-progetto-separato/tickets/story-il-pacchetto-dei-contratti-arriva-da-configurazione-plan.md`
+  summary: Sostituire nei test di pds i contratti veri di `@app/contracts` con fixture proprie, nella story 1.9 di initiative-design-system.
+  evidence: La 1.9 chiede che in `pds/` build e test passino senza importare nulla da `packages/` di page-builder; la 1.5 lascia l'import nei test per decisione del 2026-12-07.

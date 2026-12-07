@@ -4,6 +4,7 @@
  * codice di uscita (confini della Story 2.19).
  */
 export * from "./build-order";
+export * from "./contract";
 export * from "./generate";
 export * from "./geometry";
 export * from "./group-variants";

@@ -1,14 +1,14 @@
-import { COMPONENT_CONTRACTS, type ComponentContract } from "@app/contracts";
 import { z } from "zod";
 
+import type { ComponentContract, ContractRegistry, Registries, RenderingRegistry } from "./contract";
 import { kebabOf } from "./naming";
 import { renderingAxesOf } from "./rendering";
-import { contractOf, STATE_AXIS, STATE_VALUES, type ContractRegistry } from "./verify";
+import { contractOf, STATE_AXIS, STATE_VALUES } from "./verify";
 
 /**
  * Raggruppamento delle celle in un container di varianti (Story 2.36,
  * operazione `group_variants`): la matrice attesa — gli assi `option` del
- * contratto, gli assi di RENDERING del registro di `@app/contracts` e `state` quando il
+ * contratto, gli assi di RENDERING del registro in ingresso e `state` quando il
  * disegno lo usa — e la validazione dei nomi delle celle. È logica pura: non
  * parla con Penpot e non scrive niente. Il sorgente `execute_code` che esegue
  * la sequenza sta in `src/penpot/group-variants.ts`; il server lo chiama solo
@@ -78,10 +78,10 @@ export interface VariantAxis {
 }
 
 /** Gli assi della matrice, nell'ordine delle proprietà: prima gli `option` del contratto, poi quelli di rendering. */
-export function variantAxes(contract: ComponentContract): VariantAxis[] {
+export function variantAxes(contract: ComponentContract, renderingAxes: RenderingRegistry): VariantAxis[] {
   return [
     ...contract.axes.map((axis) => ({ name: axis.name, values: axis.values as readonly string[], base: axis.default })),
-    ...renderingAxesOf(contract.name).map((axis) => ({ name: axis.name, values: axis.values, base: axis.base })),
+    ...renderingAxesOf(renderingAxes, contract.name).map((axis) => ({ name: axis.name, values: axis.values, base: axis.base })),
   ];
 }
 
@@ -165,10 +165,7 @@ export interface GroupVariantsPlan {
   readonly notDrawn?: readonly string[];
 }
 
-export interface PlanGroupVariantsInput {
-  /** I contratti; di default `COMPONENT_CONTRACTS`. */
-  readonly contracts?: ContractRegistry;
-}
+export type PlanGroupVariantsInput = Pick<Registries, "contracts" | "renderingAxes">;
 
 /**
  * Il passo puro tra la lettura e la scrittura: riceve le celle lette da Penpot
@@ -233,11 +230,11 @@ function readCell(board: VariantBoard): ReadCell {
  * combinazione sola); altrimenti le celle validate e ordinate, con la matrice
  * completa. Ogni problema è un errore che nomina la cella: nessuna scrittura.
  */
-export function planGroupVariants(reading: VariantCellsReading, input: PlanGroupVariantsInput = {}): GroupVariantsPlan {
-  const contract = resolveContract(reading.component, input.contracts ?? COMPONENT_CONTRACTS);
+export function planGroupVariants(reading: VariantCellsReading, input: PlanGroupVariantsInput): GroupVariantsPlan {
+  const contract = resolveContract(reading.component, input.contracts);
   if (contract === undefined) return planFromNames(reading);
   const component = contract.name;
-  const axes = variantAxes(contract);
+  const axes = variantAxes(contract, input.renderingAxes);
   const axisNames = axes.map((axis) => axis.name);
 
   // Già raggruppato: il container c'è, non si tocca niente. Gli assi sono i suoi.

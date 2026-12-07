@@ -11,12 +11,12 @@
     "pds": "node --import tsx src/server/main.ts"
   },
   "dependencies": {
-    "@app/contracts": "workspace:*",
     "@modelcontextprotocol/sdk": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@app/config": "workspace:*",
+    "@app/contracts": "workspace:*",
     "@storybook/react": "catalog:",
     "@tailwindcss/node": "catalog:",
     "@testing-library/react": "catalog:",

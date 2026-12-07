@@ -28,7 +28,7 @@ export interface BoundaryReport {
   scannedFileCount: number;
 }
 
-/** `@app/*` vietato tranne `@app/contracts` (senza traversate `..`/`.`). */
+/** True per `@app/*`, `@penpot-ds/ui` e `apps/*`. */
 export function isForbiddenSpecifier(specifier: string): boolean;
 /** True se `specifier`, risolto rispetto a `file`, esce dalla radice del package. */
 export function escapesPackageRoot(packageRoot: string, file: string, specifier: string): boolean;

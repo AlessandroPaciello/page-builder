@@ -1,10 +1,9 @@
-import { COMPONENT_CONTRACTS, SECTION_DEFINITIONS, type SectionDefinition } from "@app/contracts";
-
+import type { ContractRegistry, SectionDefinition, SectionRegistry } from "./contract";
 import { byString } from "./internal";
 import { kebabOf } from "./naming";
 import type { Finding, Lettura, LetturaLayer } from "./schemas";
 import { isSlotLayer } from "./section";
-import { contractOf, definitionOf, instanceName, type ContractRegistry } from "./verify";
+import { contractOf, definitionOf, instanceName } from "./verify";
 
 /**
  * Ordine di generazione (Story 2.22, sezioni nella 2.31): un componente si
@@ -27,8 +26,8 @@ export interface BuildOrder {
 /** Il nome kebab di una lettura: il contratto (di componente o di sezione), se c'è, altrimenti il nome del componente. */
 export function letturaName(
   lettura: Pick<Lettura, "component" | "pluginData">,
-  contracts: ContractRegistry = COMPONENT_CONTRACTS,
-  sections: Readonly<Record<string, SectionDefinition>> = SECTION_DEFINITIONS,
+  contracts: ContractRegistry,
+  sections: SectionRegistry,
 ): string {
   const found = definitionOf(lettura.pluginData?.contract, contracts, sections);
   return found.component?.name ?? found.section?.name ?? kebabOf(lettura.component);
@@ -67,8 +66,8 @@ function instancesOf(
 export function buildOrder(
   letture: readonly Pick<Lettura, "component" | "pluginData" | "cells">[],
   generated: readonly string[],
-  contracts: ContractRegistry = COMPONENT_CONTRACTS,
-  sections: Readonly<Record<string, SectionDefinition>> = SECTION_DEFINITIONS,
+  contracts: ContractRegistry,
+  sections: SectionRegistry,
 ): BuildOrder {
   const findings: Finding[] = [];
   const deps = new Map<string, Set<string>>();

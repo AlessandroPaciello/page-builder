@@ -1,13 +1,13 @@
-import type { Axis, ComponentContract, FieldDef, SectionDefinition, SlotDef } from "@app/contracts";
 import { z } from "zod";
 
+import type { ComponentContract, ContractAxis, FieldDef, SectionDefinition, SlotDef } from "./contract";
 import { kebabOf } from "./naming";
 import type { Finding, LetturaLayer } from "./schemas";
 
 /**
  * Regole delle sezioni (Story 2.27): stanno qui, non in `verify.ts`, così la
  * verifica dei componenti non cresce di casi. Una sezione deriva tutto dalla
- * sua definizione (`@app/contracts`) e dalla `Lettura`: niente assi, parti o
+ * sua definizione (in ingresso) e dalla `Lettura`: niente assi, parti o
  * chiavi scritte a mano.
  */
 
@@ -69,7 +69,7 @@ export function sectionContract(
   for (const cell of cells) for (const name of Object.keys(cell.variant)) drawn.add(name);
 
   const findings: Finding[] = [];
-  const axes: Axis[] = [];
+  const axes: ContractAxis[] = [];
   const fields: Record<string, FieldDef> = {};
   const where = (name: string): string => `sezione "${section.name}" › field "${name}"`;
   const answerOf = (name: string): string | undefined => answers[`${ASSE_ANSWER_PREFIX}${name}`];

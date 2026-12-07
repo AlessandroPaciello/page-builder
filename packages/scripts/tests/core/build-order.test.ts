@@ -1,4 +1,4 @@
-import { defineContract } from "@app/contracts";
+import { defineContract, SECTION_DEFINITIONS } from "@app/contracts";
 import { describe, expect, it } from "vitest";
 
 import { buildOrder, letturaName, type Lettura, type LetturaLayer, type PluginData } from "../../src/core";
@@ -25,31 +25,31 @@ function containing(name: string, instanceOf: string): Lettura {
 
 describe("buildOrder", () => {
   it("ShopCard⊃Badge: prima badge, poi shop-card (qualunque sia l'ordine delle letture)", () => {
-    expect(buildOrder([shopCardLettura(), badgeLettura()], [], CONTRACTS)).toEqual({ order: ["badge", "shop-card"], findings: [] });
-    expect(buildOrder([badgeLettura(), shopCardLettura()], [], CONTRACTS).order).toEqual(["badge", "shop-card"]);
+    expect(buildOrder([shopCardLettura(), badgeLettura()], [], CONTRACTS, SECTION_DEFINITIONS)).toEqual({ order: ["badge", "shop-card"], findings: [] });
+    expect(buildOrder([badgeLettura(), shopCardLettura()], [], CONTRACTS, SECTION_DEFINITIONS).order).toEqual(["badge", "shop-card"]);
   });
 
   it("un annidato già generato basta: non entra nell'ordine", () => {
-    expect(buildOrder([shopCardLettura()], ["badge"], CONTRACTS)).toEqual({ order: ["shop-card"], findings: [] });
+    expect(buildOrder([shopCardLettura()], ["badge"], CONTRACTS, SECTION_DEFINITIONS)).toEqual({ order: ["shop-card"], findings: [] });
   });
 
   it("rosso: annidato né letto né generato → blocco che lo nomina", () => {
-    const result = buildOrder([shopCardLettura()], [], CONTRACTS);
+    const result = buildOrder([shopCardLettura()], [], CONTRACTS, SECTION_DEFINITIONS);
     expect(result.order).toEqual([]);
     expect(blocchi(result.findings)).toHaveLength(1);
     expect(blocchi(result.findings)[0]).toContain('"badge"');
   });
 
   it("rosso: ciclo → blocco, ordine vuoto", () => {
-    const result = buildOrder([containing("Alpha", "Beta"), containing("Beta", "Alpha")], [], ABSTRACT);
+    const result = buildOrder([containing("Alpha", "Beta"), containing("Beta", "Alpha")], [], ABSTRACT, SECTION_DEFINITIONS);
     expect(result.order).toEqual([]);
     expect(result.findings).toEqual([expect.objectContaining({ level: "blocco", where: "componenti [alpha, beta]" })]);
-    expect(blocchi(buildOrder([containing("Alpha", "Alpha")], ["alpha"], ABSTRACT).findings)).toHaveLength(1);
+    expect(blocchi(buildOrder([containing("Alpha", "Alpha")], ["alpha"], ABSTRACT, SECTION_DEFINITIONS).findings)).toHaveLength(1);
   });
 
   it("rosso: lettura senza contratto o con un contratto sconosciuto → lo stesso blocco del contratto, ordine vuoto", () => {
     for (const pluginData of [{}, { contract: "chip" }] as PluginData[]) {
-      const result = buildOrder([badgeLettura(), { ...shopCardLettura(), pluginData }], [], CONTRACTS);
+      const result = buildOrder([badgeLettura(), { ...shopCardLettura(), pluginData }], [], CONTRACTS, SECTION_DEFINITIONS);
       expect(result.order).toEqual([]);
       expect(result.findings).toEqual([expect.objectContaining({ level: "blocco", where: 'componente "ShopCard"' })]);
       expect(result.findings[0]!.message).toMatch(/^Contratto: /);
@@ -57,7 +57,7 @@ describe("buildOrder", () => {
   });
 
   it("rosso: due letture con lo stesso contratto → blocco", () => {
-    const result = buildOrder([badgeLettura(), badgeLettura()], [], CONTRACTS);
+    const result = buildOrder([badgeLettura(), badgeLettura()], [], CONTRACTS, SECTION_DEFINITIONS);
     expect(result.order).toEqual([]);
     expect(blocchi(result.findings)[0]).toContain('"badge"');
   });
@@ -65,25 +65,25 @@ describe("buildOrder", () => {
   it("i figli di un'istanza non contano: sono del componente annidato", () => {
     const lettura = containing("Alpha", "Beta");
     lettura.cells[0]!.root.children[0]!.children.push(layer({ name: "x", instance: { component: "Gamma", variant: {}, overrides: [] } }));
-    expect(buildOrder([lettura], ["beta"], ABSTRACT)).toEqual({ order: ["alpha"], findings: [] });
+    expect(buildOrder([lettura], ["beta"], ABSTRACT, SECTION_DEFINITIONS)).toEqual({ order: ["alpha"], findings: [] });
   });
 
   it("verde: il contratto annidato viene da `instance.contract`, non dal nome del componente (Story 2.23)", () => {
     const lettura = shopCardLettura(() => layer({ name: "Action", pluginData: { part: "action" }, instance: { component: "Pill", contract: "badge@1", variant: {}, overrides: [] } }));
-    expect(buildOrder([lettura, badgeLettura()], [], CONTRACTS)).toEqual({ order: ["badge", "shop-card"], findings: [] });
+    expect(buildOrder([lettura, badgeLettura()], [], CONTRACTS, SECTION_DEFINITIONS)).toEqual({ order: ["badge", "shop-card"], findings: [] });
   });
 
   it("rosso: `instance.contract` di un'altra versione o sconosciuto → blocco, ordine vuoto", () => {
     for (const contract of ["badge@2", "chip@1"]) {
       const lettura = shopCardLettura(() => layer({ name: "Action", pluginData: { part: "action" }, instance: { component: "Badge", contract, variant: {}, overrides: [] } }));
-      const result = buildOrder([lettura, badgeLettura()], [], CONTRACTS);
+      const result = buildOrder([lettura, badgeLettura()], [], CONTRACTS, SECTION_DEFINITIONS);
       expect(result.order).toEqual([]);
       expect(result.findings).toEqual([expect.objectContaining({ level: "blocco", where: 'componente "ShopCard"', message: expect.stringMatching(new RegExp(`^Istanza annidata "${contract}": `)) })]);
     }
   });
 
   it("a parità, ordine alfabetico", () => {
-    expect(buildOrder([containing("Zeta", "Beta"), containing("Alpha", "Beta")], ["beta"], ABSTRACT).order).toEqual(["alpha", "zeta"]);
+    expect(buildOrder([containing("Zeta", "Beta"), containing("Alpha", "Beta")], ["beta"], ABSTRACT, SECTION_DEFINITIONS).order).toEqual(["alpha", "zeta"]);
   });
 
   it("una sezione da sola entra nell'ordine col suo nome: gli esempi dello slot non sono dipendenze", () => {
