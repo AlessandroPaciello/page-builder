@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { withGeneratedCssHeader } from "../../src/core";
 import { themePathProblem, writeThemeFiles } from "../../src/server/write-theme";
 
-/** I limiti dei path dei file del tema (Story 2.26): la stessa logica di `write-changes.ts`, su una cartella fissa. I path sono relativi a `packages/tokens/src/`. */
+/** I limiti dei path dei file del tema (Story 2.26): la stessa logica di `write-changes.ts`, su una cartella fissa. I path sono relativi a `pds/packages/tokens/src/`. */
 
 const roots: string[] = [];
 
@@ -41,8 +41,8 @@ describe("themePathProblem", () => {
     const root = tempRoot();
     const outside = join(tempRoot(), "fuori.css");
     writeFileSync(outside, "x\n");
-    mkdirSync(join(root, "packages/tokens/src"), { recursive: true });
-    symlinkSync(outside, join(root, "packages/tokens/src", "theme.css"));
+    mkdirSync(join(root, "pds/packages/tokens/src"), { recursive: true });
+    symlinkSync(outside, join(root, "pds/packages/tokens/src", "theme.css"));
     expect(themePathProblem(root, "theme.css")).toMatch(/symlink/);
   });
 });
@@ -54,7 +54,7 @@ describe("writeThemeFiles", () => {
       { path: "theme.css", content: withGeneratedCssHeader("a {}\n") },
       { path: "fonts.css", content: withGeneratedCssHeader("@import \"x\";\n") },
     ]);
-    expect(written).toEqual(["packages/tokens/src/theme.css", "packages/tokens/src/fonts.css"]);
+    expect(written).toEqual(["pds/packages/tokens/src/theme.css", "pds/packages/tokens/src/fonts.css"]);
   });
 
   it("un file con `..` → errore e niente scritto", () => {
@@ -64,11 +64,11 @@ describe("writeThemeFiles", () => {
 
   it("sovrascrive solo un file con il marker: senza marker è un errore", () => {
     const root = tempRoot();
-    mkdirSync(join(root, "packages/tokens/src"), { recursive: true });
-    writeFileSync(join(root, "packages/tokens/src", "theme.css"), "mio\n");
+    mkdirSync(join(root, "pds/packages/tokens/src"), { recursive: true });
+    writeFileSync(join(root, "pds/packages/tokens/src", "theme.css"), "mio\n");
     expect(() => writeThemeFiles(root, [{ path: "theme.css", content: "nuovo\n" }])).toThrow(/senza il marker/);
 
-    writeFileSync(join(root, "packages/tokens/src", "theme.css"), withGeneratedCssHeader("vecchio\n"));
-    expect(writeThemeFiles(root, [{ path: "theme.css", content: withGeneratedCssHeader("nuovo\n") }])).toEqual(["packages/tokens/src/theme.css"]);
+    writeFileSync(join(root, "pds/packages/tokens/src", "theme.css"), withGeneratedCssHeader("vecchio\n"));
+    expect(writeThemeFiles(root, [{ path: "theme.css", content: withGeneratedCssHeader("nuovo\n") }])).toEqual(["pds/packages/tokens/src/theme.css"]);
   });
 });

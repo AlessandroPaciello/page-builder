@@ -8,7 +8,7 @@ import { PATHS } from "../src/shared/paths";
 
 /**
  * "Nessun consumer vecchio" (Story 2.4, Task 8, AC #4): scansiona
- * `packages/ui/src` e `apps/web/src` (NON `packages/tokens`, eccezione
+ * `packages/ui/src` e `apps/web/src` (NON `pds/packages/tokens`, eccezione
  * ammessa da AC #4) e fallisce se trova `mis-` o `mis.` in classi o
  * variabili. Ha un caso rosso (file tmp con `bg-mis-primary`) e uno verde:
  * oggi le occorrenze sono zero (correct-course 2026-09-12) e il test impedisce
@@ -54,7 +54,7 @@ describe("nessun consumer dei vecchi nomi token mis-*", () => {
     for (const dir of SCANNED_DIRS) findLegacyOccurrences(dir, occurrences);
     expect(
       occurrences,
-      `Occorrenze di nomi token legacy "mis-*" nei consumer (solo packages/tokens è l'eccezione ammessa da AC #4): ${occurrences
+      `Occorrenze di nomi token legacy "mis-*" nei consumer (solo pds/packages/tokens è l'eccezione ammessa da AC #4): ${occurrences
         .slice(0, 10)
         .map((o) => `${o.file}:${o.line}`)
         .join(", ")}`,

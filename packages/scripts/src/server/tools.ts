@@ -64,7 +64,7 @@ export const TOOLS = {
   },
   extract_theme: {
     description:
-      "Legge da Penpot tutti i set e i temi (non solo quelli attivi) e scrive in packages/tokens/src/ theme.css, themes/<gruppo>-<nome>.css, fonts.css e tokens.generated.ts (@generated, con l'hash del corpo). Restituisce i file scritti e i pacchetti @fontsource/* da installare.",
+      "Legge da Penpot tutti i set e i temi (non solo quelli attivi) e scrive in pds/packages/tokens/src/ theme.css, themes/<gruppo>-<nome>.css, fonts.css e tokens.generated.ts (@generated, con l'hash del corpo). Restituisce i file scritti e i pacchetti @fontsource/* da installare.",
     input: z.object({ fonts: z.enum(["fontsource"]).optional().describe('Solo "fontsource": un altro valore è un rifiuto esplicito.') }).strict(),
     output: z.object({ written: z.array(z.string()), packages: z.array(z.string()) }),
   },

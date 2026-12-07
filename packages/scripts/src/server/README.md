@@ -23,7 +23,7 @@ Il processo MCP eredita l'ambiente in cui parte il client: servono **Node 22** (
 | `build_order` | `{ names[] }` | `{ order, findings }` | no |
 | `generate_component` | `{ name }` | `{ changes, findings, suggestions, written }` | sì, solo in `packages/ui/src/domains/<name>/` |
 | `tokens_from_css` | `{ css }` | `{ sets, themes, warnings }` | no |
-| `extract_theme` | `{ fonts? }` | `{ written, packages }` | sì, solo in `packages/tokens/src/` |
+| `extract_theme` | `{ fonts? }` | `{ written, packages }` | sì, solo in `pds/packages/tokens/src/` |
 | `group_variants` | `{ component }` | `{ outcome, component, container?, axes, cells }` | sì, solo su Penpot (le celle → un container di varianti) |
 
 `name` è il nome del contratto (`badge`, `badge@1`) o di una sezione (`carousel`), oppure del layer in Penpot, come in `readComponent`. Ingressi e uscite sono schemi zod (`tools.ts`); l'uscita arriva sia come `structuredContent` sia come testo JSON.
@@ -35,12 +35,12 @@ Il processo MCP eredita l'ambiente in cui parte il client: servono **Node 22** (
 - **Una sola scrittura su Penpot** (`group_variants`, Story 2.36). L'adattatore legge le celle (`readVariantCells`, che non scrive), il nucleo decide (`planGroupVariants`: matrice dal contratto, nomi completi; un nome incompleto, un valore fuori contratto, una cella doppia o senza cella di partenza sono rifiutati, le combinazioni non disegnate una nota `notDrawn`) e solo allora la scrittura parte. Con `write: false` — `già raggruppato` o `singolo` — Penpot non si tocca: la chiamata è idempotente. Non si scrivono plugin data `pagebuilder` (li scrive `pds-code`) né token. Gli altri strumenti leggono soltanto, e gli esiti del nucleo tornano così come sono.
 - **`generated`** = le cartelle di `packages/ui/src/domains/` con un `<Comp>.styles.ts` che ha il marker `@generated` (`generated-files.ts`).
 - **Scrittura** (`write-changes.ts`). Si applicano solo i `Change` del nucleo. Prima si controllano tutti, poi si scrive: un path assoluto, con `..`/`.`/segmenti vuoti, fuori da `packages/ui/src/domains/<name>/` o che esce attraverso un symlink è un errore e non si scrive nessun file; `crea` su un file che esiste è un errore; `aggiorna` ed `elimina` toccano solo un file con marker. Con un blocco o una domanda aperta non si scrive niente (`written: []`). Il `<Comp>.tsx` dello sviluppatore non si tocca mai.
-- **Scrittura del tema** (`write-theme.ts`, Story 2.26). `extract_theme` scrive in `packages/tokens/src/` con le stesse regole (path confinato, niente symlink, sovrascrive solo file con il marker).
+- **Scrittura del tema** (`write-theme.ts`, Story 2.26). `extract_theme` scrive in `pds/packages/tokens/src/` con le stesse regole (path confinato, niente symlink, sovrascrive solo file con il marker).
 - **Errori.** Ingresso non valido (schema zod), errore dell'adattatore, del nucleo o della scrittura → risultato MCP `isError` con il messaggio. Il processo non cade.
 
 ## Livello 3: file `@generated` (`generated-files.ts`)
 
-`checkGeneratedFiles(root)` scorre i `.ts`/`.tsx`/`.css` di `packages/` e `apps/` (esclusi `node_modules`, `dist`, `.next`, `storybook-static`; i symlink non si seguono). Per ogni file con il marker di pds: hash che non torna → blocco che nomina il file; `GENERATOR_VERSION` diversa con l'hash giusto → avviso. Il comando di rigenerazione citato dipende dal file: `extract_theme` per i file sotto `packages/tokens/src/` (il tema), `generate_component` per gli altri. Gira in CI come test di vitest sul repo vero (`tests/server/generated-files.test.ts`, nessun blocco ammesso), insieme al suo rosso/verde su una cartella temporanea.
+`checkGeneratedFiles(root)` scorre i `.ts`/`.tsx`/`.css` di `packages/`, `apps/` e `pds/packages/` (esclusi `node_modules`, `dist`, `.next`, `storybook-static`; i symlink non si seguono). Per ogni file con il marker di pds: hash che non torna → blocco che nomina il file; `GENERATOR_VERSION` diversa con l'hash giusto → avviso. Il comando di rigenerazione citato dipende dal file: `extract_theme` per i file sotto `pds/packages/tokens/src/` (il tema), `generate_component` per gli altri. Gira in CI come test di vitest sul repo vero (`tests/server/generated-files.test.ts`, nessun blocco ammesso), insieme al suo rosso/verde su una cartella temporanea.
 
 ## Test (livello 2)
 

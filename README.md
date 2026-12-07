@@ -38,7 +38,29 @@ Then install the dependencies:
 
 ```bash
 pnpm install
+pnpm pds:build
 ```
+
+Il secondo comando installa e compila `pds/` (vedi sotto): `pnpm install` della
+root non lo fa.
+
+## Il progetto `pds/`
+
+`pds/` è il design system come progetto a sé: workspace pnpm, lockfile,
+`turbo.json`, catalogo e `tsconfig` di base propri, fuori dai glob della root.
+Oggi contiene `@penpot-ds/tokens`, che page-builder usa con `link:`.
+
+- `pnpm pds:build` — dalla root: `pnpm install --frozen-lockfile` e `build` dentro `pds/`.
+- Dentro `pds/`: `pnpm install`, `pnpm build`, `pnpm check-types`, `pnpm lint`, `pnpm test`.
+- Una dipendenza di `pds/` si aggiunge da dentro `pds/` e aggiorna `pds/pnpm-lock.yaml`.
+
+Gli script di root `dev`, `dev:web`, `build`, `build-storybook`, `check-types`,
+`lint` e `test` eseguono `pds:build` da soli. Un comando diretto (per esempio
+`pnpm --filter web build`) non lo fa. Se `pds/` non è installato o compilato,
+`scripts/check-pds.mjs` ferma `check-types`, `lint`, `build` e `build-storybook`
+di `ui`, `web` e `storybook` e chiede di eseguire `pnpm pds:build`; `dev` e
+`test` lanciati direttamente non sono controllati. Il controllo non riconosce un
+`dist` vecchio: dopo una modifica a `pds/` rilancia `pnpm pds:build`.
 
 ## Database Setup
 
@@ -135,12 +157,17 @@ page-builder/
 │   ├── config/      # tsconfig condivisi
 │   ├── db/          # schema Prisma e client
 │   └── env/         # validazione env (server + client)
+└── pds/             # design system, progetto a sé
+    └── packages/
+        └── tokens/  # @penpot-ds/tokens — tema generato da Penpot
 ```
 
 ## Available Scripts
 
 - `pnpm run dev`: Start all applications in development mode
 - `pnpm run build`: Build all applications
+- `pnpm run build-storybook`: Build statico di Storybook
+- `pnpm run pds:build`: Installa e compila `pds/`
 - `pnpm run dev:web`: Start only the web application
 - `pnpm run check-types`: Check TypeScript types across all apps
 - `pnpm run lint`: Run the blocking checks (incl. the `domains/` → `editor/` boundary)

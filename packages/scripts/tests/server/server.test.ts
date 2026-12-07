@@ -545,19 +545,19 @@ describe("tokens_from_css ed extract_theme (Story 2.26)", () => {
     const result = await call(client, "extract_theme", {});
     expect(result.isError, textOf(result)).toBeFalsy();
     const { written, packages } = result.structuredContent as { written: string[]; packages: string[] };
-    expect(written).toEqual(["packages/tokens/src/theme.css", "packages/tokens/src/tokens.generated.ts", "packages/tokens/src/fonts.css"]);
-    expect(existsSync(join(root, "packages/tokens/src/theme.css"))).toBe(true);
-    expect(readFileSync(join(root, "packages/tokens/src/theme.css"), "utf8")).toContain("@generated pds");
+    expect(written).toEqual(["pds/packages/tokens/src/theme.css", "pds/packages/tokens/src/tokens.generated.ts", "pds/packages/tokens/src/fonts.css"]);
+    expect(existsSync(join(root, "pds/packages/tokens/src/theme.css"))).toBe(true);
+    expect(readFileSync(join(root, "pds/packages/tokens/src/theme.css"), "utf8")).toContain("@generated pds");
     expect(packages).toEqual([]);
   });
 
   it("extract_theme non sovrascrive un file del tema senza marker", async () => {
     const { client, root } = await connect();
-    put(root, "packages/tokens/src/theme.css", "mio\n");
+    put(root, "pds/packages/tokens/src/theme.css", "mio\n");
     const result = await call(client, "extract_theme", {});
     expect(result.isError).toBe(true);
     expect(textOf(result)).toContain("senza il marker @generated");
-    expect(readFileSync(join(root, "packages/tokens/src/theme.css"), "utf8")).toBe("mio\n");
+    expect(readFileSync(join(root, "pds/packages/tokens/src/theme.css"), "utf8")).toBe("mio\n");
   });
 
   it("extract_theme con fonts non valido → isError di validazione", async () => {
@@ -581,9 +581,9 @@ describe("tokens_from_css ed extract_theme (Story 2.26)", () => {
     const { client, root } = await connect({ penpot: adapter({ readTokenCatalog: async () => ({ sets: tokens.sets, themes: tokens.themes }) }) });
     const result = await call(client, "extract_theme", {});
     expect(result.isError, textOf(result)).toBeFalsy();
-    const theme = readFileSync(join(root, "packages/tokens/src/theme.css"), "utf8");
+    const theme = readFileSync(join(root, "pds/packages/tokens/src/theme.css"), "utf8");
     expect(theme).toContain("--color-primary: var(--color-neutral-900);");
-    const ocean = readFileSync(join(root, "packages/tokens/src/themes/brand-ocean.css"), "utf8");
+    const ocean = readFileSync(join(root, "pds/packages/tokens/src/themes/brand-ocean.css"), "utf8");
     expect([...ocean.matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1])).toEqual(["--color-primary", "--color-primary-foreground", "--color-ring"]);
   });
 
@@ -598,7 +598,7 @@ describe("tokens_from_css ed extract_theme (Story 2.26)", () => {
     const { client, root } = await connect({ penpot: adapter({ readTokenCatalog: async () => catalog }) });
     const result = await call(client, "extract_theme", {});
     expect(result.isError, textOf(result)).toBeFalsy();
-    expect(readFileSync(join(root, "packages/tokens/src/theme.css"), "utf8")).toContain("--color-extra: #222222;");
+    expect(readFileSync(join(root, "pds/packages/tokens/src/theme.css"), "utf8")).toContain("--color-extra: #222222;");
   });
 
   it("extract_theme con una collisione vera nella base → isError che nomina i due token, nessun file scritto", async () => {

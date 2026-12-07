@@ -20,8 +20,8 @@ export const PATHS = {
   packageRoot,
   /** Radice del monorepo. */
   repoRoot: dirname(packagesRoot),
-  /** `packages/tokens/src`: `extract_theme` scrive qui il tema. */
-  tokensSrcDir: resolve(packagesRoot, "tokens/src"),
+  /** `pds/packages/tokens/src`: `extract_theme` scrive qui il tema. */
+  tokensSrcDir: resolve(dirname(packagesRoot), "pds/packages/tokens/src"),
 } as const;
 
 export type PathKey = keyof typeof PATHS;

@@ -5,19 +5,19 @@ import { isGenerated } from "../core";
 
 /**
  * Scrittura confinata dei file del tema (Story 2.26): `extract_theme` produce
- * file con path **relativo a `packages/tokens/src/`** (`theme.css`,
+ * file con path **relativo a `pds/packages/tokens/src/`** (`theme.css`,
  * `themes/<g>-<n>.css`, `fonts.css`, `tokens.generated.ts`); qui si scrivono
- * sotto `packages/tokens/src/`. Stesse regole di `write-changes.ts`, ma con
+ * sotto `pds/packages/tokens/src/`. Stesse regole di `write-changes.ts`, ma con
  * una cartella fissa al posto della cartella del componente:
  * - path relativo, a barre `/`, senza `..`/`.`/segmenti vuoti né barre
- *   rovesciate, non un symlink, dentro `packages/tokens/src/` (anche dopo i
+ *   rovesciate, non un symlink, dentro `pds/packages/tokens/src/` (anche dopo i
  *   symlink);
  * - si sovrascrive solo un file che esiste e ha il marker `@generated` di pds;
  *   un file senza marker non si tocca mai (niente file scritti a mano).
  */
 
 /** La cartella del tema, relativa alla root del repo. */
-const TOKENS_SRC_DIR = "packages/tokens/src";
+const TOKENS_SRC_DIR = "pds/packages/tokens/src";
 
 function isInside(dir: string, target: string): boolean {
   const rel = relative(dir, target);
@@ -43,7 +43,7 @@ function lstatOrUndefined(path: string): ReturnType<typeof lstatSync> | undefine
   }
 }
 
-/** Il problema di un path del tema (relativo a `packages/tokens/src/`), `undefined` se è dentro la cartella. */
+/** Il problema di un path del tema (relativo a `pds/packages/tokens/src/`), `undefined` se è dentro la cartella. */
 export function themePathProblem(root: string, rel: string): string | undefined {
   if (isAbsolute(rel) || /^[A-Za-z]:/.test(rel) || rel.startsWith("/")) return `path assoluto "${rel}"`;
   if (rel.includes("\\")) return `path con una barra rovesciata "${rel}": i path dei file del tema usano solo "/"`;
@@ -61,8 +61,8 @@ export function themePathProblem(root: string, rel: string): string | undefined 
 
 /**
  * Controlla tutti i file e, solo se sono tutti validi, li scrive. I path sono
- * relativi a `packages/tokens/src/`; restituisce i path scritti relativi alla
- * root del repo (`packages/tokens/src/<path>`), nell'ordine dato. Lancia un
+ * relativi a `pds/packages/tokens/src/`; restituisce i path scritti relativi alla
+ * root del repo (`pds/packages/tokens/src/<path>`), nell'ordine dato. Lancia un
  * errore che nomina ogni file rifiutato.
  */
 export function writeThemeFiles(root: string, files: readonly { path: string; content: string }[]): string[] {

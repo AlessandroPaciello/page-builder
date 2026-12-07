@@ -1,0 +1,9 @@
+# Workspace del design system: progetto a sé, con lockfile e catalogo propri.
+# Non è nei glob del workspace di page-builder, che lo consuma con `link:`.
+packages:
+  - packages/*
+allowBuilds:
+  esbuild: true
+catalog:
+  tsup: ^8.5.1
+  typescript: ~6.0
