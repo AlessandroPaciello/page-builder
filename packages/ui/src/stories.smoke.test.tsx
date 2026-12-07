@@ -19,7 +19,7 @@ const modules = import.meta.glob(["./domains/**/*.stories.tsx", "./editor/**/*.s
   string,
   Record<string, unknown> & { default?: { title?: string; component?: { displayName?: string; name?: string } } }
 >;
-// Glob speculari a apps/storybook/.storybook/main.ts (runtime diversi, nessuna costante condivisa).
+// Glob speculari a `stories` del file indicato da `pds.theme_gates` (`import.meta.glob` vuole letterali).
 // Parità verificata da apps/storybook/.storybook/main.test.ts: se i due glob divergono, quella suite è rossa.
 
 function hasArgs(story: unknown): boolean {

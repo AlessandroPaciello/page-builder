@@ -76,7 +76,7 @@ jobs:
         run: pnpm build
 
       # Storybook del design system (Story 2.11, 2.18): build statico di ogni
-      # story sotto i glob di apps/storybook/.storybook/main.ts, tenuti in
+      # story sotto i glob del file `pds.theme_gates` (`stories`), tenuti in
       # parità con lo smoke gate di packages/ui, con addon a11y. Solo build in
       # CI, mai deploy o pubblicazione: un
       # errore di bundling è un job rosso col modulo nel log, il dev resta usabile.

@@ -3,6 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { findPdsRoot, readThemeGates } from "../../../packages/ui/src/styles/theme-gates.ts";
 import config from "./main";
 
 /**
@@ -11,7 +12,8 @@ import config from "./main";
  *   dropdown dell'editor), altrimenti la build esce 0 con zero story e
  *   nessun test lo segnala;
  * - l'addon a11y deve restare registrato (criterio "pannello a11y attivo");
- * - i glob (`domains/**` ed `editor/**`) devono restare in parità con lo smoke gate
+ * - i glob vengono dal file di `pds.theme_gates` (Story 1.8);
+ * - gli stessi glob devono restare in parità con lo smoke gate
  *   (packages/ui/src/stories.smoke.test.tsx), altrimenti story navigabili
  *   restano senza gate o viceversa.
  */
@@ -60,17 +62,25 @@ describe("storybook config — catalogo e addon pinnati", () => {
     for (const f of resolved) expect(f.endsWith(".stories.tsx")).toBe(true);
   });
 
+  it("i glob sono quelli del file dei valori", () => {
+    const root = findPdsRoot();
+    const patterns = (config as { stories?: string[] }).stories ?? [];
+    expect(patterns.map((p) => resolve(here, p))).toEqual(readThemeGates(root).stories.map((glob) => resolve(root, glob)));
+  });
+
   it("glob in parità con lo smoke gate (nessuna story fuori dal gate)", () => {
     const smoke = readFileSync(join(uiSrc, "stories.smoke.test.tsx"), "utf8");
-    const SCOPES = ["domains", "editor"];
-    for (const scope of SCOPES) expect(smoke).toContain(`./${scope}/**/*.stories.tsx`);
+    const literals = /import\.meta\.glob\(\[([^\]]*)\]/.exec(smoke)?.[1] ?? "";
+    const smokePatterns = [...literals.matchAll(/"([^"]+)"/g)].map((match) => match[1]!);
+    expect(smokePatterns.length).toBeGreaterThan(0);
     const patterns = (config as { stories?: string[] }).stories ?? [];
-    expect(patterns).toHaveLength(SCOPES.length);
-    for (const scope of SCOPES) expect(patterns.some((p) => p.includes(`/packages/ui/src/${scope}/**/`))).toBe(true);
+
+    // Stessi ambiti (la cartella prima del primo `*`), anche quando uno non ha ancora story.
+    const scopes = (from: string, list: string[]) => list.map((p) => resolve(from, p.slice(0, p.indexOf("*")))).sort();
+    expect(scopes(here, patterns)).toEqual(scopes(uiSrc, smokePatterns));
+
     const mainResolved = patterns.flatMap((p) => resolvePattern(here, p)).sort();
-    const smokeResolved = SCOPES.flatMap((scope) => walk(join(uiSrc, scope)))
-      .filter((f) => f.endsWith(".stories.tsx"))
-      .sort();
+    const smokeResolved = smokePatterns.flatMap((p) => resolvePattern(uiSrc, p)).sort();
     expect(mainResolved).toEqual(smokeResolved);
   });
 

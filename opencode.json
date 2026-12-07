@@ -20,13 +20,15 @@
         "X-Goog-Api-Key": "{env:STITCH_API_KEY}"
       }
     },
-    "pds": {
-      "type": "local",
-      "enabled": true,
-      "command": [
-        "bash",
-        "scripts/mcp-pds.sh"
-      ]
+    "servers": {
+      "pds": {
+        "type": "local",
+        "command": [
+          "bash",
+          "scripts/mcp-pds.sh"
+        ],
+        "disabled": false
+      }
     }
   },
   "agent": {

@@ -22,6 +22,11 @@
         "$TURBO_ROOT$/pds/pnpm-lock.yaml",
         "$TURBO_ROOT$/scripts/check-pds.mjs"
       ]
+    },
+    "test": {
+      "passThroughEnv": [
+        "PDS_ROOT"
+      ]
     }
   }
 }

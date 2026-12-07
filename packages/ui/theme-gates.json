@@ -1,0 +1,11 @@
+{
+  "roles": ["background", "accent", "card", "destructive", "muted", "popover", "primary", "secondary"],
+  "contrast_floors": { "muted": 3 },
+  "contrast_pairs": [{ "foreground": "muted-foreground", "surfaces": ["background", "card"] }],
+  "theme_variants": ["brand-ocean.css"],
+  "font_families": ["Inter"],
+  "stories": [
+    "packages/ui/src/domains/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    "packages/ui/src/editor/**/*.stories.@(js|jsx|mjs|ts|tsx)"
+  ]
+}

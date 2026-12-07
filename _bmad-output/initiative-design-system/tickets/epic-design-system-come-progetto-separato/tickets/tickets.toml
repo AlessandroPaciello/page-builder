@@ -1,6 +1,6 @@
 # A container's agreed children, in its tickets/ folder; tickets.py ignores unknown keys.
 # Table order is build order. `id` is permanent, never reused.
-# Covers are this epic's Requirements ids: R1 percorsi, R2 import, R3 registri, R4 contratti, R5 root del server, R6 gate, R7 isolamento, R8 page-builder verde.
+# Covers are this epic's Requirements ids: R1 percorsi, R2 import, R3 registri, R4 contratti, R5 root del server, R6 gate, R7 isolamento, R8 page-builder verde, R9 architettura.
 
 [[entry]]
 id = 1
@@ -79,7 +79,6 @@ covers = ["R3"]
 after = [3]
 hitl = false
 risk = "medium"
-notes = ["Aspetta page-builder 2.46 (assi di rendering senza modificare pds), in un'altra iniziativa."]
 
 [[entry]]
 id = 8
@@ -96,21 +95,32 @@ risk = "medium"
 id = 9
 type = "story"
 title = "Sposta in pds/ scripts, domini e Storybook"
-description = "Sposta `packages/scripts`, `packages/ui/src/domains` e `apps/storybook` in `pds/`; page-builder li usa con `link:` e il resto della pipeline resta com'è."
-verify = "In page-builder build, test ed editor sono verdi; in `pds/` build e test passano senza importare nulla da `packages/` di page-builder."
+description = "Sposta `packages/scripts`, `packages/ui/src/domains` e `apps/storybook` in `pds/`; page-builder li usa con `link:`. Sposta anche i gate di contrasto e font di `packages/ui/src/styles` con il loro lettore dei valori. I test della pipeline passano a dati di prova propri, senza `@app/contracts`, e la CI esegue `check-types`, `lint` e `test` di `pds/`; il comportamento della pipeline non cambia."
+verify = "In page-builder build, test ed editor sono verdi; in `pds/` build, `check-types`, `lint` e test passano, anche in CI, senza importare nulla da `packages/` di page-builder."
 covers = ["R7", "R8"]
 after = [4, 5, 6, 7, 8]
 hitl = false
 risk = "high"
 
 [[entry]]
+id = 12
+type = "story"
+title = "La pipeline pds segue ports & adapters"
+description = "Riordina la pipeline in `pds/` in `core/` (regole pure, tema compreso), `app/` (un caso d'uso per strumento e le interfacce verso Penpot, progetto e contratti), `adapters/` (`penpot/`, `project/`, `mcp/`) e `main.ts`; aggiorna il controllo dei confini e i README. Il comportamento degli strumenti non cambia."
+verify = "Build, test e lint passano: ogni strumento ha un test del caso d'uso con sostituti in memoria, e il controllo dei confini è rosso se `core/` o `app/` importa da `adapters/`, dal disco, dalla rete o dall'SDK MCP."
+covers = ["R9"]
+after = [9]
+hitl = false
+risk = "medium"
+
+[[entry]]
 id = 10
 type = "story"
 title = "Verifica di isolamento nella CI e rigenerazione da una root diversa"
 description = "Un job di CI copia `pds/` in una cartella vuota fuori dal repo e installa, compila e testa; la pipeline rigenera tema e un componente da una root diversa."
-verify = "Il job è verde su `develop`, e diventa rosso se si aggiunge un import da `packages/` di page-builder."
+verify = "Il job è verde sulla PR verso `develop`, e diventa rosso se si aggiunge un import da `packages/` di page-builder."
 covers = ["R1", "R7"]
-after = [9]
+after = [12]
 hitl = false
 risk = "medium"
 
@@ -121,6 +131,6 @@ title = "Refactor sweep"
 description = "Pulizia degli avanzi lasciati dalle altre story dell'epica: scope solo di cleanup, deciso all'avvio dai plan e dai finding rinviati."
 verify = "Le voci rinviate dell'epica sono chiuse o riportate a `deferred-work.md`, con build e test verdi."
 covers = ["R7"]
-after = [2, 3, 4, 5, 6, 7, 8, 9, 10]
+after = [2, 3, 4, 5, 6, 7, 8, 9, 12, 10]
 hitl = false
 risk = "low"
