@@ -25,6 +25,7 @@ export {
 } from "./contract";
 export { canonical, fingerprintPayload } from "./fingerprint";
 export { COMPONENT_CONTRACTS, SECTION_DEFINITIONS } from "./registry";
+export { RENDERING_AXES, type RenderingAxis } from "./rendering";
 export { SCHEMA_VERSION } from "./schema-version";
 export {
   type SectionDefinition,

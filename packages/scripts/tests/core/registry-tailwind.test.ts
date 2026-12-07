@@ -1,4 +1,5 @@
 import { compile } from "@tailwindcss/node";
+import { RENDERING_AXES } from "@app/contracts";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -10,7 +11,6 @@ import {
   RADIUS_CORNERS,
   registeredProperties,
   REGISTRY,
-  RENDERING_AXES,
   renderingPrefix,
   scaleClass,
   scaleFromThemeCss,

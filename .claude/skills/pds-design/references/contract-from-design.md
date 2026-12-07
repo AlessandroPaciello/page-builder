@@ -18,9 +18,9 @@ Se la lettura trova una cella sciolta — nome con `/` e `variant` vuoto — il 
 |---|---|---|
 | un valore che chi compone la pagina sceglie, e cambiarlo cambia il disegno (`size`, `variant`, `status`, `perView`) | scelta dell'editor | asse `option` del contratto |
 | `state` (`default`, `hover`, `active`, `focus`, `disabled`, `error`) | resa | asse di rendering in Penpot, **mai** una prop |
-| `open`, `checked`, `content`, `display`, `removable` (e `value`, quando il disegno lo usa) — cambiano senza che chi compone tocchi la pagina: li decide lo stato del componente o i dati | resa | **fuori dal contratto**: la tabella degli assi di rendering è `packages/scripts/src/core/rendering.ts` |
+| `open`, `checked`, `content`, `display`, `removable` (e `value`, quando il disegno lo usa) — cambiano senza che chi compone tocchi la pagina: li decide lo stato del componente o i dati | resa | **fuori dal contratto**: il registro degli assi di rendering è `RENDERING_AXES` in `packages/contracts/src/rendering.ts` (`@app/contracts`) |
 
-`value` è resa come gli altri, ma la tabella di `rendering.ts` **non lo dichiara** (il disegno vivo non lo usa): una cella `value=…` resta un **blocco «asse estraneo»**, il segnale giusto finché il disegno non ha quelle celle. Si aggiunge alla tabella quando il disegno ha davvero quelle celle, mai al contratto.
+`value` è resa come gli altri, ma il registro `RENDERING_AXES` **non lo dichiara** (il disegno vivo non lo usa): una cella `value=…` resta un **blocco «asse estraneo»**, il segnale giusto finché il disegno non ha quelle celle. Si aggiunge al registro (senza toccare pds) quando il disegno ha davvero quelle celle, mai al contratto.
 
 Esempi: `Multiselect / open=false, size=md` → asse `size`, nessun asse `open`; `Alert / status=warning` → asse `status`; `Chip / removable=true` → nessun asse (lo decide il contenitore). Controesempio: `state=hover` non è un asse `option` solo perché ha un valore di default: è resa.
 

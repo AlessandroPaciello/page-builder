@@ -68,7 +68,7 @@ export const PLACEMENT_PROPERTIES: readonly string[] = ["sizingH", "sizingV", ..
 
 /**
  * Una cella normalizzata: tutti gli assi `option` del contratto (default dove
- * manca), gli assi di rendering dichiarati in `rendering.ts` (base dove
+ * manca), gli assi di rendering dichiarati nel registro `RENDERING_AXES` di `@app/contracts` (base dove
  * mancano) e lo stato.
  */
 export interface ModelCell {
@@ -329,7 +329,7 @@ const cellKey = (contract: ComponentContract, declared: readonly RenderingAxis[]
   `${axesKey(contract, cell.axes)}|${renderingKey(declared, cell.rendering)}|${cell.state}`;
 
 /**
- * Celle: assi del contratto, assi di rendering dichiarati (`rendering.ts`) e
+ * Celle: assi del contratto, assi di rendering dichiarati (registro `RENDERING_AXES` di `@app/contracts`) e
  * `state` facoltativo; le celle mancanti non sono un errore. Un asse che non è
  * né del contratto né di rendering resta un blocco (asse estraneo).
  */
@@ -737,7 +737,7 @@ function cellPrefixes(declared: readonly RenderingAxis[], cell: ModelCell): stri
  * Rendering: la differenza tra una cella non base e la sua cella di partenza,
  * con il prefisso di ogni asse. `state` si generalizza sull'asse `size`
  * (convenzione sul nome) ed è la sola parte che il codice conosce da sempre;
- * gli assi dichiarati in `rendering.ts` valgono per il contratto che li dichiara
+ * gli assi dichiarati nel registro `RENDERING_AXES` di `@app/contracts` valgono per il contratto che li dichiara
  * e non producono prop. Le classi finiscono nella cella di partenza, dove la
  * `cva` le legge.
  */

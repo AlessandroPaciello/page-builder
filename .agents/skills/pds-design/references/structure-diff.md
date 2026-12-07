@@ -12,7 +12,7 @@ Un cambio di **aspetto** (un colore, un raggio, una spaziatura, una token) non p
 
 | Cosa | Da Penpot | Cosa proporre |
 |---|---|---|
-| assi | chiavi di `variant` (tranne `state` e gli assi di rendering dichiarati in `packages/scripts/src/core/rendering.ts`: `open`, `display`, `removable`, `checked`, `content`), valori, cella base | asse/valore **aggiunto** in Penpot → nuovo valore (o nuovo asse) nel contratto; valore che il contratto ha e Penpot non disegna più → **avviso**, non rimozione automatica |
+| assi | chiavi di `variant` (tranne `state` e gli assi di rendering dichiarati nel registro `RENDERING_AXES` di `packages/contracts/src/rendering.ts`: `open`, `display`, `removable`, `checked`, `content`), valori, cella base | asse/valore **aggiunto** in Penpot → nuovo valore (o nuovo asse) nel contratto; valore che il contratto ha e Penpot non disegna più → **avviso**, non rimozione automatica |
 | field | celle con un testo che ora cambia per pagina, o una lista | field nuovo (nome, tipo, `structure`/`content`) o `.optional()`; un field che non ha più una parte nel disegno → avviso di field morto |
 | slot (sezioni) | istanze dentro uno slot | `allow` da estendere o restringere, `max` se dichiarato; un annidato non ammesso è una proposta esplicita |
 | struttura/contenuto | un field `structure` con un asse omonimo in Penpot | la classificazione `structure` e la cella corrispondente |
