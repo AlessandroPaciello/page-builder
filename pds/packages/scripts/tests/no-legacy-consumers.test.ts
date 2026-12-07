@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { PATHS } from "../src/shared/paths";
+import { PATHS } from "../src/adapters/project/paths";
 
 /**
  * "Nessun consumer vecchio" (Story 2.4, Task 8, AC #4): scansiona i consumer

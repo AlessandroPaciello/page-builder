@@ -20,7 +20,7 @@ import {
   type Translation,
   type TranslationContext,
 } from "../../src/core";
-import { generateTheme, type TokenCatalog } from "../../src/shared/theme-generator";
+import { generateTheme, type TokenCatalog } from "../../src/core/theme-generator";
 import { loadTailwindCatalog } from "../fixtures/catalog";
 
 /**

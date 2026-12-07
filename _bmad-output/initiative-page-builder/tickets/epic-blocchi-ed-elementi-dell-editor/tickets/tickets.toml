@@ -54,6 +54,6 @@ title = "Composizioni dell'editor"
 description = "LifecycleBadge, SaveStateIndicator, TopBar, PageList, VersionList ed EmptyState esistono in `packages/ui/src/editor`, costruiti solo su componenti `ui/domains` e token."
 verify = "Le composizioni usano solo `ui/domains` + token, rispettano la a11y baseline (SaveStateIndicator con `aria-live`), e `editor/` non è importato da `domains/` (lint bloccante) con le sue story in Storybook."
 covers = ["R2"]
-after = []
+after = ["7.2", "7.4"]
 hitl = false
 risk = "low"

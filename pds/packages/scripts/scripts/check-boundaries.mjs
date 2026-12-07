@@ -6,27 +6,31 @@
  * `scripts` legge Penpot via MCP e SCRIVE i file generati di
  * @penpot-ds/tokens. Regole di package, su tutto `src/`:
  * - vietati gli import di `@app/*`, `@app/contracts` compreso: il pacchetto
- *   dei contratti arriva dal campo `pds` e lo carica `src/server/contracts.ts`;
+ *   dei contratti arriva dal campo `pds` e lo carica
+ *   `src/adapters/project/contracts.ts`;
  * - vietati `@penpot-ds/ui` e qualunque accesso ad `apps/*`;
  * - vietati gli import relativi che escono dalla radice del package
  *   (`../../ui/src/y` raggiungerebbe `@penpot-ds/ui` senza nominarlo); i
  *   relativi interni fra cartelle di `src/` restano verdi.
  *
- * Regole delle cartelle v3 (Story 2.19, `BOUNDARY_RULES`), ognuna con il suo
- * caso rosso/verde in `tests/check-boundaries.test.ts`:
- * - `core`: `src/core` importa solo relativi interni a `src/core`,
- *   `zod` e `node:crypto` (esatto: un hash è deterministico,
- *   non rompe la purezza); import dinamici e `require` hanno un argomento
- *   letterale; il testo senza commenti non nomina `process`, `console`,
- *   `fetch`, `globalThis`, `global`, `eval`, `Buffer`, `__dirname`,
- *   `__filename` né `import.meta` (gli accessi a membro come `job.process()`
- *   restano verdi): niente disco, rete, console, exit code né MCP;
- * - `penpot`: solo `src/penpot/**` importa il client MCP
- *   (`@modelcontextprotocol/sdk/…/client…`), e `src/shared/**` non importa da
- *   `src/penpot` (un re-export lì aggirerebbe la regola `server`). Il gate
- *   controlla il client MCP, non ogni accesso di rete;
- * - `server`: `src/server/**` non importa da `src/penpot`, tranne il punto di
- *   iniezione dell'adattatore `src/server/main.ts`;
+ * Regole delle cartelle (ports & adapters, Story 1.12; `BOUNDARY_RULES`),
+ * ognuna con il suo caso rosso/verde in `tests/check-boundaries.test.ts`:
+ * - `core`: `src/core` importa solo relativi interni a `src/core`, `zod`,
+ *   `node:crypto`, `node:path/posix` e `node:path/win32` (esatti; `node:path`
+ *   resta vietato). Limite: i due moduli dei path servono per le funzioni sulle
+ *   stringhe, ma il loro `resolve` e `relative` leggono la cartella corrente, e
+ *   il gate non lo rileva; import dinamici e `require` hanno un argomento letterale; il
+ *   testo senza commenti non nomina `process`, `console`, `fetch`,
+ *   `globalThis`, `global`, `eval`, `Buffer`, `__dirname`, `__filename` né
+ *   `import.meta` (gli accessi a membro come `job.process()` restano verdi):
+ *   niente disco, rete, console, exit code né MCP;
+ * - `app`: `src/app` è puro allo stesso modo, e in più importa `src/core`;
+ * - `adapters`: un file di `src/adapters/<nome>/` importa, con un relativo,
+ *   solo dal proprio adattatore, da `src/app` e da `src/core`: gli adattatori
+ *   si legano solo in `src/main.ts`;
+ * - `penpot`: solo `src/adapters/penpot/**` importa il client MCP
+ *   (`@modelcontextprotocol/sdk/…/client…`). Il gate controlla il client MCP,
+ *   non ogni accesso di rete;
  * - `v3`: nessuna cartella `v3` (segmento di path) in `src/`, né import
  *   relativi verso una cartella `v3`: il codice nuovo vive nelle cartelle del
  *   seed, non in una copia dello spike.
@@ -50,9 +54,10 @@
  * Limiti dichiarati, tutti in direzione chiusa: la vista `raw` (commenti
  * tolti, literal intatti) resta un backstop sul testo, e segnala qualunque
  * `@app/`, `@penpot-ds/ui` e `apps/` anche dentro una
- * stringa, e il client MCP fuori da `src/penpot` (cercato in ogni literal).
- * Un path composto a runtime fuori dal nucleo sfugge a un gate statico; nel
- * nucleo `import()`/`require()` con argomento non letterale sono rossi.
+ * stringa, e il client MCP fuori da `src/adapters/penpot` (cercato in ogni
+ * literal). Un path composto a runtime fuori da `core` e `app` sfugge a un
+ * gate statico; lì `import()`/`require()` con argomento non letterale sono
+ * rossi.
  */
 
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
@@ -85,18 +90,22 @@ const FORBIDDEN_RAW = [
  * Un import relativo che, risolto rispetto al file, esce dalla radice del
  * package (es. `../../ui/src/y` o `../../apps/web/src/x`): aggira il confine
  * senza nominare `@penpot-ds/ui` né `apps/`. Un import relativo interno fra
- * cartelle di `src/` (`../shared/paths`) resta verde.
+ * cartelle di `src/` (`../core/dirs`) resta verde.
  */
 export function escapesPackageRoot(packageRoot, file, specifier) {
   const target = relative(resolve(packageRoot), resolve(dirname(file), specifier));
   return target === ".." || target.startsWith(`..${sep}`) || isAbsolute(target);
 }
 
-/** Le regole delle cartelle v3 (Story 2.19): la chiave compare in ogni `reason`. */
+const PURE =
+  "zod, node:crypto, node:path/posix e node:path/win32; niente process, console, fetch, globalThis, global, eval, Buffer, __dirname, __filename, import.meta";
+
+/** Le regole delle cartelle: la chiave compare in ogni `reason`. */
 export const BOUNDARY_RULES = Object.freeze({
-  core: "core: src/core puro (solo relativi interni, zod e node:crypto; niente process, console, fetch, globalThis, global, eval, Buffer, __dirname, __filename, import.meta)",
-  penpot: "penpot: solo src/penpot importa il client MCP, e src/shared non importa src/penpot",
-  server: "server: src/server non importa src/penpot (tranne src/server/main.ts)",
+  core: `core: src/core puro (solo relativi interni, ${PURE})`,
+  app: `app: src/app puro (solo relativi interni o di src/core, ${PURE})`,
+  adapters: "adapters: un adattatore importa solo se stesso, src/app e src/core, mai un altro adattatore né src/main",
+  penpot: "penpot: solo src/adapters/penpot importa il client MCP",
   v3: "v3: nessuna cartella v3",
 });
 
@@ -109,17 +118,19 @@ export function isMcpClientSpecifier(specifier) {
     .some((segment) => segment === "client" || segment.startsWith("client."));
 }
 
-/** Specifier non relativi ammessi nel nucleo: `zod` (senza traversate), `node:crypto` esatto. */
-function isCoreAllowedPackage(specifier) {
-  if (specifier === "node:crypto") return true;
+const PURE_BUILTINS = new Set(["node:crypto", "node:path/posix", "node:path/win32"]);
+
+/** Specifier non relativi ammessi in `core` e `app`: `zod` (senza traversate) e i builtin puri, esatti. */
+function isPureAllowedPackage(specifier) {
+  if (PURE_BUILTINS.has(specifier)) return true;
   const traverses = specifier.split("/").some((segment) => segment === ".." || segment === ".");
   if (specifier === "zod" || specifier.startsWith("zod/")) return !traverses;
   return false;
 }
 
-/** Nel nucleo il testo senza commenti non nomina il processo, la console, la rete né il globale. */
-const CORE_FORBIDDEN_GLOBAL =
-  /(?<![.\w$])(?:\b(process|console|fetch|globalThis|global|eval|Buffer|__dirname|__filename)\b|\b(import)\s*\.\s*meta\b)/;
+/** In `core` e `app` il testo senza commenti non nomina il processo, la console, la rete né il globale. */
+const PURE_FORBIDDEN_GLOBAL =
+  /(?<![\w$])(?<!(?<!\.\.)\.)(?:\b(process|console|fetch|globalThis|global|eval|Buffer|__dirname|__filename)\b|\b(import)\s*\.\s*meta\b)/;
 /** Backstop raw del client MCP: anche fuori da qualunque literal scannerizzato. */
 const MCP_CLIENT_RAW = /@modelcontextprotocol\/sdk\/(?:[^"'`\s]*\/)?client(?![\w-])/;
 
@@ -301,22 +312,27 @@ function sourceFiles(dir, visitedRealDirs, errors, dirs = []) {
 }
 
 /**
- * Violazioni delle regole v3 per un file. `parsed` sono gli import veri
+ * Violazioni delle regole delle cartelle per un file. `parsed` sono gli import veri
  * (`extractImports`), `scanned` è il sorgente senza commenti; `rawLines` serve
  * solo a citare la riga originale.
  */
-function v3RuleViolations(packageRoot, path, parsed, scanned, rawLines) {
+function folderRuleViolations(packageRoot, path, parsed, scanned, rawLines) {
   const out = [];
   const file = relative(packageRoot, path);
   const segments = segmentsOf(packageRoot, path);
   const inSrc = segments[0] === "src";
   const area = inSrc ? segments[1] : undefined;
-  const inCore = area === "core" && segments.length > 2;
-  const inPenpot = area === "penpot" && segments.length > 2;
-  const inServer = area === "server" && segments.length > 2;
-  const isInjectionPoint = inServer && segments.length === 3 && segments[2] === "main.ts";
+  /** `core` o `app` quando il file sta in uno strato puro. */
+  const pure = (area === "core" || area === "app") && segments.length > 2 ? area : undefined;
+  const inAdapters = area === "adapters" && segments.length > 2;
+  const inPenpot = inAdapters && segments[2] === "penpot" && segments.length > 3;
   const coreDir = resolve(packageRoot, "src", "core");
-  const penpotDir = resolve(packageRoot, "src", "penpot");
+  const appDir = resolve(packageRoot, "src", "app");
+  const layer = pure === "core" ? "nel nucleo" : "in src/app";
+  /** Le cartelle che uno strato puro può importare: `core` solo sé stesso. */
+  const pureDirs = pure === "app" ? [appDir, coreDir] : [coreDir];
+  /** Le cartelle che un adattatore può importare: la propria (se ne ha una), `app` e `core`. */
+  const adapterDirs = [...(segments.length > 3 ? [resolve(packageRoot, "src", "adapters", segments[2])] : []), appDir, coreDir];
   const push = (rule, line, detail, specifier) =>
     out.push({
       file,
@@ -335,34 +351,32 @@ function v3RuleViolations(packageRoot, path, parsed, scanned, rawLines) {
     for (const match of lineText.matchAll(STRING_LITERAL)) {
       if (!inPenpot && isMcpClientSpecifier(match[1])) {
         penpotSeen = true;
-        push("penpot", line, "il client MCP si importa solo da src/penpot", match[1]);
+        push("penpot", line, "il client MCP si importa solo da src/adapters/penpot", match[1]);
       }
     }
-    if (inCore) {
-      const global = CORE_FORBIDDEN_GLOBAL.exec(lineText);
-      if (global) push("core", line, `\`${global[1] ?? "import.meta"}\` nel nucleo (niente processo, console né rete)`);
+    if (pure) {
+      const global = PURE_FORBIDDEN_GLOBAL.exec(lineText);
+      if (global) push(pure, line, `\`${global[1] ?? "import.meta"}\` ${layer} (niente processo, console né rete)`);
     }
   });
 
   for (const { specifier, line } of parsed.imports) {
-    const relativeSpecifier = specifier.startsWith("./") || specifier.startsWith("../");
+    const relativeSpecifier = specifier === "." || specifier === ".." || specifier.startsWith("./") || specifier.startsWith("../");
     const target = relativeSpecifier ? resolve(dirname(path), specifier) : undefined;
     if (target !== undefined && hasV3Segment(segmentsOf(packageRoot, target))) {
       push("v3", line, `import relativo verso una cartella v3 (${relative(packageRoot, target)})`, specifier);
     }
-    if (inCore) {
-      const allowed = target !== undefined ? isInside(coreDir, target) && !specifier.includes("${") : isCoreAllowedPackage(specifier);
-      if (!allowed) push("core", line, `import di "${specifier}" non ammesso nel nucleo`, specifier);
+    if (pure) {
+      const allowed =
+        target !== undefined ? pureDirs.some((dir) => isInside(dir, target)) && !specifier.includes("${") : isPureAllowedPackage(specifier);
+      if (!allowed) push(pure, line, `import di "${specifier}" non ammesso ${layer}`, specifier);
     }
-    if (area === "shared" && target !== undefined && isInside(penpotDir, target)) {
-      push("penpot", line, `src/shared non importa src/penpot (${relative(packageRoot, target)})`, specifier);
-    }
-    if (inServer && !isInjectionPoint && target !== undefined && isInside(penpotDir, target)) {
-      push("server", line, `import di src/penpot fuori dal punto di iniezione (${relative(packageRoot, target)})`, specifier);
+    if (inAdapters && target !== undefined && !adapterDirs.some((dir) => isInside(dir, target))) {
+      push("adapters", line, `import fuori dall'adattatore (${relative(packageRoot, target)})`, specifier);
     }
   }
-  if (inCore) {
-    for (const { line } of parsed.nonLiteralLoads) push("core", line, "import dinamico o require con argomento non letterale");
+  if (pure) {
+    for (const { line } of parsed.nonLiteralLoads) push(pure, line, "import dinamico o require con argomento non letterale");
   }
 
   if (!inPenpot && !penpotSeen && MCP_CLIENT_RAW.test(scanned)) {
@@ -417,7 +431,7 @@ export function checkBoundaries({ packageRoot }) {
         text: "contiene uno specifier vietato nel testo, anche fuori dagli import (backstop raw)",
       });
     }
-    violations.push(...v3RuleViolations(packageRoot, path, parsed, scanned, rawLines));
+    violations.push(...folderRuleViolations(packageRoot, path, parsed, scanned, rawLines));
   }
 
   // Una cartella v3 senza sorgenti (anche vuota) è rossa lo stesso; se

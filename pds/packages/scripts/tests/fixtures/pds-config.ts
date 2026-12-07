@@ -1,4 +1,4 @@
-import type { PdsConfig } from "../../src/server/config";
+import type { PdsConfig } from "../../src/core/config";
 
 /** Un campo `pds` completo e valido, con percorsi di prova. */
 export const PDS_CONFIG: Required<PdsConfig> = {

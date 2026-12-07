@@ -8,8 +8,8 @@
     "check-types": "tsc --noEmit",
     "lint": "node ./scripts/check-boundaries.mjs",
     "test": "vitest run",
-    "gates": "vitest run tests/server/config.test.ts tests/server/contracts.test.ts tests/server/generated-files.test.ts",
-    "pds": "node --import tsx src/server/main.ts"
+    "gates": "vitest run tests/adapters/project/config.test.ts tests/adapters/project/contracts.test.ts tests/adapters/project/generated-files.test.ts",
+    "pds": "node --import tsx src/main.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "catalog:",

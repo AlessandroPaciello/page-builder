@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import type { TokenCatalog } from "../../src/shared/theme-generator";
+import type { TokenCatalog } from "../../src/core/theme-generator";
 
 /**
  * Catalogo token Tailwind per i test di `scripts` (Story 2.19, bug 14).
