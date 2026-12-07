@@ -1,5 +1,4 @@
-import { COMPONENT_CONTRACTS, SECTION_DEFINITIONS, type ComponentContract, type SectionDefinition } from "@app/contracts";
-
+import type { ComponentContract, ContractRegistry, Registries, RenderingRegistry, SectionDefinition, SectionRegistry } from "./contract";
 import { GEOMETRY_ENTRIES, rootFixedWidth, rootSizeClasses, type Scale } from "./geometry";
 import { byString, variantLabel, withInvalidAnswer } from "./internal";
 import { camelCase, kebabOf, pascalCase, PART_KEY, wordsOf } from "./naming";
@@ -11,22 +10,16 @@ import type { Cella, Finding, Instance, LetturaLayer, PluginData } from "./schem
 /**
  * Verifica di un componente intero (Story 2.22): contratto, assi e stati
  * delle celle, chiavi di parte, istanze annidate, classi dei layer. Tutto è
- * guidato dal contratto in `@app/contracts`: nessun codice per componente.
+ * guidato dai registri in ingresso: nessun codice per componente.
  *
  * `analyzeComponent` costruisce il modello che il generatore usa
  * (`generate.ts`); `verifyComponent` ne restituisce solo i `Finding`.
  */
 
-export type ContractRegistry = Readonly<Record<string, ComponentContract>>;
-
-export interface CoreInput {
+export interface CoreInput extends Registries {
   readonly tokenTypeOf: TokenTypeOf;
   /** La scala del tema (`scaleFromThemeCss`). */
   readonly scale: Scale;
-  /** I contratti; di default `COMPONENT_CONTRACTS`. I test ne passano di scritti a mano. */
-  readonly contracts?: ContractRegistry;
-  /** Le sezioni; di default `SECTION_DEFINITIONS`. Una `Lettura` può portare il contratto di una sezione. */
-  readonly sections?: Readonly<Record<string, SectionDefinition>>;
   /** Il `<Comp>.tsx` dello sviluppatore, se esiste: senza, serve lo scaffold e le sue domande. */
   readonly existingTsx?: string;
 }
@@ -68,7 +61,7 @@ export const PLACEMENT_PROPERTIES: readonly string[] = ["sizingH", "sizingV", ..
 
 /**
  * Una cella normalizzata: tutti gli assi `option` del contratto (default dove
- * manca), gli assi di rendering dichiarati nel registro `RENDERING_AXES` di `@app/contracts` (base dove
+ * manca), gli assi di rendering dichiarati nel registro degli assi di rendering (base dove
  * mancano) e lo stato.
  */
 export interface ModelCell {
@@ -127,6 +120,8 @@ export interface ComponentModel {
   /** camelCase del nome del contratto. */
   readonly id: string;
   readonly cells: readonly ModelCell[];
+  /** Gli assi di rendering dichiarati per il contratto. */
+  readonly renderingAxes: readonly RenderingAxis[];
   /** Le celle non di stato, in ordine stabile (valori nell'ordine del contratto). */
   readonly baseCells: readonly ModelCell[];
   /** Le parti in ordine d'albero (la radice per prima). */
@@ -172,7 +167,7 @@ export interface DefinitionResolution {
 export function definitionOf(
   value: string | undefined,
   contracts: ContractRegistry,
-  sections: Readonly<Record<string, SectionDefinition>>,
+  sections: SectionRegistry,
 ): DefinitionResolution {
   if (value === undefined) return { problem: 'manca il contratto: il container non ha "contract" nei plugin data (pagebuilder).' };
   const [name, version] = value.split("@") as [string, string | undefined];
@@ -329,12 +324,11 @@ const cellKey = (contract: ComponentContract, declared: readonly RenderingAxis[]
   `${axesKey(contract, cell.axes)}|${renderingKey(declared, cell.rendering)}|${cell.state}`;
 
 /**
- * Celle: assi del contratto, assi di rendering dichiarati (registro `RENDERING_AXES` di `@app/contracts`) e
+ * Celle: assi del contratto, assi di rendering dichiarati nel registro e
  * `state` facoltativo; le celle mancanti non sono un errore. Un asse che non è
  * né del contratto né di rendering resta un blocco (asse estraneo).
  */
-function normalizeCells(cellsIn: readonly Cella[], contract: ComponentContract): NormalizedCells {
-  const declared = renderingAxesOf(contract.name);
+function normalizeCells(cellsIn: readonly Cella[], contract: ComponentContract, declared: readonly RenderingAxis[]): NormalizedCells {
   const axisNames = [...contract.axes.map((axis) => axis.name), ...declared.map((axis) => axis.name), STATE_AXIS];
   const findings: Finding[] = [];
   const cells: ModelCell[] = [];
@@ -440,6 +434,7 @@ interface Visit {
   readonly input: Pick<CoreInput, "tokenTypeOf" | "scale">;
   readonly contract: ComponentContract;
   readonly contracts: ContractRegistry;
+  readonly renderingAxes: RenderingRegistry;
   readonly section: SectionDefinition | undefined;
   readonly findings: Finding[];
   readonly drafts: Map<string, { readonly draft: PartDraft; readonly children: string[] }>;
@@ -511,7 +506,7 @@ function visitInstance(visit: Visit, cell: ModelCell, layer: LetturaLayer, key: 
     return;
   }
   visit.instances.set(key, { name, contract: nested });
-  const rendering = renderingAxesOf(nested.name);
+  const rendering = renderingAxesOf(visit.renderingAxes, nested.name);
   const props: Record<string, string> = {};
   for (const [axisName, value] of Object.entries(instance.variant).sort(([a], [b]) => byString(a, b))) {
     if (axisName === STATE_AXIS) {
@@ -552,7 +547,7 @@ function visitInstance(visit: Visit, cell: ModelCell, layer: LetturaLayer, key: 
       ),
     );
   }
-  if (isBaseCell(renderingAxesOf(visit.contract.name), cell)) {
+  if (isBaseCell(renderingAxesOf(visit.renderingAxes, visit.contract.name), cell)) {
     const perCell = visit.instanceProps.get(key) ?? new Map<number, Record<string, string>>();
     perCell.set(cell.index, props);
     visit.instanceProps.set(key, perCell);
@@ -664,15 +659,15 @@ function collectParts(
   cells: readonly ModelCell[],
   drawn: readonly Cella[],
   rootSizes: readonly string[][],
-  input: Pick<CoreInput, "tokenTypeOf" | "scale">,
+  input: Pick<CoreInput, "tokenTypeOf" | "scale" | "contracts" | "renderingAxes">,
   contract: ComponentContract,
-  contracts: ContractRegistry,
   section: SectionDefinition | undefined,
 ): CollectedParts {
   const visit: Visit = {
     input: { tokenTypeOf: input.tokenTypeOf, scale: input.scale },
     contract,
-    contracts,
+    contracts: input.contracts,
+    renderingAxes: input.renderingAxes,
     section,
     findings: [],
     drafts: new Map(),
@@ -737,12 +732,16 @@ function cellPrefixes(declared: readonly RenderingAxis[], cell: ModelCell): stri
  * Rendering: la differenza tra una cella non base e la sua cella di partenza,
  * con il prefisso di ogni asse. `state` si generalizza sull'asse `size`
  * (convenzione sul nome) ed è la sola parte che il codice conosce da sempre;
- * gli assi dichiarati nel registro `RENDERING_AXES` di `@app/contracts` valgono per il contratto che li dichiara
+ * gli assi dichiarati nel registro valgono per il contratto che li dichiara
  * e non producono prop. Le classi finiscono nella cella di partenza, dove la
  * `cva` le legge.
  */
-function applyStates(contract: ComponentContract, normalized: NormalizedCells, occurrences: ReadonlyMap<string, readonly Occurrence[]>): StatedClasses {
-  const declared = renderingAxesOf(contract.name);
+function applyStates(
+  contract: ComponentContract,
+  declared: readonly RenderingAxis[],
+  normalized: NormalizedCells,
+  occurrences: ReadonlyMap<string, readonly Occurrence[]>,
+): StatedClasses {
   const { cells, baseCells, baseOf } = normalized;
   const findings: Finding[] = [];
   const sizeAxis = contract.axes.find((axis) => axis.name === SIZE_AXIS);
@@ -953,7 +952,7 @@ interface ResolvedDefinition {
 function resolveDefinition(
   lettura: ComponentReading,
   contracts: ContractRegistry,
-  sections: Readonly<Record<string, SectionDefinition>>,
+  sections: SectionRegistry,
 ): ResolvedDefinition {
   const where = `componente "${lettura.component}"`;
   const found = definitionOf(lettura.pluginData?.contract, contracts, sections);
@@ -1065,20 +1064,19 @@ function foldVoidText(parts: readonly ModelPart[], contract: ComponentContract):
  * elementi proposti, parti inutilizzate.
  */
 export function analyzeComponent(lettura: ComponentReading, input: CoreInput): Analysis {
-  const contracts: ContractRegistry = input.contracts ?? COMPONENT_CONTRACTS;
-  const sections = input.sections ?? SECTION_DEFINITIONS;
-  const resolved = resolveDefinition(lettura, contracts, sections);
+  const resolved = resolveDefinition(lettura, input.contracts, input.sections);
   if (resolved.contract === undefined) return { findings: resolved.findings };
   const contract = resolved.contract;
   const section = resolved.section;
 
-  const normalized = normalizeCells(lettura.cells, contract);
+  const declared = renderingAxesOf(input.renderingAxes, contract.name);
+  const normalized = normalizeCells(lettura.cells, contract, declared);
   // Le celle disegnate, allineate a `normalized.cells`: le misure della radice e la visita usano le stesse posizioni.
   const drawn = normalized.cells.map((cell) => lettura.cells[cell.index]!);
   const rootSizes = rootSizeClasses(drawn, { scale: input.scale });
-  const collected = collectParts(normalized.cells, drawn, rootSizes.classes, input, contract, contracts, section);
+  const collected = collectParts(normalized.cells, drawn, rootSizes.classes, input, contract, section);
   const whenFindings = validateWhen(collected, contract);
-  const stated = applyStates(contract, normalized, collected.occurrences);
+  const stated = applyStates(contract, declared, normalized, collected.occurrences);
   const ordered = treeOrder(collected.drafts);
   const proposed = proposeElements(ordered, collected, input.existingTsx === undefined);
 
@@ -1114,6 +1112,7 @@ export function analyzeComponent(lettura: ComponentReading, input: CoreInput): A
     comp: pascalCase(contract.name),
     id: camelCase(contract.name),
     cells: normalized.cells,
+    renderingAxes: declared,
     baseCells: normalized.baseCells,
     parts,
     ...(section === undefined ? {} : { section }),

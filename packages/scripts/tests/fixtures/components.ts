@@ -1,4 +1,16 @@
-import { badge, checkbox, chip, defineContract, input, multiselect, multiselectPanel, type ComponentContract } from "@app/contracts";
+import {
+  badge,
+  checkbox,
+  chip,
+  COMPONENT_CONTRACTS,
+  defineContract,
+  input,
+  multiselect,
+  multiselectPanel,
+  RENDERING_AXES,
+  SECTION_DEFINITIONS,
+  type ComponentContract,
+} from "@app/contracts";
 import { z } from "zod";
 
 import type { Cella, Lettura, LetturaLayer, Scale, TokenType, VariantCellsReading } from "../../src/core";
@@ -33,6 +45,12 @@ export const GROUP_CONTRACTS: Readonly<Record<string, ComponentContract>> = {
   input,
   "multiselect-panel": multiselectPanel,
 };
+
+/** I registri veri del progetto, come li dà il pacchetto dei contratti. */
+export const REAL_REGISTRIES = { contracts: COMPONENT_CONTRACTS, sections: SECTION_DEFINITIONS, renderingAxes: RENDERING_AXES };
+
+/** I registri dei test: i contratti di prova, con sezioni e assi di rendering veri. */
+export const REGISTRIES = { ...REAL_REGISTRIES, contracts: CONTRACTS };
 
 export const SCALE: Scale = [
   { suffix: "1", px: 4 },

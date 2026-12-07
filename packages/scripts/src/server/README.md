@@ -24,7 +24,7 @@ Il processo MCP eredita l'ambiente in cui parte il client: servono **Node 22** (
 |---|---|---|
 | `tokens_dir` | percorso: i file del tema | sì |
 | `ui_components_dir` | percorso: le cartelle dei componenti | sì |
-| `contracts_dir` | percorso: i contratti | sì |
+| `contracts_dir` | percorso: la cartella del pacchetto dei contratti | sì |
 | `scan_dirs` | lista non vuota di percorsi: le radici scansionate | sì |
 | `contracts_package` | nome del package dei contratti | sì |
 | `tokens_package` | nome del package dei token | sì |
@@ -46,9 +46,22 @@ I percorsi sono relativi alla root e non ne escono (niente percorsi assoluti né
 | `tokens_dir` | `extract_theme` (dove scrive); livello 3 (quali file si rigenerano con `extract_theme`) |
 | `ui_components_dir` | `verify_component`, `build_order`, `generate_component` |
 | `cn_import`, `variants_import`, `story_types_import` | `generate_component` (gli import dei file generati) |
+| `contracts_dir`, `contracts_package` | `verify_component`, `build_order`, `generate_component`, `group_variants` (il pacchetto dei contratti) |
 | `scan_dirs` | livello 3 (le radici scansionate) |
 
-`verify_component`, `build_order`, `generate_component` ed `extract_theme` la leggono prima di toccare Penpot: con un campo `pds` errato rispondono `isError` e non scrivono niente. `describe_component`, `tokens_from_css` e `group_variants` non usano la configurazione e funzionano lo stesso. Le altre chiavi, per ora, le espone solo `read_config`.
+`verify_component`, `build_order`, `generate_component`, `extract_theme` e `group_variants` la leggono prima di toccare Penpot: con un campo `pds` errato rispondono `isError` e non scrivono niente. `describe_component` e `tokens_from_css` non usano la configurazione e funzionano lo stesso. Le altre chiavi, per ora, le espone solo `read_config`.
+
+## Il pacchetto dei contratti (Story 1.5)
+
+pds non conosce nessun pacchetto per nome: `contracts.ts` carica quello in `<root>/<contracts_dir>`. Il pacchetto deve:
+
+- avere un `package.json` il cui `name` è `contracts_package`;
+- avere la voce `"."` in `exports` (stringa, o condizioni `import`/`node`/`default`). I sorgenti TypeScript si importano così come sono: il server gira con `tsx`;
+- esportare tre oggetti: `COMPONENT_CONTRACTS` (nome → contratto), `SECTION_DEFINITIONS` (nome → sezione) e `RENDERING_AXES` (contratto → assi di rendering). Senza sezioni o assi, un oggetto vuoto. La forma è quella di `src/core/contract.ts` e `src/core/rendering.ts`.
+
+Una cartella senza `package.json`, un nome diverso, un pacchetto senza `exports` o che lancia all'importazione e un export mancante sono un `isError` che nomina la chiave o l'export; non si scrive né su disco né su Penpot. Lo ricevono `verify_component`, `build_order`, `generate_component` e `group_variants`; gli altri strumenti non caricano i contratti. Il server verifica la presenza dei tre export, non la forma di ogni voce.
+
+**Dopo una modifica dei contratti serve il reconnect** (`/mcp` → `pds` → reconnect): Node tiene in cache i moduli importati.
 
 ## Strumenti
 
@@ -67,7 +80,7 @@ I percorsi sono relativi alla root e non ne escono (niente percorsi assoluti né
 
 ## Regole
 
-- **Iniezione.** `createPdsServer({ penpot, root, contracts?, sections? })` riceve l'adattatore `{ readComponent, readTokenCatalog, groupVariants }` e non importa da `src/penpot`. `sections` (default `SECTION_DEFINITIONS`) arriva a `verify_component`, `build_order` e `generate_component`, così una lettura di sezione ha lo stesso nome-cartella del contratto. Solo `main.ts` lega l'adattatore vero e la root del progetto (`PDS_ROOT`, altrimenti `PATHS.repoRoot`); la regola `server` di `check-boundaries.mjs` lo impone.
+- **Iniezione.** `createPdsServer({ penpot, root, contracts?, sections?, renderingAxes? })` riceve l'adattatore `{ readComponent, readTokenCatalog, groupVariants }` e non importa da `src/penpot`. `contracts`, `sections` e `renderingAxes` sono seam dei test: quelli assenti si caricano dal pacchetto dei contratti. Le sezioni arrivano a `verify_component`, `build_order` e `generate_component`, così una lettura di sezione ha lo stesso nome-cartella del contratto. Solo `main.ts` lega l'adattatore vero e la root del progetto (`PDS_ROOT`, altrimenti `PATHS.repoRoot`); la regola `server` di `check-boundaries.mjs` lo impone.
 - **Nessuno stato.** Ogni chiamata rilegge da Penpot il catalogo token (tutti i set più i temi) e i componenti. Dal catalogo: `tokenTypeOf` (nome → tipo) e `scale` (`scaleFromThemeCss(generateTheme(baseCatalog(catalog)).css)`) — solo la base, perché le varianti ripetono i nomi dei token.
 - **Una sola scrittura su Penpot** (`group_variants`, Story 2.36). L'adattatore legge le celle (`readVariantCells`, che non scrive), il nucleo decide (`planGroupVariants`: matrice dal contratto, nomi completi; un nome incompleto, un valore fuori contratto, una cella doppia o senza cella di partenza sono rifiutati, le combinazioni non disegnate una nota `notDrawn`) e solo allora la scrittura parte. Con `write: false` — `già raggruppato` o `singolo` — Penpot non si tocca: la chiamata è idempotente. Non si scrivono plugin data `pagebuilder` (li scrive `pds-code`) né token. Gli altri strumenti leggono soltanto, e gli esiti del nucleo tornano così come sono.
 - **`generated`** = le cartelle di `ui_components_dir` con un `<Comp>.styles.ts` che ha il marker `@generated` (`generated-files.ts`).
@@ -81,7 +94,7 @@ I percorsi sono relativi alla root e non ne escono (niente percorsi assoluti né
 
 ## Test (livello 2)
 
-`tests/server/server.test.ts`: il server in memoria (`InMemoryTransport`) con un adattatore finto costruito dalle `Lettura` di `tests/fixtures/components.ts` e un catalogo token scritto a mano. Ogni strumento ha un test verde e uno d'ingresso rifiutato; `generate_component` scrive in una root temporanea. Il seam `generate` (un nucleo finto) prova i path rifiutati. Per `group_variants` il finto Penpot applica il piano del nucleo a una lettura di celle scritta a mano, e conta le scritture: un nome incompleto o una cella di partenza mancante ferma tutto prima. `tests/server/write-changes.test.ts` prova i limiti dei path uno per uno.
+`tests/server/server.test.ts`: il server in memoria (`InMemoryTransport`) con un adattatore finto costruito dalle `Lettura` di `tests/fixtures/components.ts` e un catalogo token scritto a mano. Ogni strumento ha un test verde e uno d'ingresso rifiutato; `generate_component` scrive in una root temporanea. Il seam `generate` (un nucleo finto) prova i path rifiutati. Per `group_variants` il finto Penpot applica il piano del nucleo a una lettura di celle scritta a mano, e conta le scritture: un nome incompleto o una cella di partenza mancante ferma tutto prima. `tests/server/write-changes.test.ts` prova i limiti dei path uno per uno. `tests/server/contracts.test.ts` prova il caricamento con un pacchetto temporaneo dal nome diverso, i suoi errori e il campo `pds` committato.
 
 ## Prova a mano
 

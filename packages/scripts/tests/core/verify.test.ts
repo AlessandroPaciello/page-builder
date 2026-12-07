@@ -6,9 +6,9 @@ import {
   badgeInstance,
   badgeLettura,
   badgeRoot,
-  CONTRACTS,
   layer,
   multiselectLettura,
+  REGISTRIES,
   SCALE,
   shopCardLettura,
   tokenTypeOf,
@@ -19,7 +19,7 @@ import {
  * di parte, istanze, assi e stati delle celle — con `Lettura` scritte a mano.
  */
 
-const input = { tokenTypeOf, scale: SCALE, contracts: CONTRACTS };
+const input = { tokenTypeOf, scale: SCALE, ...REGISTRIES };
 
 const verify = (lettura: Lettura, extra: { existingTsx?: string } = {}): Finding[] => verifyComponent(lettura, { ...input, ...extra });
 

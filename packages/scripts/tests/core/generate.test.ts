@@ -17,7 +17,7 @@ import {
   type Lettura,
   type LetturaLayer,
 } from "../../src/core";
-import { badgeInstance, badgeLettura, badgeRoot, CONTRACTS, layer, multiselectLettura, SCALE, shopCardLettura, tokenTypeOf } from "../fixtures/components";
+import { badgeInstance, badgeLettura, badgeRoot, CONTRACTS, layer, multiselectLettura, REGISTRIES, SCALE, shopCardLettura, tokenTypeOf } from "../fixtures/components";
 import { DS_IMPORTS } from "../fixtures/imports";
 
 /**
@@ -29,7 +29,7 @@ import { DS_IMPORTS } from "../fixtures/imports";
 const COMPONENTS = "packages/ui/src/domains";
 const pathsOf = (name: string) => componentPaths(COMPONENTS, name);
 
-const base = { tokenTypeOf, scale: SCALE, contracts: CONTRACTS, componentsDir: COMPONENTS, imports: DS_IMPORTS, generated: [] as string[] };
+const base = { tokenTypeOf, scale: SCALE, ...REGISTRIES, componentsDir: COMPONENTS, imports: DS_IMPORTS, generated: [] as string[] };
 
 const generate = (lettura: Lettura, extra: Partial<GenerateInput> = {}) => generateComponent(lettura, { ...base, ...extra });
 
@@ -412,7 +412,7 @@ describe("misura della radice per cella", () => {
   });
 
   it("una larghezza della radice fuori scala arriva ai finding di verifyComponent", () => {
-    const findings = verifyComponent(sized({ sm: 64, md: 97 }), { tokenTypeOf, scale, contracts: CONTRACTS });
+    const findings = verifyComponent(sized({ sm: 64, md: 97 }), { tokenTypeOf, scale, ...REGISTRIES });
     expect(findings.filter((f) => f.level === "avviso")).toEqual([
       expect.objectContaining({ where: 'layer "Badge" (cella variant=default, size=md)', message: expect.stringContaining("w-[97px]") }),
       expect.objectContaining({ where: 'layer "Badge" (cella variant=secondary, size=md)' }),

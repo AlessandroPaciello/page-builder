@@ -48,18 +48,18 @@ export const TOOLS = {
     output: Lettura,
   },
   verify_component: {
-    description: "Legge il componente da Penpot e lo verifica contro il suo contratto: restituisce gli esiti (avviso, blocco, domanda). Il <Comp>.tsx esistente si legge dal disco, nella cartella `ui_components_dir` del campo `pds`. Non scrive niente.",
+    description: "Legge il componente da Penpot e lo verifica contro il suo contratto (dal pacchetto `contracts_package` del campo `pds`): restituisce gli esiti (avviso, blocco, domanda). Il <Comp>.tsx esistente si legge dal disco, nella cartella `ui_components_dir` del campo `pds`. Non scrive niente.",
     input: { name },
     output: z.object({ findings: z.array(Finding) }),
   },
   build_order: {
-    description: "Legge i componenti e le sezioni da Penpot e restituisce l'ordine in cui generarli (ognuno dopo quelli che contiene; gli esempi degli slot non contano). I componenti già generati sono quelli con un <Comp>.styles.ts @generated in `ui_components_dir` (campo `pds`). Non scrive niente.",
+    description: "Legge i componenti e le sezioni da Penpot e restituisce l'ordine in cui generarli (ognuno dopo quelli che contiene; gli esempi degli slot non contano). Contratti e sezioni vengono dal pacchetto `contracts_package` del campo `pds`. I componenti già generati sono quelli con un <Comp>.styles.ts @generated in `ui_components_dir` (campo `pds`). Non scrive niente.",
     input: { names: z.array(name).min(1).describe("I componenti e le sezioni da generare.") },
     output: z.object({ order: z.array(z.string()), findings: z.array(Finding) }),
   },
   generate_component: {
     description:
-      "Legge il componente da Penpot, lo verifica e scrive in <ui_components_dir>/<nome>/ (dal campo `pds`) <Comp>.styles.ts e <Comp>.stories.tsx (@generated) e, solo se manca, lo scaffold di <Comp>.tsx. Con un blocco o una domanda aperta non scrive niente. Il TSX esistente non si tocca mai: i cambi di struttura arrivano come suggerimenti.",
+      "Legge il componente da Penpot, lo verifica contro il suo contratto (pacchetto `contracts_package` del campo `pds`) e scrive in <ui_components_dir>/<nome>/ (dal campo `pds`) <Comp>.styles.ts e <Comp>.stories.tsx (@generated) e, solo se manca, lo scaffold di <Comp>.tsx. Con un blocco o una domanda aperta non scrive niente. Il TSX esistente non si tocca mai: i cambi di struttura arrivano come suggerimenti.",
     input: { name },
     output: z.object({ changes: z.array(Change), findings: z.array(Finding), suggestions: z.array(Suggerimento), written: z.array(z.string()) }),
   },
@@ -77,7 +77,7 @@ export const TOOLS = {
   },
   group_variants: {
     description:
-      "Raggruppa in un container di varianti le celle sciolte «Component / Axis=Value» di un componente, con una chiamata al posto della sequenza manuale di DC: matrice dal contratto e dagli assi di rendering (senza contratto, assi e valori vengono dai nomi delle celle, e il default d'asse si sceglie dopo, in CD), nomi completi, assi impostati, istanze annidate ancora collegate; se le celle si sovrappongono le dispone in griglia, altrimenti non le sposta. L'unico strumento che scrive su Penpot (non plugin data, non token): un nome incompleto, un valore fuori contratto (se c'è il contratto), una cella doppia o senza cella di partenza (se c'è il contratto) è un rifiuto, senza scrivere, mentre le combinazioni non disegnate sono una nota (`notDrawn`); un componente già raggruppato o a cella sola non si tocca.",
+      "Raggruppa in un container di varianti le celle sciolte «Component / Axis=Value» di un componente, con una chiamata al posto della sequenza manuale di DC: matrice dal contratto e dagli assi di rendering del pacchetto `contracts_package` (senza contratto, assi e valori vengono dai nomi delle celle, e il default d'asse si sceglie dopo, in CD), nomi completi, assi impostati, istanze annidate ancora collegate; se le celle si sovrappongono le dispone in griglia, altrimenti non le sposta. L'unico strumento che scrive su Penpot (non plugin data, non token): un nome incompleto, un valore fuori contratto (se c'è il contratto), una cella doppia o senza cella di partenza (se c'è il contratto) è un rifiuto, senza scrivere, mentre le combinazioni non disegnate sono una nota (`notDrawn`); un componente già raggruppato o a cella sola non si tocca.",
     input: { component: name.describe("Il componente da raggruppare: nome del contratto (`chip`, `chip@1`) o del layer in Penpot.") },
     output: GroupVariantsResult,
   },

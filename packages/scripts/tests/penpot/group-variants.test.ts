@@ -10,7 +10,7 @@ import {
   type CallToolFn,
 } from "../../src/penpot/group-variants";
 import type { McpCallToolResult } from "../../src/penpot/mcp-client";
-import { CHIP_CELLS, variantCell, variantReading } from "../fixtures/components";
+import { CHIP_CELLS, REAL_REGISTRIES, variantCell, variantReading } from "../fixtures/components";
 
 /**
  * Livello 1 (Story 2.28): l'adattatore `group_variants` senza Penpot. Il
@@ -51,7 +51,7 @@ describe("i sorgenti", () => {
   });
 
   it("la scrittura è il solo sorgente che muta Penpot, e non scrive plugin data né token", () => {
-    const plan = planGroupVariants(variantReading("chip", CHIP_CELLS));
+    const plan = planGroupVariants(variantReading("chip", CHIP_CELLS), REAL_REGISTRIES);
     const code = groupVariantsCode(plan);
     expect(code).toContain('"containerName":"Chip"');
     expect(code).toContain('"axes":["size","removable"]');
@@ -67,7 +67,7 @@ describe("i sorgenti", () => {
   });
 
   it("la scrittura rifiuta un piano senza container o senza assi", () => {
-    const plan = planGroupVariants(variantReading("chip", [variantCell("Chip", "only")]));
+    const plan = planGroupVariants(variantReading("chip", [variantCell("Chip", "only")]), REAL_REGISTRIES);
     expect(plan.outcome).toBe("singolo");
     expect(() => groupVariantsCode(plan)).toThrow(/nome del container/);
   });
@@ -76,7 +76,7 @@ describe("i sorgenti", () => {
 describe("groupVariants con callTool finto", () => {
   it("verde: legge, valida e scrive, in due chiamate", async () => {
     const { callTool, codes } = scripted({ reading: variantReading("chip", CHIP_CELLS) }, WRITTEN);
-    await expect(groupVariants("chip", (reading) => planGroupVariants(reading), { callTool })).resolves.toEqual(WRITTEN);
+    await expect(groupVariants("chip", (reading) => planGroupVariants(reading, REAL_REGISTRIES), { callTool })).resolves.toEqual(WRITTEN);
     expect(codes).toHaveLength(2);
     expect(codes[0]).toContain(READER);
     expect(codes[1]).toContain("createVariantFromComponents");
@@ -84,13 +84,13 @@ describe("groupVariants con callTool finto", () => {
 
   it("le combinazioni non disegnate arrivano nell'esito dopo la scrittura", async () => {
     const { callTool } = scripted({ reading: variantReading("chip", CHIP_CELLS.filter((cell) => cell.id !== "chip-sm-true")) }, WRITTEN);
-    const result = await groupVariants("chip", (reading) => planGroupVariants(reading), { callTool });
+    const result = await groupVariants("chip", (reading) => planGroupVariants(reading, REAL_REGISTRIES), { callTool });
     expect(result.notDrawn).toEqual(["Chip / size=sm, removable=true"]);
   });
 
   it("il lettore passa il nome chiesto al sorgente", async () => {
     const { callTool, codes } = scripted({ reading: variantReading("chip", CHIP_CELLS) }, WRITTEN);
-    await groupVariants("Chip", (reading) => planGroupVariants(reading), { callTool });
+    await groupVariants("Chip", (reading) => planGroupVariants(reading, REAL_REGISTRIES), { callTool });
     expect(codes[0]).toContain('return readVariantCells("Chip");');
   });
 
@@ -99,7 +99,7 @@ describe("groupVariants con callTool finto", () => {
       container: { id: "c", name: "Chip", properties: ["size"], variants: [{ id: "a", name: "Chip", variant: { size: "md" } }] },
     });
     const { callTool, codes } = scripted({ reading }, WRITTEN);
-    const result = await groupVariants("chip", (r) => planGroupVariants(r), { callTool });
+    const result = await groupVariants("chip", (r) => planGroupVariants(r, REAL_REGISTRIES), { callTool });
     expect(result).toMatchObject({ outcome: "già raggruppato", container: "Chip", axes: ["size"] });
     expect(codes).toHaveLength(1);
   });
@@ -107,7 +107,7 @@ describe("groupVariants con callTool finto", () => {
   it("singolo → una chiamata sola, nessuna scrittura", async () => {
     const reading = variantReading("multiselect-panel", [variantCell("Multiselect Panel", "panel")]);
     const { callTool, codes } = scripted({ reading }, WRITTEN);
-    const result = await groupVariants("multiselect-panel", (r) => planGroupVariants(r), { callTool });
+    const result = await groupVariants("multiselect-panel", (r) => planGroupVariants(r, REAL_REGISTRIES), { callTool });
     expect(result).toMatchObject({ outcome: "singolo", axes: [] });
     expect(codes).toHaveLength(1);
   });
@@ -115,42 +115,42 @@ describe("groupVariants con callTool finto", () => {
   it("cella di partenza mancante → l'errore del nucleo la nomina e la scrittura non parte", async () => {
     const reading = variantReading("chip", CHIP_CELLS.filter((cell) => cell.id !== "chip-md-false"));
     const { callTool, codes } = scripted({ reading }, WRITTEN);
-    await expect(groupVariants("chip", (r) => planGroupVariants(r), { callTool })).rejects.toThrow(/cella di partenza/);
+    await expect(groupVariants("chip", (r) => planGroupVariants(r, REAL_REGISTRIES), { callTool })).rejects.toThrow(/cella di partenza/);
     expect(codes).toHaveLength(1);
   });
 
   it("il sorgente risponde con un errore → si rilancia così com'è", async () => {
     const { callTool, codes } = scripted({ error: "Più componenti rispondono a \"chip\"." }, WRITTEN);
-    await expect(groupVariants("chip", (r) => planGroupVariants(r), { callTool })).rejects.toThrow(/Più componenti rispondono/);
+    await expect(groupVariants("chip", (r) => planGroupVariants(r, REAL_REGISTRIES), { callTool })).rejects.toThrow(/Più componenti rispondono/);
     expect(codes).toHaveLength(1);
   });
 
   it("una lettura che non passa lo schema → errore col percorso zod, nessuna scrittura", async () => {
     const invalid: VariantCellsReading = { ...variantReading("chip", CHIP_CELLS), boards: [{ id: "", name: "Chip / size=md" }] };
     const { callTool, codes } = scripted({ reading: invalid }, WRITTEN);
-    await expect(groupVariants("chip", (r) => planGroupVariants(r), { callTool })).rejects.toThrow(/boards\.0\.id/);
+    await expect(groupVariants("chip", (r) => planGroupVariants(r, REAL_REGISTRIES), { callTool })).rejects.toThrow(/boards\.0\.id/);
     expect(codes).toHaveLength(1);
   });
 
   it("risultato senza reading né error → errore esplicito", async () => {
     const { callTool } = scripted({ altro: 1 }, WRITTEN);
-    await expect(groupVariants("chip", (r) => planGroupVariants(r), { callTool })).rejects.toThrow(/né "reading" né "error"/);
+    await expect(groupVariants("chip", (r) => planGroupVariants(r, REAL_REGISTRIES), { callTool })).rejects.toThrow(/né "reading" né "error"/);
   });
 
   it("l'uscita della scrittura che non passa lo schema è un errore, non un falso verde", async () => {
     const { callTool } = scripted({ reading: variantReading("chip", CHIP_CELLS) }, { outcome: "raggruppato" });
-    await expect(groupVariants("chip", (r) => planGroupVariants(r), { callTool })).rejects.toThrow(/non passa lo schema/);
+    await expect(groupVariants("chip", (r) => planGroupVariants(r, REAL_REGISTRIES), { callTool })).rejects.toThrow(/non passa lo schema/);
   });
 
   it("nome vuoto → errore prima di chiamare Penpot", async () => {
     const { callTool, codes } = scripted({ reading: variantReading("chip", CHIP_CELLS) }, WRITTEN);
-    await expect(groupVariants("  ", (r) => planGroupVariants(r), { callTool })).rejects.toThrow(/nome del componente è vuoto/);
+    await expect(groupVariants("  ", (r) => planGroupVariants(r, REAL_REGISTRIES), { callTool })).rejects.toThrow(/nome del componente è vuoto/);
     expect(codes).toHaveLength(0);
   });
 
   it("envelope di errore → errore di execute_code", async () => {
     const callTool: CallToolFn = async () => ({ isError: true, content: [{ type: "text", text: "boom" }] });
-    await expect(groupVariants("chip", (r) => planGroupVariants(r), { callTool })).rejects.toThrow(/execute_code di Penpot ha riportato un errore.*boom/);
+    await expect(groupVariants("chip", (r) => planGroupVariants(r, REAL_REGISTRIES), { callTool })).rejects.toThrow(/execute_code di Penpot ha riportato un errore.*boom/);
   });
 });
 
@@ -238,7 +238,7 @@ async function runWriteSource(plan: GroupVariantsPlan, penpot: unknown): Promise
 
 describe("il sorgente di scrittura su un Penpot finto", () => {
   it("Chip: crea il container, attende, rinomina gli assi e imposta i valori", async () => {
-    const plan = planGroupVariants(variantReading("chip", CHIP_CELLS));
+    const plan = planGroupVariants(variantReading("chip", CHIP_CELLS), REAL_REGISTRIES);
     const penpot = fakePenpot(CHIP_CELLS);
     await expect(runWriteSource(plan, penpot)).resolves.toEqual(WRITTEN);
     expect(penpot.state()).toEqual({
@@ -254,7 +254,7 @@ describe("il sorgente di scrittura su un Penpot finto", () => {
   });
 
   it("celle sovrapposte: le dispone in griglia e adatta il container; distanziate: non le tocca", async () => {
-    const plan = planGroupVariants(variantReading("chip", CHIP_CELLS));
+    const plan = planGroupVariants(variantReading("chip", CHIP_CELLS), REAL_REGISTRIES);
     const place = (positions: readonly [number, number][]) => {
       const penpot = fakePenpot(CHIP_CELLS);
       const geometry = CHIP_CELLS.map((cell, index) => {
@@ -280,7 +280,7 @@ describe("il sorgente di scrittura su un Penpot finto", () => {
   });
 
   it("una cella fuori dalla pagina corrente ferma la scrittura prima di creare il container", async () => {
-    const plan = planGroupVariants(variantReading("chip", CHIP_CELLS));
+    const plan = planGroupVariants(variantReading("chip", CHIP_CELLS), REAL_REGISTRIES);
     const penpot = fakePenpot(CHIP_CELLS);
     penpot.currentPage.getShapeById = () => null;
     await expect(runWriteSource(plan, penpot)).rejects.toThrow(/non è nella pagina corrente/);

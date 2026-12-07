@@ -11,7 +11,7 @@ import { createPdsServer, type PdsServerOptions, type PenpotAdapter } from "../.
 import { TOOL_NAMES } from "../../src/server/tools";
 import type { ThemeCatalog } from "../../src/shared/theme-generator";
 import { PDS_CONFIG } from "../fixtures/pds-config";
-import { badgeLettura, CHIP_CELLS, CONTRACTS, GROUP_CONTRACTS, layer, SCALE, shopCardLettura, variantCell, variantReading } from "../fixtures/components";
+import { badgeLettura, CHIP_CELLS, GROUP_CONTRACTS, layer, REGISTRIES, SCALE, shopCardLettura, variantCell, variantReading } from "../fixtures/components";
 import { carouselLettura } from "../fixtures/sections";
 
 /**
@@ -88,7 +88,7 @@ const manifest = (pds: unknown): string => JSON.stringify({ name: "x", pds });
 async function connect(options: Partial<PdsServerOptions> = {}): Promise<{ client: Client; root: string }> {
   const root = options.root ?? tempRoot();
   if (!existsSync(join(root, "package.json"))) writeFileSync(join(root, "package.json"), manifest(PDS_CONFIG));
-  const server = createPdsServer({ penpot: adapter(), contracts: CONTRACTS, ...options, root });
+  const server = createPdsServer({ penpot: adapter(), ...REGISTRIES, ...options, root });
   const client = new Client({ name: "test", version: "0.0.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
@@ -783,9 +783,8 @@ describe("i percorsi vengono dal campo pds (Story 1.4)", () => {
   it.each([
     ["describe_component", { name: "badge" }],
     ["tokens_from_css", { css: "@theme { --color-primary: #111111; }" }],
-    ["group_variants", { component: "chip" }],
   ] as const)("%s non usa percorsi: funziona anche senza campo pds", async (tool, args) => {
-    const { client, root } = await connect({ contracts: GROUP_CONTRACTS });
+    const { client, root } = await connect();
     put(root, "package.json", JSON.stringify({ name: "x" }));
     const result = await call(client, tool, args);
     expect(result.isError, textOf(result)).toBeFalsy();

@@ -1,27 +1,21 @@
 import { badge } from "@app/contracts";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { analyzeComponent, renderingAxesOf, variantAxes, verifyComponent, type Cella } from "../../src/core";
-import { badgeLettura, badgeRoot, CONTRACTS, SCALE, tokenTypeOf } from "../fixtures/components";
+import { badgeLettura, badgeRoot, REGISTRIES, SCALE, tokenTypeOf } from "../fixtures/components";
 
 /**
- * Bug 46: un asse di rendering si dichiara solo nel registro `RENDERING_AXES`
- * di `@app/contracts`, senza toccare `packages/scripts/src`. Il registro qui è
- * quello vero più una voce di prova sul Badge (`glow`), aggiunta dal mock del
- * pacchetto: verify e group-variants la trattano come gli assi di oggi.
+ * Bug 46: un asse di rendering si dichiara solo nel registro del pacchetto dei
+ * contratti, senza toccare `packages/scripts/src`. Il registro qui è quello
+ * vero più una voce di prova sul Badge (`glow`), passata in ingresso: verify e
+ * group-variants la trattano come gli assi di oggi.
  */
-vi.mock("@app/contracts", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@app/contracts")>();
-  return {
-    ...actual,
-    RENDERING_AXES: {
-      ...actual.RENDERING_AXES,
-      badge: [{ name: "glow", values: ["off", "on"], base: "off", prefix: "data-[glow={value}]:" }],
-    },
-  };
-});
+const renderingAxes = {
+  ...REGISTRIES.renderingAxes,
+  badge: [{ name: "glow", values: ["off", "on"], base: "off", prefix: "data-[glow={value}]:" }],
+};
 
-const input = { tokenTypeOf, scale: SCALE, contracts: CONTRACTS };
+const input = { tokenTypeOf, scale: SCALE, ...REGISTRIES, renderingAxes };
 
 /** Il Badge con le sei celle `glow=off` e una cella `glow=on` di colore diverso. */
 function badgeWithGlow() {
@@ -32,9 +26,9 @@ function badgeWithGlow() {
   return { ...lettura, cells };
 }
 
-describe("asse di rendering dichiarato solo in @app/contracts (bug 46)", () => {
+describe("asse di rendering dichiarato solo nel registro in ingresso (bug 46)", () => {
   it("renderingAxesOf legge la voce del registro", () => {
-    expect(renderingAxesOf("badge").map((axis) => axis.name)).toEqual(["glow"]);
+    expect(renderingAxesOf(renderingAxes, "badge").map((axis) => axis.name)).toEqual(["glow"]);
   });
 
   it("verify: l'asse non è estraneo e la cella non base dà classi prefissate sulla cella di partenza", () => {
@@ -46,7 +40,7 @@ describe("asse di rendering dichiarato solo in @app/contracts (bug 46)", () => {
   });
 
   it("group_variants: l'asse entra nella matrice dopo gli assi del contratto", () => {
-    expect(variantAxes(badge).map((axis) => [axis.name, axis.base])).toEqual([
+    expect(variantAxes(badge, renderingAxes).map((axis) => [axis.name, axis.base])).toEqual([
       ["variant", "default"],
       ["size", "md"],
       ["glow", "off"],

@@ -42,12 +42,12 @@ function fakePackage(files: Record<string, string>): string {
 }
 
 describe("isForbiddenSpecifier", () => {
-  it("`@app/contracts` è ammesso, con o senza sottopercorso", () => {
-    expect(isForbiddenSpecifier("@app/contracts")).toBe(false);
-    expect(isForbiddenSpecifier("@app/contracts/registry")).toBe(false);
+  it("`@app/contracts` è vietato come il resto di `@app/*`, con o senza sottopercorso", () => {
+    expect(isForbiddenSpecifier("@app/contracts")).toBe(true);
+    expect(isForbiddenSpecifier("@app/contracts/registry")).toBe(true);
   });
 
-  it("`@app/*` diverso da contracts è vietato, anche con traversata", () => {
+  it("`@app/*` è vietato, anche con traversata", () => {
     expect(isForbiddenSpecifier("@app/domain")).toBe(true);
     expect(isForbiddenSpecifier("@app/contracts/../domain")).toBe(true);
     expect(isForbiddenSpecifier("@app/contracts/..")).toBe(true);
@@ -68,16 +68,6 @@ describe("isForbiddenSpecifier", () => {
 });
 
 describe("checkBoundaries: verde", () => {
-  it("import di @app/contracts in src/", () => {
-    const report = checkBoundaries({
-      packageRoot: fakePackage({
-        "src/index.ts": 'import { COMPONENT_CONTRACTS } from "@app/contracts";\nimport { x } from "./local";\nexport { x };\n',
-        "src/local.ts": 'import type { ComponentContract } from "@app/contracts";\nexport const x = 1;\n',
-      }),
-    });
-    expect(report).toEqual({ violations: [], scanErrors: [], scannedFileCount: 2 });
-  });
-
   it("import relativo interno fra cartelle di src/ (`../shared/paths`) è verde", () => {
     const report = checkBoundaries({
       packageRoot: fakePackage({
@@ -130,6 +120,11 @@ describe("checkBoundaries: rosso", () => {
   function expectRed(report: BoundaryReport, specifier: string): void {
     expect(report.violations.some((violation) => violation.specifier === specifier), JSON.stringify(report)).toBe(true);
   }
+
+  it("`@app/contracts` è rosso, anche come solo tipo", () => {
+    expectRed(checkSource('import { COMPONENT_CONTRACTS } from "@app/contracts";\n'), "@app/contracts");
+    expectRed(checkSource('import type { ComponentContract } from "@app/contracts";\n'), "@app/contracts");
+  });
 
   it("`@app/domain` è rosso", () => {
     expectRed(checkSource('import { x } from "@app/domain";\n'), "@app/domain");
@@ -377,10 +372,14 @@ describe("checkBoundaries: regole v3 (Story 2.19)", () => {
   });
 
   describe("nucleo (src/core)", () => {
-    it("verde: relativi interni, @app/contracts e zod", () => {
+    it("rosso: `@app/contracts` nel nucleo", () => {
+      expectRule(check({ "src/core/a.ts": 'import type { ComponentContract } from "@app/contracts";\n' }), "core", { file: join("src", "core", "a.ts"), line: 1 });
+    });
+
+    it("verde: relativi interni e zod", () => {
       const report = check({
         "src/core/a.ts":
-          'import { b } from "./b";\nimport type { ComponentContract } from "@app/contracts";\nimport { z } from "zod";\nexport const a = z.string().parse(b);\nexport type C = ComponentContract;\n',
+          'import { b } from "./b";\nimport { z } from "zod";\nexport const a = z.string().parse(b);\n',
         "src/core/b.ts": 'export { c as b } from "./sub/c";\n',
         "src/core/sub/c.ts": 'import { d } from "../d";\nexport const c = d;\n',
         "src/core/d.ts": "// process.exit e console.log nei commenti non contano\nexport const d = \"x\";\n",

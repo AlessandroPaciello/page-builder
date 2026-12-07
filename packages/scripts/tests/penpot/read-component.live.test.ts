@@ -1,4 +1,4 @@
-import { badge, defineContract, type ComponentContract } from "@app/contracts";
+import { badge, defineContract, RENDERING_AXES, SECTION_DEFINITIONS, type ComponentContract } from "@app/contracts";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { kebabOf, Lettura, verifyComponent, type LetturaLayer } from "../../src/core";
@@ -116,7 +116,7 @@ describe.skipIf(!LIVE)("readComponent dal vivo (Penpot, file tailwind)", { timeo
   it("ShopCard in verifyComponent: il Badge annidato non dà blocchi né per override né per contratto", () => {
     // Il file non ha ancora chiavi di parte (le scrive pds-code, Story 2.29): senza, la verifica
     // si ferma alla domanda `part` e non guarda l'istanza. Qui si danno in memoria, dal nome del layer.
-    const findings = verifyComponent(withPartKeys(letture["shop-card"]!), { tokenTypeOf, scale: SCALE, contracts: CONTRACTS });
+    const findings = verifyComponent(withPartKeys(letture["shop-card"]!), { tokenTypeOf, scale: SCALE, contracts: CONTRACTS, sections: SECTION_DEFINITIONS, renderingAxes: RENDERING_AXES });
     expect(findings.filter((finding) => finding.level === "domanda" && finding.key === "part")).toEqual([]);
     // Controllo positivo: l'istanza c'è davvero in ogni cella promo=discount, quindi il filtro sotto non è vuoto per caso.
     const discount = letture["shop-card"]!.cells.filter((cell) => cell.variant["promo"] === "discount");

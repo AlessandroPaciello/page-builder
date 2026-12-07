@@ -1,9 +1,8 @@
-import type { ComponentContract } from "@app/contracts";
 
+import type { ComponentContract } from "./contract";
 import { isGenerated, readGeneratedHeader, withGeneratedHeader } from "./hash";
 import { camelCase, pascalCase, propAccess, propKey } from "./naming";
 import type { Cella, Change, Finding, PluginData, Suggerimento } from "./schemas";
-import { renderingAxesOf } from "./rendering";
 import {
   analyzeComponent,
   axesKey,
@@ -410,7 +409,7 @@ export function renderStories(model: ComponentModel, imports: ImportConvention):
   const children = defaultChildren(model);
   const tag = model.parts[0]?.element ?? "div";
   const label = LABELLED_ELEMENTS.has(tag) ? [`${q("aria-label")}: ${q(comp)}`] : [];
-  const declared = renderingAxesOf(contract.name);
+  const declared = model.renderingAxes;
   const story = (name: string, cell: ModelCell, extra: readonly string[]): string => {
     const args = [
       ...contract.axes.map((axis) => `${propKey(axis.name)}: ${q(cell.axes[axis.name]!)}`),
