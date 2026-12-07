@@ -11,7 +11,7 @@ risk: medium
 tracker_id: "139"
 remote: "https://github.com/AlessandroPaciello/page-builder/issues/139"
 severity: P2
-tracker_status: backlog
+tracker_status: done
 ---
 
 # Gli assi di rendering si dichiarano senza modificare pds
