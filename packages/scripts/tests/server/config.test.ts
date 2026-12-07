@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { readPdsConfig } from "../../src/server/config";
 import { PATHS } from "../../src/shared/paths";
+import { DS_IMPORTS } from "../fixtures/imports";
 import { PDS_CONFIG } from "../fixtures/pds-config";
 
 /** La matrice del campo `pds` (Story 1.3), su root temporanee, e il campo committato. */
@@ -41,6 +42,11 @@ const without = (key: keyof typeof PDS_CONFIG): Record<string, unknown> =>
 describe("readPdsConfig", () => {
   it("campo completo: i valori come scritti", () => {
     const written = { ...PDS_CONFIG, tokens_dir: "./tokens/src/", storybook_command: " pnpm storybook " };
+    expect(readPdsConfig(rootWithField(written))).toEqual(written);
+  });
+
+  it("gli specifier di import non sono percorsi: relativi con .., alias e package passano", () => {
+    const written = { ...PDS_CONFIG, cn_import: "../../../lib/utils", variants_import: "@/lib/cva", story_types_import: "@storybook/react" };
     expect(readPdsConfig(rootWithField(written))).toEqual(written);
   });
 
@@ -105,6 +111,11 @@ describe("readPdsConfig", () => {
 });
 
 describe("il campo pds committato", () => {
+  it("dichiara la convenzione di import del design system", () => {
+    const config = readPdsConfig(PATHS.repoRoot);
+    expect({ cn: config.cn_import, variants: config.variants_import, storyTypes: config.story_types_import }).toEqual(DS_IMPORTS);
+  });
+
   it("è valido e i suoi percorsi esistono", () => {
     const config = readPdsConfig(PATHS.repoRoot);
     const paths = [config.tokens_dir, config.ui_components_dir, config.contracts_dir, ...config.scan_dirs, config.a11y_baseline];

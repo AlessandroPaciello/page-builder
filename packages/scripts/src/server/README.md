@@ -30,7 +30,12 @@ Il processo MCP eredita l'ambiente in cui parte il client: servono **Node 22** (
 | `tokens_package` | nome del package dei token | sì |
 | `ui_package` | nome del package UI | sì |
 | `storybook_command` | comando che avvia Storybook | sì |
+| `cn_import` | specifier da cui lo scaffold importa `cn` | sì |
+| `variants_import` | specifier da cui `styles.ts` importa `cva` | sì |
+| `story_types_import` | specifier da cui le story importano `Meta` e `StoryObj` | sì |
 | `a11y_baseline` | percorso: la baseline di accessibilità | no |
+
+**Convenzione di import (Story 1.6).** `cn_import`, `variants_import` e `story_types_import` sono specifier (percorso relativo, alias o package), scritti tali e quali nell'import: un relativo si risolve dalla cartella del componente, `<ui_components_dir>/<name>/`, quindi la profondità sta nel valore (qui `../../lib/utils`, `class-variance-authority`, `@storybook/react`). I nomi importati restano `cn`, `cva`, `Meta`, `StoryObj`. Cambiarli aggiorna `styles.ts` e le story alla rigenerazione; un `<Comp>.tsx` esistente non si riscrive.
 
 I percorsi sono relativi alla root e non ne escono (niente percorsi assoluti né `..`); le stringhe non sono vuote. Una chiave mancante, sconosciuta o con un valore errato è un errore che la nomina, e gli errori arrivano tutti insieme.
 
@@ -40,9 +45,10 @@ I percorsi sono relativi alla root e non ne escono (niente percorsi assoluti né
 |---|---|
 | `tokens_dir` | `extract_theme` (dove scrive); livello 3 (quali file si rigenerano con `extract_theme`) |
 | `ui_components_dir` | `verify_component`, `build_order`, `generate_component` |
+| `cn_import`, `variants_import`, `story_types_import` | `generate_component` (gli import dei file generati) |
 | `scan_dirs` | livello 3 (le radici scansionate) |
 
-`verify_component`, `build_order`, `generate_component` ed `extract_theme` la leggono prima di toccare Penpot: con un campo `pds` errato rispondono `isError` e non scrivono niente. `describe_component`, `tokens_from_css` e `group_variants` non usano percorsi e funzionano lo stesso. Le altre chiavi, per ora, le espone solo `read_config`.
+`verify_component`, `build_order`, `generate_component` ed `extract_theme` la leggono prima di toccare Penpot: con un campo `pds` errato rispondono `isError` e non scrivono niente. `describe_component`, `tokens_from_css` e `group_variants` non usano la configurazione e funzionano lo stesso. Le altre chiavi, per ora, le espone solo `read_config`.
 
 ## Strumenti
 

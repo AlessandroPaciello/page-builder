@@ -23,6 +23,9 @@
     "tokens_package": "@penpot-ds/tokens",
     "ui_package": "@penpot-ds/ui",
     "storybook_command": "pnpm --filter storybook dev",
+    "cn_import": "../../lib/utils",
+    "variants_import": "class-variance-authority",
+    "story_types_import": "@storybook/react",
     "a11y_baseline": "_bmad-output/initiative-page-builder/spec-page-builder/a11y-baseline.md"
   },
   "scripts": {

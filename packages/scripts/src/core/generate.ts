@@ -42,9 +42,25 @@ export function componentPaths(componentsDir: string, name: string): ComponentPa
   return { styles: `${dir}/${comp}.styles.ts`, stories: `${dir}/${comp}.stories.tsx`, tsx: `${dir}/${comp}.tsx` };
 }
 
+/**
+ * Da dove i file generati importano ciò che non generano: la convenzione è del
+ * progetto (Story 1.6) e ogni specifier si scrive tale e quale nell'import.
+ * I nomi importati restano `cn`, `cva`, `Meta` e `StoryObj`.
+ */
+export interface ImportConvention {
+  /** `cn`, nello scaffold del `<Comp>.tsx`. */
+  readonly cn: string;
+  /** `cva`, nello `styles.ts`. */
+  readonly variants: string;
+  /** `Meta` e `StoryObj`, nello `stories.tsx`. */
+  readonly storyTypes: string;
+}
+
 export interface GenerateInput extends CoreInput {
   /** La cartella dei componenti, relativa alla root e normalizzata: i path dei `Change` stanno qui sotto. */
   readonly componentsDir: string;
+  /** La convenzione di import del progetto. */
+  readonly imports: ImportConvention;
   /** I componenti già generati (nomi kebab): un'istanza annidata deve stare qui. */
   readonly generated: readonly string[];
   /** Lo `styles.ts` attuale, se esiste: per l'aggiornamento e per il confronto delle parti. */
@@ -262,14 +278,14 @@ function renderInstance(model: ComponentModel, part: ModelPart): { table?: strin
 }
 
 /** Il corpo di `<Comp>.styles.ts`, senza intestazione. */
-export function renderStyles(model: ComponentModel): string {
+export function renderStyles(model: ComponentModel, imports: ImportConvention): string {
   const { comp, id, contract, parts } = model;
   const instances = parts.filter((part) => part.instance !== undefined);
   const nestedImports = [...new Set(instances.map((part) => part.instance!.name))]
     .sort()
     .map((name) => importLine(`type { ${pascalCase(name)}Axes }`, `../${name}/${pascalCase(name)}.styles`));
   const lists = parts.filter((part) => part.list).map((part) => q(part.key));
-  const out = [importLine("{ cva }", "class-variance-authority"), ""];
+  const out = [importLine("{ cva }", imports.variants), ""];
   if (nestedImports.length > 0) out.push(...nestedImports, "");
   out.push(
     `/** Assi \`option\` del contratto "${contract.name}" (v${contract.version}). */`,
@@ -387,7 +403,7 @@ function stateStory(model: ComponentModel, base: ModelCell, state: InteractiveSt
  * non di stato e, dopo ognuna, una per ogni cella di stato disegnata sugli
  * stessi assi (e con gli assi di rendering al valore di base).
  */
-export function renderStories(model: ComponentModel): string {
+export function renderStories(model: ComponentModel, imports: ImportConvention): string {
   const { comp, contract } = model;
   const taken = new Set<string>();
   const fields = fieldArgs(contract);
@@ -429,7 +445,7 @@ export function renderStories(model: ComponentModel): string {
     return out;
   });
   return [
-    importLine("type { Meta, StoryObj }", "@storybook/react"),
+    importLine("type { Meta, StoryObj }", imports.storyTypes),
     "",
     importLine(`{ ${comp} }`, `./${comp}`),
     "",
@@ -495,7 +511,7 @@ function renderPart(model: ComponentModel, part: ModelPart, fields: ReadonlySet<
 }
 
 /** Lo scaffold di `<Comp>.tsx`: si scrive una volta sola, poi è dello sviluppatore. */
-export function renderScaffold(model: ComponentModel): string {
+export function renderScaffold(model: ComponentModel, imports: ImportConvention): string {
   const { comp, id, contract, parts } = model;
   const root = parts[0]!;
   const tag = root.element ?? "div";
@@ -519,7 +535,7 @@ export function renderScaffold(model: ComponentModel): string {
     "// Scaffold di pds: da qui in poi questo file è dello sviluppatore e la rigenerazione non lo tocca.",
     importLine("type { ComponentProps }", "react"),
     "",
-    importLine("{ cn }", "../../lib/utils"),
+    importLine("{ cn }", imports.cn),
     ...instances.map((name) => importLine(`{ ${pascalCase(name)} }`, `../${name}/${pascalCase(name)}`)),
     importLine(`{ ${stylesImports.join(", ")} }`, `./${comp}.styles`),
     "",
@@ -648,13 +664,13 @@ export function generateComponent(
   if (model === undefined || findings.some(isStopping)) return { changes: [], findings, suggestions: [] };
 
   const paths = componentPaths(input.componentsDir, model.name);
-  const styles = withGeneratedHeader(renderStyles(model));
-  const stories = withGeneratedHeader(renderStories(model));
+  const styles = withGeneratedHeader(renderStyles(model, input.imports));
+  const stories = withGeneratedHeader(renderStories(model, input.imports));
   const changes: Change[] = [];
   const pending = [fileChange(paths.styles, styles, input.existingStyles, findings), fileChange(paths.stories, stories, input.existingStories, findings)];
   if (findings.some(isStopping)) return { changes: [], findings, suggestions: [] };
   for (const change of pending) if (change !== undefined) changes.push(change);
-  const scaffold = input.existingTsx === undefined ? renderScaffold(model) : undefined;
+  const scaffold = input.existingTsx === undefined ? renderScaffold(model, input.imports) : undefined;
   if (scaffold !== undefined) changes.push({ action: "crea", path: paths.tsx, content: scaffold });
 
   const previous = input.existingStyles === undefined ? undefined : partsOfStyles(input.existingStyles, model.id);

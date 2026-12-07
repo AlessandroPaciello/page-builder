@@ -11,8 +11,9 @@ import { cleanup, render } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { describe, expect, it } from "vitest";
 
-import { generateComponent, type Change } from "../src/core";
+import { generateComponent, type Change, type ImportConvention } from "../src/core";
 import { badgeLettura, CONTRACTS } from "./fixtures/components";
+import { DS_IMPORTS } from "./fixtures/imports";
 import { carouselLettura, SECTION_INPUT } from "./fixtures/sections";
 
 /**
@@ -27,10 +28,11 @@ import { carouselLettura, SECTION_INPUT } from "./fixtures/sections";
  * `@penpot-ds/ui`, che è un package dell'app (lo porterebbe nel grafo di
  * `turbo run build --filter=web`, e con lui `@app/contracts`).
  *
- * Gli stub (`lib/utils.ts`, `domains/shop-card/ShopCard.tsx`) coprono ciò che il
- * generatore dà per esistente: la cartella della prova non contiene i componenti
- * scritti a mano, e le story della sezione Carousel importano il figlio di
- * default `ShopCard`. Il test non scrive sotto `src/` e rimuove la cartella in
+ * Gli stub coprono ciò che il generatore dà per esistente: i moduli della
+ * convenzione di import (Story 1.6: quella del design system e una diversa,
+ * ognuna coi propri) e `domains/shop-card/ShopCard.tsx`, perché la cartella
+ * della prova non contiene i componenti scritti a mano e le story della sezione
+ * Carousel importano il figlio di default `ShopCard`. Il test non scrive sotto `src/` e rimuove la cartella in
  * `finally`.
  */
 
@@ -42,6 +44,25 @@ export function cn(...inputs: unknown[]): string {
   return inputs.filter(Boolean).join(" ");
 }
 `;
+
+/** Una convenzione di import e i moduli che il progetto deve avere perché risolva (path relativi alla root della prova). */
+interface Convention {
+  readonly imports: ImportConvention;
+  readonly stubs: Readonly<Record<string, string>>;
+}
+
+/** `cva` e i tipi di Storybook vengono dai package installati: serve solo `cn`. */
+const DS_CONVENTION: Convention = { imports: DS_IMPORTS, stubs: { "lib/utils.ts": STUB_UTILS } };
+
+/** Una convenzione diversa: tre moduli del progetto, e nessun `lib/utils`. */
+const OTHER_CONVENTION: Convention = {
+  imports: { cn: "../../shared/class-names", variants: "../../shared/variants", storyTypes: "../../shared/story-types" },
+  stubs: {
+    "shared/class-names.ts": STUB_UTILS,
+    "shared/variants.ts": 'export { cva } from "class-variance-authority";\n',
+    "shared/story-types.ts": 'export type { Meta, StoryObj } from "@storybook/react";\n',
+  },
+};
 
 const STUB_SHOP_CARD = `/**
  * Stub di \`domains/shop-card/ShopCard\`: le story della sezione Carousel lo
@@ -69,7 +90,7 @@ const TSCONFIG = `${JSON.stringify(
   {
     extends: "../../tsconfig.json",
     compilerOptions: { noEmit: true, jsx: "react-jsx", lib: ["ESNext", "DOM", "DOM.Iterable"] },
-    include: ["domains/**/*.ts", "domains/**/*.tsx", "lib/**/*.ts"],
+    include: ["domains/**/*.ts", "domains/**/*.tsx", "lib/**/*.ts", "shared/**/*.ts"],
   },
   null,
   2,
@@ -97,14 +118,16 @@ function writeChange(root: string, change: Change): void {
 }
 
 /** Genera Badge e Carousel nella root data, con gli stub e il tsconfig; restituisce i path delle story. */
-function generateInto(root: string): string[] {
-  mkdirSync(join(root, "lib"), { recursive: true });
+function generateInto(root: string, { imports, stubs }: Convention = DS_CONVENTION): string[] {
   mkdirSync(join(root, "domains", "shop-card"), { recursive: true });
-  writeFileSync(join(root, "lib", "utils.ts"), STUB_UTILS);
+  for (const [path, content] of Object.entries(stubs)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), content);
+  }
   writeFileSync(join(root, "domains", "shop-card", "ShopCard.tsx"), STUB_SHOP_CARD);
   writeFileSync(join(root, "tsconfig.json"), TSCONFIG);
 
-  const input = { ...SECTION_INPUT, contracts: CONTRACTS, componentsDir: COMPONENTS_DIR, generated: [] as string[] };
+  const input = { ...SECTION_INPUT, contracts: CONTRACTS, componentsDir: COMPONENTS_DIR, imports, generated: [] as string[] };
   for (const lettura of [badgeLettura(), carouselLettura()]) {
     const result = generateComponent(lettura, input);
     expect(result.findings, `il generatore si ferma su "${lettura.component}"`).toEqual([]);
@@ -155,10 +178,18 @@ function tempRoot(): string {
 }
 
 describe("output del generatore: compila e le story rendono", () => {
-  it("Badge e Carousel generati: tsc --noEmit esce 0 e ogni story dichiara `args` e rende", async () => {
+  it.each([
+    ["del design system", DS_CONVENTION],
+    ["diversa", OTHER_CONVENTION],
+  ])("convenzione %s: Badge e Carousel compilano con tsc --noEmit e ogni story dichiara `args` e rende", async (_label, convention) => {
     const root = tempRoot();
     try {
-      const stories = generateInto(root);
+      const stories = generateInto(root, convention);
+      // `cva` e Storybook risolverebbero anche coi package di sempre: si controlla che i generati usino la convenzione.
+      const badge = (file: string): string => readFileSync(join(root, "domains", "badge", file), "utf8");
+      expect(badge("Badge.styles.ts")).toContain(`from "${convention.imports.variants}";`);
+      expect(badge("Badge.stories.tsx")).toContain(`from "${convention.imports.storyTypes}";`);
+      expect(badge("Badge.tsx")).toContain(`from "${convention.imports.cn}";`);
       const checked = typeCheck(root);
       expect(checked.status, `tsc non compila i generati:\n${checked.output}`).toBe(0);
       for (const storiesPath of stories) await expectStoriesRender(storiesPath);
