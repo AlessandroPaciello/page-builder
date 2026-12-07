@@ -71,3 +71,4 @@ La pipeline rigenera tema e un componente da una root diversa da quella di page-
 - Decision: 2026-12-07 — l'attesa su page-builder 2.46 e 2.54 è chiusa: sono entrambe fatte.
 - Decision: 2026-12-07 — la 1.7 è chiusa come fatta, assorbita dalla 1.5: contratti, sezioni e assi di rendering sono ingressi obbligatori del nucleo, caricati dal server; i test della pipeline non usano `vi.mock` sui registri (R3). Nessun lavoro né plan propri.
 - Decision: 2026-12-07 — la 1.9 porta in CI `check-types`, `lint` e `test` di `pds/` (la CI per `pds/` fa solo install e build, e spostata la pipeline non girerebbero più) e dà ai test dati di prova propri; la 1.10 si verifica sulla PR verso `develop`, perché la CI parte sulle PR e su `main`.
+- Decision: 2026-12-07 — dalla pianificazione della 1.8: i gate di contrasto e font restano in `packages/ui` e nella 1.8 escono solo i valori; li sposta in `pds/` la 1.9, insieme al lettore dei valori.
