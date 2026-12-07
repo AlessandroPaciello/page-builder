@@ -38,6 +38,7 @@ Gli id citati sono quelli del report dello spike 2.44 («spike», con le rispost
 - R14: page-builder usa il pacchetto pubblicato al posto del `link:` verso `pds/` e l'editor continua a funzionare; nessuna copia parallela. Si dimostra con test e build dell'editor sul pacchetto pubblicato.
 - R15: il design system vive in un repo dedicato, con la storia git di `pds/`, il contesto BMad e il devcontainer installati, le issue aperte trasferite e la CI verde. Si dimostra con la CI verde nel repo nuovo e con page-builder e bmad-ui che lo usano come pacchetto pubblicato.
 - R16: durante lo spostamento page-builder usa i pacchetti di `pds/` con `link:` e la sua CI resta verde, senza copia parallela. Si dimostra con build, test ed editor di page-builder verdi dopo ogni spostamento.
+- R17: la pipeline tiene le regole separate dagli accessi esterni (Penpot, disco, MCP), senza cambiare il comportamento degli strumenti. Si dimostra con ogni strumento provato con sostituti in memoria al posto di Penpot, disco e server MCP, e con un controllo nella CI che diventa rosso se una regola importa un accesso esterno.
 
 ## Constraints
 
@@ -96,3 +97,4 @@ Gli id citati sono quelli del report dello spike 2.44 («spike», con le rispost
 - Open question: nomi delle chiavi nuove (radici di scansione, root del server) e dove il file del consumatore per i gate è dichiarato.
 - Decision: 2026-12-06 — le copie `.agents/skills` e `.claude/skills` di `pds-design`, `pds-code`, `pds-setup` e `bmad-git-flow` sono state riallineate a `skills/` (PR #152, #153, #154, con i quattro bug D1, C4, G2, G3 della review).
 - Decision: 2026-12-06 — i requisiti sono derivati dal report dello spike 2.44 e dalla review delle skill pds; R1–R16 coprono i sette gruppi (b), la risposta (a) e i verdetti *libreria* (P2, P18, P27, P32, P33, P41, P42). Le osservazioni *bug pds* restano nelle entry 2.45–2.54 di page-builder: l'epica 1 dipende da 2.46 e 2.54.
+- Decision: 2026-12-07 — la pipeline adotta un'architettura ports & adapters leggera (R17), nell'epica 1, tra lo spostamento in `pds/` (1.9) e la verifica di isolamento (1.10): lo spostamento resta da solo e la verifica si fa sulla struttura finale. Esclusi Clean Architecture a strati, DDD, container di dependency injection e la divisione in più pacchetti.
