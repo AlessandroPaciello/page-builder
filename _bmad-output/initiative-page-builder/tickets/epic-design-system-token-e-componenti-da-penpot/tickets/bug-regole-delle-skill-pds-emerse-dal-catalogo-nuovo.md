@@ -11,7 +11,7 @@ risk: low
 severity: P3
 tracker_id: "147"
 remote: "https://github.com/AlessandroPaciello/page-builder/issues/147"
-tracker_status: backlog
+tracker_status: done
 ---
 
 # Regole delle skill pds emerse dal catalogo nuovo
