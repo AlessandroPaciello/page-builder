@@ -7,7 +7,7 @@
 | Domanda (`key`) | Dove | Valori ammessi | Effetto |
 |---|---|---|---|
 | `contract` | container del componente (o della sezione) | `nome@versione` del registro | chiude il blocco «manca il contratto»; senza, `verify_component` non analizza chiavi e doppioni |
-| `part` | layer senza chiave | il kebab proposto (es. `etichetta`), `ignora`, oppure un'altra chiave kebab scelta dall'utente | la parte prende `data-slot`; `ignora` fonde il layer nel genitore e **le sue classi vanno perse**; un'altra chiave serve quando la stessa chiave compare in rami diversi (blocco del nucleo: «cambia la chiave») |
+| `part` | layer senza chiave | il kebab proposto (es. `etichetta`), `ignora`, oppure un'altra chiave kebab scelta dall'utente | la parte prende `data-slot`; `ignora` fonde il layer nel genitore e **le sue classi vanno perse**, e su un contenitore (una riga, una colonna) si perde anche il **layout dei figli**: per un contenitore la scelta di default è la chiave; un'altra chiave serve quando la stessa chiave compare in rami diversi (blocco del nucleo: «cambia la chiave») |
 | `repeat` | layer la cui chiave è già di un fratello | `lista` \| `parte-nuova` | `lista`: la parte si ripete (un `.map` nel TSX, una `cva` sola); `parte-nuova`: resta aperta la domanda `part` per la chiave nuova |
 | `element` | parte con nome da titolo, solo quando il `<Comp>.tsx` non esiste | `h2` \| `h3` \| `p` | l'elemento che lo scaffold crea |
 | `slot` | layer di sezione i cui figli sono tutti istanze e più slot li ammettono | gli id degli slot candidati | il layer diventa quello slot; i figli sono esempi, non parti |
