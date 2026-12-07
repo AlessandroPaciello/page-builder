@@ -12,7 +12,7 @@ risk: medium
 severity: P2
 tracker_id: "138"
 remote: "https://github.com/AlessandroPaciello/page-builder/issues/138"
-tracker_status: backlog
+tracker_status: done
 ---
 
 # Strada dal design: un componente nuovo con assi non si raggruppa senza contratto
