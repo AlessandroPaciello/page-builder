@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { componentPaths, generateComponent, verifyComponent, type Change, type Finding, type GenerateInput, type LetturaLayer } from "../../src/core";
 import { layer } from "../fixtures/components";
+import { DS_IMPORTS } from "../fixtures/imports";
 import { carouselLettura, carouselRoot, carouselSenzaVarianti, SECTION_INPUT, slide } from "../fixtures/sections";
 
 /**
@@ -9,7 +10,7 @@ import { carouselLettura, carouselRoot, carouselSenzaVarianti, SECTION_INPUT, sl
  * `Lettura` scritte a mano. Una prova per ogni riga della matrice della spec.
  */
 
-const input: GenerateInput = { ...SECTION_INPUT, contracts: {}, componentsDir: "ui/domains", generated: [] };
+const input: GenerateInput = { ...SECTION_INPUT, contracts: {}, componentsDir: "ui/domains", imports: DS_IMPORTS, generated: [] };
 
 const domandaDi = (findings: readonly Finding[], key: string) =>
   findings.find((finding) => finding.level === "domanda" && finding.key === key);

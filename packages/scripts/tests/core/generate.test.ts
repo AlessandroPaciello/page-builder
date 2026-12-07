@@ -18,6 +18,7 @@ import {
   type LetturaLayer,
 } from "../../src/core";
 import { badgeInstance, badgeLettura, badgeRoot, CONTRACTS, layer, multiselectLettura, SCALE, shopCardLettura, tokenTypeOf } from "../fixtures/components";
+import { DS_IMPORTS } from "../fixtures/imports";
 
 /**
  * Livello 1 della CI (Story 2.22): generazione di `styles.ts`, story e
@@ -28,7 +29,7 @@ import { badgeInstance, badgeLettura, badgeRoot, CONTRACTS, layer, multiselectLe
 const COMPONENTS = "packages/ui/src/domains";
 const pathsOf = (name: string) => componentPaths(COMPONENTS, name);
 
-const base = { tokenTypeOf, scale: SCALE, contracts: CONTRACTS, componentsDir: COMPONENTS, generated: [] as string[] };
+const base = { tokenTypeOf, scale: SCALE, contracts: CONTRACTS, componentsDir: COMPONENTS, imports: DS_IMPORTS, generated: [] as string[] };
 
 const generate = (lettura: Lettura, extra: Partial<GenerateInput> = {}) => generateComponent(lettura, { ...base, ...extra });
 
@@ -50,6 +51,27 @@ describe("generateComponent — cartella in ingresso", () => {
 
   it("cartella vuota = la root", () => {
     expect(componentPaths("", "badge").tsx).toBe("badge/Badge.tsx");
+  });
+});
+
+describe("generateComponent — convenzione di import (Story 1.6)", () => {
+  const OTHER = { cn: "~/stile/cn", variants: "../../../vendor/cva", storyTypes: "@storybook/react-vite" };
+  const importsOf = (changes: readonly Change[], suffix: string): string[] => contentOf(changes, suffix).split("\n").filter((line) => line.startsWith("import "));
+
+  it("la convenzione di page-builder: gli import di sempre", () => {
+    const { changes } = generate(badgeLettura());
+    expect(importsOf(changes, ".styles.ts")).toContain('import { cva } from "class-variance-authority";');
+    expect(importsOf(changes, ".stories.tsx")).toContain('import type { Meta, StoryObj } from "@storybook/react";');
+    expect(importsOf(changes, "Badge.tsx")).toContain('import { cn } from "../../lib/utils";');
+  });
+
+  it("una convenzione diversa: styles, stories e scaffold importano da quei valori, tali e quali", () => {
+    const { changes } = generate(badgeLettura(), { imports: OTHER });
+    expect(importsOf(changes, ".styles.ts")).toContain('import { cva } from "../../../vendor/cva";');
+    expect(importsOf(changes, ".stories.tsx")).toContain('import type { Meta, StoryObj } from "@storybook/react-vite";');
+    expect(importsOf(changes, "Badge.tsx")).toContain('import { cn } from "~/stile/cn";');
+    const all = changes.map((change) => (change.action === "elimina" ? "" : change.content)).join("\n");
+    for (const specifier of Object.values(DS_IMPORTS)) expect(all).not.toContain(JSON.stringify(specifier));
   });
 });
 

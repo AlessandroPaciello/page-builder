@@ -42,8 +42,8 @@ import { writeThemeFiles } from "./write-theme";
  *   vero.
  * - Nessuno stato: ogni chiamata rilegge il catalogo token (da cui
  *   `tokenTypeOf` e `scale`) e i componenti.
- * - I percorsi vengono dal campo `pds` (`config.ts`), riletto a ogni chiamata
- *   di chi ne ha bisogno, prima di Penpot: una configurazione errata ferma
+ * - I percorsi e la convenzione di import vengono dal campo `pds`
+ *   (`config.ts`), riletto a ogni chiamata di chi ne ha bisogno, prima di Penpot: una configurazione errata ferma
  *   lo strumento senza scrivere.
  * - Mai su Penpot, tranne `group_variants`: l'adattatore espone solo letture e
  *   l'unica scrittura su Penpot, che passa dal piano del nucleo
@@ -187,11 +187,13 @@ export function createPdsServer(options: PdsServerOptions): McpServer {
     "generate_component",
     { description: TOOLS.generate_component.description, inputSchema: TOOLS.generate_component.input, outputSchema: TOOLS.generate_component.output },
     guarded(async ({ name }) => {
-      const componentsDir = readComponentsDir();
+      const config = readPdsConfig(root);
+      const componentsDir = normalizeDir(config.ui_components_dir);
+      const imports = { cn: config.cn_import, variants: config.variants_import, storyTypes: config.story_types_import };
       const lettura = await penpot.readComponent(name);
       const input = await context();
       const component = letturaName(lettura, contracts, sections);
-      const result = generate(lettura, { ...input, ...existing(componentsDir, component), componentsDir, generated: generatedComponents(root, componentsDir) });
+      const result = generate(lettura, { ...input, ...existing(componentsDir, component), componentsDir, imports, generated: generatedComponents(root, componentsDir) });
       // Con un blocco o una domanda aperta non si scrive niente, qualunque cosa contengano i `changes`.
       const written = result.findings.some(isStopping) ? [] : writeChanges(root, componentsDir, component, result.changes);
       return { changes: result.changes, findings: result.findings, suggestions: result.suggestions, written };

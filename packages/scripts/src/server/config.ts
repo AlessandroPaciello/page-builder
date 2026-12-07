@@ -31,6 +31,10 @@ export const PdsConfig = z.strictObject(
     tokens_package: text,
     ui_package: text,
     storybook_command: text,
+    // Specifier, non percorsi: un relativo con ".." è legittimo.
+    cn_import: text,
+    variants_import: text,
+    story_types_import: text,
     a11y_baseline: path.optional(),
   },
   kind("un oggetto"),

@@ -715,6 +715,44 @@ describe("i percorsi vengono dal campo pds (Story 1.4)", () => {
     expect(existsSync(join(root, "lib/componenti/badge/Badge.styles.ts"))).toBe(true);
   });
 
+  const OTHER_IMPORTS = { cn_import: "~/stile/cn", variants_import: "@acme/cva", story_types_import: "@acme/story-types" };
+  const read = (root: string, path: string): string => readFileSync(join(root, path), "utf8");
+
+  it("convenzione di import cambiata a server avviato: styles e stories aggiornati, TSX intatto, un componente nuovo la usa (Story 1.6)", async () => {
+    const { client, root } = await connect();
+    await call(client, "generate_component", { name: "badge" });
+    const tsx = read(root, BADGE.tsx);
+    expect(tsx).toContain(`from "${PDS_CONFIG.cn_import}";`);
+    expect(read(root, BADGE.styles)).toContain(`from "${PDS_CONFIG.variants_import}";`);
+    expect(read(root, BADGE.stories)).toContain(`from "${PDS_CONFIG.story_types_import}";`);
+
+    put(root, "package.json", manifest({ ...PDS_CONFIG, ...OTHER_IMPORTS }));
+    const result = await call(client, "generate_component", { name: "badge" });
+    expect(result.isError, textOf(result)).toBeFalsy();
+    expect(writtenBy(result)).toEqual([BADGE.styles, BADGE.stories]);
+    expect(read(root, BADGE.styles)).toContain(`from "${OTHER_IMPORTS.variants_import}";`);
+    expect(read(root, BADGE.stories)).toContain(`from "${OTHER_IMPORTS.story_types_import}";`);
+    expect(read(root, BADGE.tsx)).toBe(tsx);
+
+    await call(client, "generate_component", { name: "carousel" });
+    expect(read(root, CAROUSEL.tsx)).toContain(`from "${OTHER_IMPORTS.cn_import}";`);
+  });
+
+  it.each(["cn_import", "variants_import", "story_types_import"] as const)("generate_component senza %s o con \"\" → isError che nomina la chiave, niente scritto", async (key) => {
+    const { [key]: _omitted, ...missing } = PDS_CONFIG;
+    for (const [config, message] of [
+      [missing, `${key}: manca`],
+      [{ ...PDS_CONFIG, [key]: "" }, `${key}: non può essere vuota`],
+    ] as const) {
+      const { client, root } = await connect();
+      put(root, "package.json", manifest(config));
+      const result = await call(client, "generate_component", { name: "badge" });
+      expect(result.isError).toBe(true);
+      expect(textOf(result)).toContain(message);
+      expect(snapshot(root)).toEqual({});
+    }
+  });
+
   const PATH_TOOLS = [
     ["verify_component", { name: "badge" }],
     ["build_order", { names: ["badge"] }],
