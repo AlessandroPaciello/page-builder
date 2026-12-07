@@ -5,6 +5,10 @@
 set -e
 cd "$(dirname "$0")/.."
 
+# Il server lavora su questo repo (campo `pds` del package.json): una PDS_ROOT
+# già impostata da chi lancia vince, anche sul .env.
+caller_root="${PDS_ROOT:-}"
+
 # Token e variabili del progetto (stesso .env di direnv), se il client non le ha passate.
 if [ -f .env ]; then
   set -a
@@ -31,4 +35,6 @@ if ! command -v pnpm >/dev/null 2>&1; then
   exit 1
 fi
 
-exec pnpm --silent --filter @penpot-ds/scripts pds
+export PDS_ROOT="${caller_root:-${PDS_ROOT:-$PWD}}"
+
+exec pnpm --silent --dir pds/packages/scripts pds

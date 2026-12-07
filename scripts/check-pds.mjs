@@ -15,6 +15,9 @@ const REQUIRED = [
   "pds/packages/tokens/node_modules",
   "pds/packages/tokens/dist/index.js",
   "pds/packages/tokens/dist/index.d.ts",
+  "pds/packages/ui/node_modules",
+  "pds/packages/scripts/node_modules",
+  "pds/apps/storybook/node_modules",
 ];
 
 const root = new URL("../", import.meta.url);

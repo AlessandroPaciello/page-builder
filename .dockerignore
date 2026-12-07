@@ -23,6 +23,7 @@ docs
 .turbo
 **/.turbo
 **/dist
+**/storybook-static
 **/tsconfig.tsbuildinfo
 # Test e CI non servono dentro l'immagine.
 .github

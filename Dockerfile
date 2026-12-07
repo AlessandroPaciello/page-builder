@@ -41,6 +41,9 @@ COPY packages/config/package.json packages/config/
 # i suoi manifest stanno qui e ha un secondo install.
 COPY pds/package.json pds/pnpm-workspace.yaml pds/pnpm-lock.yaml pds/
 COPY pds/packages/tokens/package.json pds/packages/tokens/
+COPY pds/packages/ui/package.json pds/packages/ui/
+COPY pds/packages/scripts/package.json pds/packages/scripts/
+COPY pds/apps/storybook/package.json pds/apps/storybook/
 # Il postinstall di @app/db esegue `prisma generate`: serve prisma.config.ts e
 # lo schema, altrimenti il generate fallisce ("schema.prisma: file not found").
 # Le migration NON servono qui: arrivano solo nello stage migrator.
