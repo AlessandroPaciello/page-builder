@@ -1,11 +1,13 @@
 ---
+tracker_id: "170"
+remote: "https://github.com/AlessandroPaciello/page-builder/issues/170"
 type: epic
 title: "page-builder usa i componenti del design system"
 parent: initiative-page-builder
 covers: [R3]
 sources: []
 companions: []
-after: [epic-design-system-token-e-componenti-da-penpot]
+after: []
 risk: medium
 refined: true
 ---
@@ -62,7 +64,7 @@ Chi usa page-builder fa login, registrazione, menu utente e cambio tema con i co
 - Decision: 2026-12-07 — l'accessibilità degli errori dei form (voce di `deferred-work.md`) entra nella 7.1.
 - Decision: 2026-12-07 — controllo a video solo in tema chiaro; con la sostituzione i ritocchi `dark:` dei componenti a mano si perdono ed è accettato.
 - Decision: 2026-12-07 — 7.2, 7.3 e 7.4 aspettano l'epica 2 di initiative-design-system; `after` non raggiunge un'altra iniziativa, quindi il blocco è la domanda `unknown` di ogni entry.
-- Waits on epic-design-system-token-e-componenti-da-penpot because: 7.2–7.4 usano le correzioni 2.49–2.53 di scaffold e story; la 7.1 può partire subito.
+- Decision: 2026-12-07 — nessun blocco sull'intera epica: 7.2–7.4 usano le correzioni 2.49–2.53 di scaffold e story; la 7.1 può partire subito.
 - Assumption: la 7.1 tocca l'export pubblico di `pds/packages/ui` e il suo test mentre l'epica 1 del design system è aperta; si coordina con la sua verifica di isolamento.
 - Decision: 2026-12-07 — `apps/web` non ha test: li crea la 7.1 sui form e le story successive li estendono.
 - Decision: 2026-12-07 — il Button con sola icona è dell'epica 2 di initiative-design-system; la 7.2 lo usa e non cambia il contratto per questo.

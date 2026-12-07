@@ -9,6 +9,9 @@ assignee: ""
 refined: false
 hitl: true
 risk: low
+tracker_id: "177"
+remote: "https://github.com/AlessandroPaciello/page-builder/issues/177"
+tracker_status: backlog
 ---
 
 # Le notifiche vengono dalla libreria

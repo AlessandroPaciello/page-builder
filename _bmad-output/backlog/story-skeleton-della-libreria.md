@@ -9,6 +9,9 @@ assignee: ""
 refined: false
 hitl: true
 risk: low
+tracker_id: "176"
+remote: "https://github.com/AlessandroPaciello/page-builder/issues/176"
+tracker_status: backlog
 ---
 
 # Lo Skeleton viene dalla libreria
