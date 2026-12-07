@@ -7,6 +7,7 @@ sources: []
 companions: []
 risk: medium
 refined: true
+status: in-progress
 ---
 
 # Il design system come progetto separato
