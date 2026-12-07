@@ -10,7 +10,7 @@
       "version": "22.23.1"
     },
     "./tool-kit": {
-      "packages": "jq htop tree"
+      "packages": "jq htop tree python3"
     },
     "./ai-tools": {},
     "ghcr.io/devcontainers-extra/features/uv:1": {},
