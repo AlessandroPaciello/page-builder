@@ -573,6 +573,7 @@ covers = ["R2"]
 after = []
 hitl = false
 risk = "low"
+refine = true
 references = ["_bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md"]
 
 [[entry]]

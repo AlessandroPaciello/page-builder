@@ -20,7 +20,7 @@ Una tabella, nell'ordine che conta:
 
 Poi un riepilogo in una riga, con i due numeri che il designer guarda per primi:
 
-- **chiavi mancanti**: layer senza `part` (domande `part`; fra le opzioni c'è il kebab del nome del layer e `ignora`, che fonde il layer nel genitore perdendone le classi);
+- **chiavi mancanti**: layer senza `part` (domande `part`; fra le opzioni c'è il kebab del nome del layer e `ignora`, che fonde il layer nel genitore perdendone le classi e, su un contenitore, il layout dei figli);
 - **chiavi doppie**: la stessa chiave tra fratelli (domanda `repeat`: `lista` o `parte-nuova`) o in rami diversi (blocco);
 - celle doppie, assi o valori estranei al contratto, stati sconosciuti (blocco). Le celle **mancanti** non sono un finding di `verify_component`: se una combinazione dell'editor non è disegnata, aggiungila tu come nota.
 

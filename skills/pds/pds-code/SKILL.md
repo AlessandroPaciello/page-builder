@@ -43,7 +43,7 @@ Porta in codice ciò che è in Penpot: il tema in `packages/tokens/src`, i compo
 | **AC** | Riallinea stili | `styles.ts` rigenerato dopo un cambio di aspetto; il TSX resta identico; i cambi di struttura solo come diff proposto | `references/align.md` |
 | **GA** | Gate | `check-types` + `test`: tema nel CSS, contrasto, font, axe sulle story `@generated`, file `@generated` intatti | `references/gate.md` |
 
-Strade: *dal contratto* (CN → DC, in `pds-design`) → **GC**; *dal design* (DC libero → CD, in `pds-design`) → **GC**; tema **ET**; aspetto **AC**; struttura **MS** (in `pds-design`) → **AC**; chiusura **GA**.
+Strade: *dal contratto* (CN → DC, in `pds-design`) → **GC**; *dal design* (DC libero → CD, in `pds-design`) → **GC**; tema **ET** (prima di GC se il tema non è mai stato estratto o è cambiato); aspetto **AC**; struttura **MS** (in `pds-design`) → **AC**; chiusura **GA**.
 
 Le domande del nucleo e le chiavi che le chiudono stanno in `references/answers.md`, con lo snippet `execute_code` di scrittura e rilettura: è l'unico posto in cui questa skill scrive su Penpot.
 
