@@ -25,7 +25,10 @@ import { badgeInstance, badgeLettura, badgeRoot, CONTRACTS, layer, multiselectLe
  * di scomposizione, stati, file esistenti e cambi di struttura.
  */
 
-const base = { tokenTypeOf, scale: SCALE, contracts: CONTRACTS, generated: [] as string[] };
+const COMPONENTS = "packages/ui/src/domains";
+const pathsOf = (name: string) => componentPaths(COMPONENTS, name);
+
+const base = { tokenTypeOf, scale: SCALE, contracts: CONTRACTS, componentsDir: COMPONENTS, generated: [] as string[] };
 
 const generate = (lettura: Lettura, extra: Partial<GenerateInput> = {}) => generateComponent(lettura, { ...base, ...extra });
 
@@ -37,12 +40,25 @@ const contentOf = (changes: readonly Change[], suffix: string): string => {
 
 const label = (): LetturaLayer => layer({ name: "Testo", kind: "text", pluginData: { part: "label" }, tokens: { fontSize: "text.xs" } });
 
+describe("generateComponent — cartella in ingresso", () => {
+  it("cambia solo i path: i contenuti restano identici byte per byte", () => {
+    const here = generate(badgeLettura()).changes;
+    const there = generate(badgeLettura(), { componentsDir: "lib/componenti" }).changes;
+    expect(there).toEqual(here.map((change) => ({ ...change, path: change.path.replace(COMPONENTS, "lib/componenti") })));
+    expect(there[0]!.path).toBe("lib/componenti/badge/Badge.styles.ts");
+  });
+
+  it("cartella vuota = la root", () => {
+    expect(componentPaths("", "badge").tsx).toBe("badge/Badge.tsx");
+  });
+});
+
 describe("generateComponent — matrice della spec", () => {
   it("ok: Badge → crea styles, stories e tsx, nessun finding bloccante", () => {
     const result = generate(badgeLettura());
     expect(result.findings).toEqual([]);
     expect(result.suggestions).toEqual([]);
-    const paths = componentPaths("badge");
+    const paths = pathsOf("badge");
     expect(paths).toEqual({
       styles: "packages/ui/src/domains/badge/Badge.styles.ts",
       stories: "packages/ui/src/domains/badge/Badge.stories.tsx",
@@ -194,7 +210,7 @@ describe("generateComponent — matrice della spec", () => {
     const first = generate(badgeLettura(), { existingTsx });
     const second = generate(badgeLettura(), { existingTsx });
     expect(second).toEqual(first);
-    expect(first.changes.map((change) => change.path)).toEqual([componentPaths("badge").styles, componentPaths("badge").stories]);
+    expect(first.changes.map((change) => change.path)).toEqual([pathsOf("badge").styles, pathsOf("badge").stories]);
     // Il giro dopo, con i file scritti dal primo: niente da cambiare, il .tsx resta intatto.
     const again = generate(badgeLettura(), {
       existingTsx,
@@ -221,7 +237,7 @@ describe("generateComponent — matrice della spec", () => {
       existingStyles: contentOf(old.changes, ".styles.ts"),
       existingStories: contentOf(old.changes, ".stories.tsx"),
     });
-    expect(result.changes.map((change) => [change.action, change.path])).toEqual([["aggiorna", componentPaths("shop-card").styles]]);
+    expect(result.changes.map((change) => [change.action, change.path])).toEqual([["aggiorna", pathsOf("shop-card").styles]]);
     expect(result.suggestions).toHaveLength(1);
     const [suggestion] = result.suggestions;
     Suggerimento.parse(suggestion);
@@ -255,7 +271,7 @@ describe("generateComponent — matrice della spec", () => {
   it("rosso: styles.ts esistente senza marker @generated → blocco, nessun Change", () => {
     const result = generate(badgeLettura(), { existingStyles: "export const mio = 1;\n" });
     expect(result.changes).toEqual([]);
-    expect(result.findings).toEqual([expect.objectContaining({ level: "blocco", where: componentPaths("badge").styles })]);
+    expect(result.findings).toEqual([expect.objectContaining({ level: "blocco", where: pathsOf("badge").styles })]);
   });
 
   it("una copia di lavoro in CRLF del file generato non dà un aggiorna perpetuo", () => {
@@ -275,8 +291,8 @@ describe("generateComponent — matrice della spec", () => {
     const first = generate(badgeLettura());
     const edited = contentOf(first.changes, ".styles.ts").replace("bg-primary", "bg-red-500");
     const result = generate(badgeLettura(), { existingStyles: edited, existingTsx: "s.root s.label" });
-    expect(result.changes[0]).toMatchObject({ action: "aggiorna", path: componentPaths("badge").styles });
-    expect(result.findings).toEqual([expect.objectContaining({ level: "avviso", where: componentPaths("badge").styles })]);
+    expect(result.changes[0]).toMatchObject({ action: "aggiorna", path: pathsOf("badge").styles });
+    expect(result.findings).toEqual([expect.objectContaining({ level: "avviso", where: pathsOf("badge").styles })]);
   });
 
   it("chiave kebab: `s[\"icon-left\"]` nel TSX e chiave tra virgolette nello styles.ts", () => {

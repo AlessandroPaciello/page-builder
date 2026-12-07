@@ -18,7 +18,7 @@ import { carouselLettura } from "../fixtures/sections";
  * Livello 2 della CI (Story 2.24): il server `pds` in memoria
  * (`InMemoryTransport`) con un adattatore Penpot finto costruito dalle
  * `Lettura` di `tests/fixtures/components.ts`. `generate_component` scrive in
- * una root temporanea.
+ * una root temporanea, il cui `package.json` ha il campo `pds` di prova.
  */
 
 /** Il catalogo dei token usati dalle fixture; la spaziatura dà la stessa scala di `SCALE`. */
@@ -82,8 +82,12 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
+const manifest = (pds: unknown): string => JSON.stringify({ name: "x", pds });
+
+/** Un client sul server; una root senza `package.json` riceve il campo `pds` di prova. */
 async function connect(options: Partial<PdsServerOptions> = {}): Promise<{ client: Client; root: string }> {
   const root = options.root ?? tempRoot();
+  if (!existsSync(join(root, "package.json"))) writeFileSync(join(root, "package.json"), manifest(PDS_CONFIG));
   const server = createPdsServer({ penpot: adapter(), contracts: CONTRACTS, ...options, root });
   const client = new Client({ name: "test", version: "0.0.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -103,14 +107,14 @@ async function call(client: Client, name: string, args: Record<string, unknown>)
 
 const textOf = (result: ToolResult): string => result.content.map((item) => item.text ?? "").join("\n");
 
-/** Tutti i file sotto `root` (path relativi a barre, in ordine) con il contenuto. */
+/** Tutti i file sotto `root`, tranne il suo `package.json` (path relativi a barre, in ordine), con il contenuto. */
 function snapshot(root: string): Record<string, string> {
   const out: Record<string, string> = {};
   const walk = (dir: string, prefix: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const rel = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
       if (entry.isDirectory()) walk(join(dir, entry.name), rel);
-      else out[rel] = readFileSync(join(dir, entry.name), "utf8");
+      else if (rel !== "package.json") out[rel] = readFileSync(join(dir, entry.name), "utf8");
     }
   };
   if (existsSync(root)) walk(root, "");
@@ -122,9 +126,9 @@ function put(root: string, path: string, content: string): void {
   writeFileSync(join(root, path), content);
 }
 
-const BADGE = componentPaths("badge");
-const SHOP_CARD = componentPaths("shop-card");
-const CAROUSEL = componentPaths("carousel");
+const BADGE = componentPaths(PDS_CONFIG.ui_components_dir, "badge");
+const SHOP_CARD = componentPaths(PDS_CONFIG.ui_components_dir, "shop-card");
+const CAROUSEL = componentPaths(PDS_CONFIG.ui_components_dir, "carousel");
 
 describe("tools/list", () => {
   it("espone gli otto strumenti", async () => {
@@ -135,8 +139,6 @@ describe("tools/list", () => {
 });
 
 describe("read_config (Story 1.3)", () => {
-  const manifest = (pds: unknown): string => JSON.stringify({ name: "x", pds });
-
   it("restituisce la root attiva e il campo pds del suo package.json, senza scrivere", async () => {
     const { client, root } = await connect();
     put(root, "package.json", manifest(PDS_CONFIG));
@@ -171,15 +173,6 @@ describe("read_config (Story 1.3)", () => {
     expect(result.isError).toBe(true);
     expect(textOf(result)).toContain("tokens_dir");
     expect(textOf(result)).toContain("token_dir: chiave sconosciuta");
-  });
-
-  it("con un campo pds errato gli altri strumenti si comportano come prima", async () => {
-    const { client, root } = await connect();
-    put(root, "package.json", manifest({ token_dir: "x" }));
-    const result = await call(client, "generate_component", { name: "badge" });
-    expect(result.isError, textOf(result)).toBeFalsy();
-    expect((result.structuredContent as { written: string[] }).written).toEqual([BADGE.styles, BADGE.stories, BADGE.tsx]);
-    expect((await call(client, "build_order", { names: ["badge"] })).isError).toBeFalsy();
   });
 });
 
@@ -595,19 +588,19 @@ describe("tokens_from_css ed extract_theme (Story 2.26)", () => {
     const result = await call(client, "extract_theme", {});
     expect(result.isError, textOf(result)).toBeFalsy();
     const { written, packages } = result.structuredContent as { written: string[]; packages: string[] };
-    expect(written).toEqual(["pds/packages/tokens/src/theme.css", "pds/packages/tokens/src/tokens.generated.ts", "pds/packages/tokens/src/fonts.css"]);
-    expect(existsSync(join(root, "pds/packages/tokens/src/theme.css"))).toBe(true);
-    expect(readFileSync(join(root, "pds/packages/tokens/src/theme.css"), "utf8")).toContain("@generated pds");
+    expect(written).toEqual([`${PDS_CONFIG.tokens_dir}/theme.css`, `${PDS_CONFIG.tokens_dir}/tokens.generated.ts`, `${PDS_CONFIG.tokens_dir}/fonts.css`]);
+    expect(existsSync(join(root, `${PDS_CONFIG.tokens_dir}/theme.css`))).toBe(true);
+    expect(readFileSync(join(root, `${PDS_CONFIG.tokens_dir}/theme.css`), "utf8")).toContain("@generated pds");
     expect(packages).toEqual([]);
   });
 
   it("extract_theme non sovrascrive un file del tema senza marker", async () => {
     const { client, root } = await connect();
-    put(root, "pds/packages/tokens/src/theme.css", "mio\n");
+    put(root, `${PDS_CONFIG.tokens_dir}/theme.css`, "mio\n");
     const result = await call(client, "extract_theme", {});
     expect(result.isError).toBe(true);
     expect(textOf(result)).toContain("senza il marker @generated");
-    expect(readFileSync(join(root, "pds/packages/tokens/src/theme.css"), "utf8")).toBe("mio\n");
+    expect(readFileSync(join(root, `${PDS_CONFIG.tokens_dir}/theme.css`), "utf8")).toBe("mio\n");
   });
 
   it("extract_theme con fonts non valido → isError di validazione", async () => {
@@ -631,9 +624,9 @@ describe("tokens_from_css ed extract_theme (Story 2.26)", () => {
     const { client, root } = await connect({ penpot: adapter({ readTokenCatalog: async () => ({ sets: tokens.sets, themes: tokens.themes }) }) });
     const result = await call(client, "extract_theme", {});
     expect(result.isError, textOf(result)).toBeFalsy();
-    const theme = readFileSync(join(root, "pds/packages/tokens/src/theme.css"), "utf8");
+    const theme = readFileSync(join(root, `${PDS_CONFIG.tokens_dir}/theme.css`), "utf8");
     expect(theme).toContain("--color-primary: var(--color-neutral-900);");
-    const ocean = readFileSync(join(root, "pds/packages/tokens/src/themes/brand-ocean.css"), "utf8");
+    const ocean = readFileSync(join(root, `${PDS_CONFIG.tokens_dir}/themes/brand-ocean.css`), "utf8");
     expect([...ocean.matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1])).toEqual(["--color-primary", "--color-primary-foreground", "--color-ring"]);
   });
 
@@ -648,7 +641,7 @@ describe("tokens_from_css ed extract_theme (Story 2.26)", () => {
     const { client, root } = await connect({ penpot: adapter({ readTokenCatalog: async () => catalog }) });
     const result = await call(client, "extract_theme", {});
     expect(result.isError, textOf(result)).toBeFalsy();
-    expect(readFileSync(join(root, "pds/packages/tokens/src/theme.css"), "utf8")).toContain("--color-extra: #222222;");
+    expect(readFileSync(join(root, `${PDS_CONFIG.tokens_dir}/theme.css`), "utf8")).toContain("--color-extra: #222222;");
   });
 
   it("extract_theme con una collisione vera nella base → isError che nomina i due token, nessun file scritto", async () => {
@@ -678,5 +671,85 @@ describe("tokens_from_css ed extract_theme (Story 2.26)", () => {
     const result = await call(client, "extract_theme", {});
     expect(result.isError).toBe(true);
     expect(textOf(result)).toContain("catalogo irraggiungibile");
+  });
+});
+
+describe("i percorsi vengono dal campo pds (Story 1.4)", () => {
+  const MOVED = { ...PDS_CONFIG, tokens_dir: "design/tema", ui_components_dir: "lib/componenti" };
+  const writtenBy = (result: ToolResult): string[] => (result.structuredContent as { written: string[] }).written;
+
+  it.each([
+    ["scritte pulite", MOVED],
+    ["non normalizzate", { ...MOVED, tokens_dir: "./design/tema/", ui_components_dir: "./lib/componenti/" }],
+    ["con barre rovesciate", { ...MOVED, tokens_dir: "design\\tema", ui_components_dir: ".\\lib\\componenti\\" }],
+  ])("cartelle %s: extract_theme e generate_component scrivono solo lì, gli altri leggono lì", async (_label, config) => {
+    const { client, root } = await connect();
+    put(root, "package.json", manifest(config));
+
+    const theme = await call(client, "extract_theme", {});
+    expect(theme.isError, textOf(theme)).toBeFalsy();
+    expect(writtenBy(theme)).toEqual(["design/tema/theme.css", "design/tema/tokens.generated.ts", "design/tema/fonts.css"]);
+
+    const component = await call(client, "generate_component", { name: "badge" });
+    expect(component.isError, textOf(component)).toBeFalsy();
+    const badge = componentPaths("lib/componenti", "badge");
+    expect(writtenBy(component)).toEqual([badge.styles, badge.stories, badge.tsx]);
+    expect(Object.keys(snapshot(root)).sort()).toEqual([...writtenBy(theme), ...writtenBy(component)].sort());
+
+    // build_order vede il Badge generato lì.
+    expect((await call(client, "build_order", { names: ["shop-card"] })).structuredContent).toEqual({ order: ["shop-card"], findings: [] });
+    // verify_component legge il TSX di lì: una parte non usata dà l'avviso.
+    writeFileSync(join(root, badge.tsx), "export function Badge() { return null; }\n");
+    const verified = await call(client, "verify_component", { name: "badge" });
+    const findings = Finding.array().parse(verified.structuredContent!.findings);
+    expect(findings.some((finding) => finding.level === "avviso" && finding.message.includes("label"))).toBe(true);
+  });
+
+  it("ui_components_dir cambiata a server avviato: la chiamata dopo scrive nella cartella nuova", async () => {
+    const { client, root } = await connect();
+    await call(client, "generate_component", { name: "badge" });
+    put(root, "package.json", manifest(MOVED));
+    const result = await call(client, "generate_component", { name: "badge" });
+    expect(result.isError, textOf(result)).toBeFalsy();
+    expect(writtenBy(result)[0]).toBe("lib/componenti/badge/Badge.styles.ts");
+    expect(existsSync(join(root, "lib/componenti/badge/Badge.styles.ts"))).toBe(true);
+  });
+
+  const PATH_TOOLS = [
+    ["verify_component", { name: "badge" }],
+    ["build_order", { names: ["badge"] }],
+    ["generate_component", { name: "badge" }],
+    ["extract_theme", {}],
+  ] as const;
+
+  it.each(PATH_TOOLS)("%s con un campo pds assente o errato → isError di readPdsConfig, niente scritto e Penpot non letto", async (tool, args) => {
+    let reads = 0;
+    const counted = async (): Promise<never> => {
+      reads += 1;
+      throw new Error("Penpot non andava letto");
+    };
+    for (const [content, message] of [
+      [JSON.stringify({ name: "x" }), 'Manca il campo "pds"'],
+      [manifest({ ...PDS_CONFIG, tokens_dir: 3, ui_components_dir: "../fuori" }), 'Campo "pds" non valido'],
+    ] as const) {
+      const { client, root } = await connect({ penpot: adapter({ readComponent: counted, readTokenCatalog: counted }) });
+      put(root, "package.json", content);
+      const result = await call(client, tool, args);
+      expect(result.isError).toBe(true);
+      expect(textOf(result)).toContain(message);
+      expect(snapshot(root)).toEqual({});
+    }
+    expect(reads).toBe(0);
+  });
+
+  it.each([
+    ["describe_component", { name: "badge" }],
+    ["tokens_from_css", { css: "@theme { --color-primary: #111111; }" }],
+    ["group_variants", { component: "chip" }],
+  ] as const)("%s non usa percorsi: funziona anche senza campo pds", async (tool, args) => {
+    const { client, root } = await connect({ contracts: GROUP_CONTRACTS });
+    put(root, "package.json", JSON.stringify({ name: "x" }));
+    const result = await call(client, tool, args);
+    expect(result.isError, textOf(result)).toBeFalsy();
   });
 });

@@ -20,11 +20,12 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-const DIR = "packages/ui/src/domains/badge";
+const COMPONENTS = "packages/ui/src/domains";
+const DIR = `${COMPONENTS}/badge`;
 
 describe("pathProblem", () => {
   it.each([`${DIR}/Badge.styles.ts`, `${DIR}/parts/Icon.tsx`])("verde: %s", (path) => {
-    expect(pathProblem(tempRoot(), "badge", path)).toBeUndefined();
+    expect(pathProblem(tempRoot(), COMPONENTS, "badge", path)).toBeUndefined();
   });
 
   it.each([
@@ -39,12 +40,12 @@ describe("pathProblem", () => {
     ["fuori da domains", "packages/ui/src/index.ts"],
     ["unità Windows", "C:/x.ts"],
   ])("rosso: %s", (_label, path) => {
-    expect(pathProblem(tempRoot(), "badge", path)).toBeDefined();
+    expect(pathProblem(tempRoot(), COMPONENTS, "badge", path)).toBeDefined();
   });
 
   it("rosso: un nome di componente con / o ..", () => {
-    expect(pathProblem(tempRoot(), "../x", `${DIR}/Badge.tsx`)).toBeDefined();
-    expect(pathProblem(tempRoot(), "a/b", "packages/ui/src/domains/a/b/X.tsx")).toBeDefined();
+    expect(pathProblem(tempRoot(), COMPONENTS, "../x", `${DIR}/Badge.tsx`)).toBeDefined();
+    expect(pathProblem(tempRoot(), COMPONENTS, "a/b", "packages/ui/src/domains/a/b/X.tsx")).toBeDefined();
   });
 
   it("rosso: la cartella del componente è un symlink fuori da domains", () => {
@@ -52,7 +53,7 @@ describe("pathProblem", () => {
     const outside = tempRoot();
     mkdirSync(join(root, "packages/ui/src/domains"), { recursive: true });
     symlinkSync(outside, join(root, DIR));
-    expect(pathProblem(root, "badge", `${DIR}/Badge.tsx`)).toMatch(/symlink/);
+    expect(pathProblem(root, COMPONENTS, "badge", `${DIR}/Badge.tsx`)).toMatch(/symlink/);
   });
 
   it("rosso: il file è un symlink (aggiorna scriverebbe fuori dal repo)", () => {
@@ -61,19 +62,29 @@ describe("pathProblem", () => {
     writeFileSync(outside, "x\n");
     mkdirSync(join(root, DIR), { recursive: true });
     symlinkSync(outside, join(root, DIR, "Badge.styles.ts"));
-    expect(pathProblem(root, "badge", `${DIR}/Badge.styles.ts`)).toMatch(/symlink/);
+    expect(pathProblem(root, COMPONENTS, "badge", `${DIR}/Badge.styles.ts`)).toMatch(/symlink/);
   });
 
   it("rosso: la cartella del componente è un symlink verso un componente vicino", () => {
     const root = tempRoot();
     mkdirSync(join(root, "packages/ui/src/domains/shop-card"), { recursive: true });
     symlinkSync(join(root, "packages/ui/src/domains/shop-card"), join(root, DIR));
-    expect(pathProblem(root, "badge", `${DIR}/Badge.tsx`)).toMatch(/symlink/);
+    expect(pathProblem(root, COMPONENTS, "badge", `${DIR}/Badge.tsx`)).toMatch(/symlink/);
   });
 
   it("verde: la cartella del componente esiste davvero", () => {
     const root = tempRoot();
     mkdirSync(join(root, DIR, "parts"), { recursive: true });
-    expect(pathProblem(root, "badge", `${DIR}/parts/Icon.tsx`)).toBeUndefined();
+    expect(pathProblem(root, COMPONENTS, "badge", `${DIR}/parts/Icon.tsx`)).toBeUndefined();
+  });
+});
+
+describe("pathProblem — cartella dalla configurazione", () => {
+  it.each(["lib/componenti", "./lib/componenti/"])("verde con %s", (componentsDir) => {
+    expect(pathProblem(tempRoot(), componentsDir, "badge", "lib/componenti/badge/Badge.tsx")).toBeUndefined();
+  });
+
+  it("rosso: un path della cartella di page-builder non sta in quella configurata", () => {
+    expect(pathProblem(tempRoot(), "lib/componenti", "badge", `${DIR}/Badge.tsx`)).toBeDefined();
   });
 });

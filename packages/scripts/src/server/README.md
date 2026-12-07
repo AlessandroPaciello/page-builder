@@ -18,7 +18,7 @@ Il processo MCP eredita l'ambiente in cui parte il client: servono **Node 22** (
 
 **Root.** Il server lavora su una sola root, decisa all'avvio: la variabile d'ambiente facoltativa `PDS_ROOT` (percorso assoluto di una cartella esistente); assente o vuota, la root di questo repo. Un valore relativo, inesistente o che è un file ferma l'avvio con un messaggio su stderr. È un valore di macchina: si può mettere nel `.env`. Attenzione alla precedenza: `scripts/mcp-pds.sh` carica il `.env` sempre, quindi una riga `PDS_ROOT` lì (anche vuota) sovrascrive il valore passato dal client MCP. Dopo averla cambiata, riavvia il server.
 
-**Configurazione.** Il campo `pds` del `package.json` della root è la fonte unica, validata con zod (`config.ts`). Non c'è nessun default. Si rilegge a ogni chiamata di `read_config`: una modifica si vede senza riavvio.
+**Configurazione.** Il campo `pds` del `package.json` della root è la fonte unica, validata con zod (`config.ts`). Non c'è nessun default. Si rilegge a ogni chiamata che ne ha bisogno: una modifica si vede senza riavvio.
 
 | Chiave | Valore | Obbligatoria |
 |---|---|---|
@@ -34,7 +34,15 @@ Il processo MCP eredita l'ambiente in cui parte il client: servono **Node 22** (
 
 I percorsi sono relativi alla root e non ne escono (niente percorsi assoluti né `..`); le stringhe non sono vuote. Una chiave mancante, sconosciuta o con un valore errato è un errore che la nomina, e gli errori arrivano tutti insieme.
 
-Per ora la usa solo `read_config`: gli altri strumenti, `paths.ts` e `generated-files.ts` hanno ancora i loro percorsi.
+**Chi la usa.** `read_config` restituisce i valori come scritti; gli altri li normalizzano dove li usano (`dirs.ts`: `./a/b/` vale `a/b`).
+
+| Chiave | Usata da |
+|---|---|
+| `tokens_dir` | `extract_theme` (dove scrive); livello 3 (quali file si rigenerano con `extract_theme`) |
+| `ui_components_dir` | `verify_component`, `build_order`, `generate_component` |
+| `scan_dirs` | livello 3 (le radici scansionate) |
+
+`verify_component`, `build_order`, `generate_component` ed `extract_theme` la leggono prima di toccare Penpot: con un campo `pds` errato rispondono `isError` e non scrivono niente. `describe_component`, `tokens_from_css` e `group_variants` non usano percorsi e funzionano lo stesso. Le altre chiavi, per ora, le espone solo `read_config`.
 
 ## Strumenti
 
@@ -44,9 +52,9 @@ Per ora la usa solo `read_config`: gli altri strumenti, `paths.ts` e `generated-
 | `describe_component` | `{ name }` | la `Lettura` | no |
 | `verify_component` | `{ name }` | `{ findings }` (`existingTsx` letto dal disco) | no |
 | `build_order` | `{ names[] }` | `{ order, findings }` | no |
-| `generate_component` | `{ name }` | `{ changes, findings, suggestions, written }` | sì, solo in `packages/ui/src/domains/<name>/` |
+| `generate_component` | `{ name }` | `{ changes, findings, suggestions, written }` | sì, solo in `<ui_components_dir>/<name>/` |
 | `tokens_from_css` | `{ css }` | `{ sets, themes, warnings }` | no |
-| `extract_theme` | `{ fonts? }` | `{ written, packages }` | sì, solo in `pds/packages/tokens/src/` |
+| `extract_theme` | `{ fonts? }` | `{ written, packages }` | sì, solo in `<tokens_dir>/` |
 | `group_variants` | `{ component }` | `{ outcome, component, container?, axes, cells }` | sì, solo su Penpot (le celle → un container di varianti) |
 
 `name` è il nome del contratto (`badge`, `badge@1`) o di una sezione (`carousel`), oppure del layer in Penpot, come in `readComponent`. Ingressi e uscite sono schemi zod (`tools.ts`); l'uscita arriva sia come `structuredContent` sia come testo JSON.
@@ -56,14 +64,14 @@ Per ora la usa solo `read_config`: gli altri strumenti, `paths.ts` e `generated-
 - **Iniezione.** `createPdsServer({ penpot, root, contracts?, sections? })` riceve l'adattatore `{ readComponent, readTokenCatalog, groupVariants }` e non importa da `src/penpot`. `sections` (default `SECTION_DEFINITIONS`) arriva a `verify_component`, `build_order` e `generate_component`, così una lettura di sezione ha lo stesso nome-cartella del contratto. Solo `main.ts` lega l'adattatore vero e la root del progetto (`PDS_ROOT`, altrimenti `PATHS.repoRoot`); la regola `server` di `check-boundaries.mjs` lo impone.
 - **Nessuno stato.** Ogni chiamata rilegge da Penpot il catalogo token (tutti i set più i temi) e i componenti. Dal catalogo: `tokenTypeOf` (nome → tipo) e `scale` (`scaleFromThemeCss(generateTheme(baseCatalog(catalog)).css)`) — solo la base, perché le varianti ripetono i nomi dei token.
 - **Una sola scrittura su Penpot** (`group_variants`, Story 2.36). L'adattatore legge le celle (`readVariantCells`, che non scrive), il nucleo decide (`planGroupVariants`: matrice dal contratto, nomi completi; un nome incompleto, un valore fuori contratto, una cella doppia o senza cella di partenza sono rifiutati, le combinazioni non disegnate una nota `notDrawn`) e solo allora la scrittura parte. Con `write: false` — `già raggruppato` o `singolo` — Penpot non si tocca: la chiamata è idempotente. Non si scrivono plugin data `pagebuilder` (li scrive `pds-code`) né token. Gli altri strumenti leggono soltanto, e gli esiti del nucleo tornano così come sono.
-- **`generated`** = le cartelle di `packages/ui/src/domains/` con un `<Comp>.styles.ts` che ha il marker `@generated` (`generated-files.ts`).
-- **Scrittura** (`write-changes.ts`). Si applicano solo i `Change` del nucleo. Prima si controllano tutti, poi si scrive: un path assoluto, con `..`/`.`/segmenti vuoti, fuori da `packages/ui/src/domains/<name>/` o che esce attraverso un symlink è un errore e non si scrive nessun file; `crea` su un file che esiste è un errore; `aggiorna` ed `elimina` toccano solo un file con marker. Con un blocco o una domanda aperta non si scrive niente (`written: []`). Il `<Comp>.tsx` dello sviluppatore non si tocca mai.
-- **Scrittura del tema** (`write-theme.ts`, Story 2.26). `extract_theme` scrive in `pds/packages/tokens/src/` con le stesse regole (path confinato, niente symlink, sovrascrive solo file con il marker).
+- **`generated`** = le cartelle di `ui_components_dir` con un `<Comp>.styles.ts` che ha il marker `@generated` (`generated-files.ts`).
+- **Scrittura** (`write-changes.ts`). Si applicano solo i `Change` del nucleo. Prima si controllano tutti, poi si scrive: un path assoluto, con `..`/`.`/segmenti vuoti, fuori da `<ui_components_dir>/<name>/` o che esce attraverso un symlink è un errore e non si scrive nessun file; `crea` su un file che esiste è un errore; `aggiorna` ed `elimina` toccano solo un file con marker. Con un blocco o una domanda aperta non si scrive niente (`written: []`). Il `<Comp>.tsx` dello sviluppatore non si tocca mai.
+- **Scrittura del tema** (`write-theme.ts`, Story 2.26). `extract_theme` scrive in `tokens_dir` con le stesse regole (path confinato, niente symlink, sovrascrive solo file con il marker).
 - **Errori.** Ingresso non valido (schema zod), errore dell'adattatore, del nucleo o della scrittura → risultato MCP `isError` con il messaggio. Il processo non cade.
 
 ## Livello 3: file `@generated` (`generated-files.ts`)
 
-`checkGeneratedFiles(root)` scorre i `.ts`/`.tsx`/`.css` di `packages/`, `apps/` e `pds/packages/` (esclusi `node_modules`, `dist`, `.next`, `storybook-static`; i symlink non si seguono). Per ogni file con il marker di pds: hash che non torna → blocco che nomina il file; `GENERATOR_VERSION` diversa con l'hash giusto → avviso. Il comando di rigenerazione citato dipende dal file: `extract_theme` per i file sotto `pds/packages/tokens/src/` (il tema), `generate_component` per gli altri. Gira in CI come test di vitest sul repo vero (`tests/server/generated-files.test.ts`, nessun blocco ammesso), insieme al suo rosso/verde su una cartella temporanea.
+`checkGeneratedFiles(root, config)` scorre i `.ts`/`.tsx`/`.css` delle radici di `scan_dirs` (esclusi `node_modules`, `dist`, `.next`, `storybook-static`; i symlink non si seguono; una radice inesistente si salta, radici sovrapposte non ripetono i rilievi). Per ogni file con il marker di pds: hash che non torna → blocco che nomina il file; `GENERATOR_VERSION` diversa con l'hash giusto → avviso. Il comando di rigenerazione citato dipende dal file: `extract_theme` per i file sotto `tokens_dir` (il tema), `generate_component` per gli altri. Gira in CI come test di vitest sul repo vero con il campo `pds` committato (`tests/server/generated-files.test.ts`, nessun blocco ammesso), insieme al suo rosso/verde su una cartella temporanea.
 
 ## Test (livello 2)
 
