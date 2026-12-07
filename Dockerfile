@@ -36,8 +36,11 @@ COPY packages/api/package.json packages/api/
 COPY packages/domain/package.json packages/domain/
 COPY packages/env/package.json packages/env/
 COPY packages/ui/package.json packages/ui/
-COPY packages/tokens/package.json packages/tokens/
 COPY packages/config/package.json packages/config/
+# pds/ è un progetto a sé (workspace e lockfile propri), consumato con `link:`:
+# i suoi manifest stanno qui e ha un secondo install.
+COPY pds/package.json pds/pnpm-workspace.yaml pds/pnpm-lock.yaml pds/
+COPY pds/packages/tokens/package.json pds/packages/tokens/
 # Il postinstall di @app/db esegue `prisma generate`: serve prisma.config.ts e
 # lo schema, altrimenti il generate fallisce ("schema.prisma: file not found").
 # Le migration NON servono qui: arrivano solo nello stage migrator.
@@ -51,6 +54,7 @@ ENV SKIP_ENV_VALIDATION=1 \
     DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" \
     NEXT_TELEMETRY_DISABLED=1
 RUN pnpm install --frozen-lockfile
+RUN pnpm --dir pds install --frozen-lockfile
 
 # ---------------------------------------------------------------------------
 # builder: source completa → build turbo (stesso comando della CI).
@@ -75,6 +79,9 @@ ENV SKIP_ENV_VALIDATION=1 \
     NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_SERVER_URL="http://localhost:3000"
 ENV NEXT_PUBLIC_SERVER_URL=${NEXT_PUBLIC_SERVER_URL}
+# pds/ si compila prima di page-builder: turbo della root non lo vede.
+# scripts/check-pds.mjs (arrivato con COPY . .) ferma il build se manca.
+RUN pnpm pds:build
 RUN ./node_modules/.bin/turbo run build --filter=web
 
 # ---------------------------------------------------------------------------

@@ -11,7 +11,7 @@ import { componentPaths, DOMAINS_DIR, GENERATOR_VERSION, isGenerated, readGenera
  */
 
 /** Le radici scansionate. */
-const SCANNED_ROOTS = ["packages", "apps"] as const;
+const SCANNED_ROOTS = ["packages", "apps", "pds/packages"] as const;
 
 /** Cartelle mai scansionate: dipendenze e output di build. */
 const SKIPPED_DIRS = new Set(["node_modules", "dist", ".next", "storybook-static"]);
@@ -21,9 +21,9 @@ const SOURCE = /\.(ts|tsx|css)$/;
 /** Una prima riga che comincia come il marker di pds (anche se poi non si legge). */
 const DAMAGED_MARKER = /^\uFEFF?(\/\/|\/\*)\s*@generated\s+pds\b/;
 
-/** Il comando che rigenera un file: i file del tema (sotto `packages/tokens/src/`) con `extract_theme`, gli altri con `generate_component`. */
+/** Il comando che rigenera un file: i file del tema (sotto `pds/packages/tokens/src/`) con `extract_theme`, gli altri con `generate_component`. */
 function regenCommandOf(relPath: string): string {
-  return relPath.startsWith("packages/tokens/src/") ? "extract_theme" : "generate_component";
+  return relPath.startsWith("pds/packages/tokens/src/") ? "extract_theme" : "generate_component";
 }
 
 function walk(dir: string, out: string[]): void {
@@ -35,7 +35,7 @@ function walk(dir: string, out: string[]): void {
   }
 }
 
-/** I `.ts`/`.tsx`/`.css` di `packages/` e `apps/` sotto `root`, in ordine. */
+/** I `.ts`/`.tsx`/`.css` di `packages/`, `apps/` e `pds/packages/` sotto `root`, in ordine. */
 export function sourceFilesOf(root: string): string[] {
   const out: string[] = [];
   for (const name of SCANNED_ROOTS) {

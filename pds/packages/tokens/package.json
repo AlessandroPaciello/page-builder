@@ -21,7 +21,6 @@
     "lint": "node ./scripts/check-boundaries.mjs"
   },
   "devDependencies": {
-    "@app/config": "workspace:*",
     "tsup": "catalog:",
     "typescript": "catalog:"
   },

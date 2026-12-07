@@ -1,0 +1,27 @@
+{
+  "extends": [
+    "//"
+  ],
+  "tasks": {
+    "check-types": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/pds/packages/*/src/**",
+        "$TURBO_ROOT$/pds/packages/*/dist/**",
+        "$TURBO_ROOT$/pds/packages/*/package.json",
+        "$TURBO_ROOT$/pds/pnpm-lock.yaml",
+        "$TURBO_ROOT$/scripts/check-pds.mjs"
+      ]
+    },
+    "lint": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/pds/packages/*/src/**",
+        "$TURBO_ROOT$/pds/packages/*/dist/**",
+        "$TURBO_ROOT$/pds/packages/*/package.json",
+        "$TURBO_ROOT$/pds/pnpm-lock.yaml",
+        "$TURBO_ROOT$/scripts/check-pds.mjs"
+      ]
+    }
+  }
+}

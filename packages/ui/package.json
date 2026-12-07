@@ -13,12 +13,12 @@
     "./postcss.config": "./postcss.config.mjs"
   },
   "scripts": {
-    "check-types": "tsc --noEmit",
-    "lint": "node ./scripts/check-boundaries.mjs",
+    "check-types": "node ../../scripts/check-pds.mjs && tsc --noEmit",
+    "lint": "node ../../scripts/check-pds.mjs && node ./scripts/check-boundaries.mjs",
     "test": "vitest run"
   },
   "dependencies": {
-    "@penpot-ds/tokens": "workspace:*",
+    "@penpot-ds/tokens": "link:../../pds/packages/tokens",
     "clsx": "^2.1.1",
     "lucide-react": "catalog:",
     "next-themes": "catalog:",

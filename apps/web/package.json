@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3001",
-    "build": "next build",
+    "build": "node ../../scripts/check-pds.mjs && next build",
     "start": "next start",
-    "check-types": "tsc --noEmit"
+    "check-types": "node ../../scripts/check-pds.mjs && tsc --noEmit"
   },
   "dependencies": {
     "@app/api": "workspace:*",
