@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -31,6 +31,31 @@ describe("PATHS", () => {
 
   it("caso rosso: un path inesistente è segnalato con la chiave e il path", () => {
     const ghost = join(tmpdir(), "scripts-paths-test-inesistente", "theme.css");
-    expect(missingPaths({ tokensSrcDir: ghost, packageRoot: PATHS.packageRoot })).toEqual([`tokensSrcDir → ${ghost}`]);
+    expect(missingPaths({ ghost, packageRoot: PATHS.packageRoot })).toEqual([`ghost → ${ghost}`]);
+  });
+});
+
+/** I `.ts`/`.tsx` non di test sotto `dir` che nominano `packages/`. */
+function filesNamingPackages(dir: string): string[] {
+  return readdirSync(dir, { recursive: true, encoding: "utf8" })
+    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
+    .filter((file) => readFileSync(join(dir, file), "utf8").includes("packages/"))
+    .sort();
+}
+
+describe("nessun percorso del progetto nel codice", () => {
+  it("nessun sorgente di src/ contiene `packages/`: i percorsi vengono dal campo pds", () => {
+    expect(filesNamingPackages(join(PATHS.packageRoot, "src"))).toEqual([]);
+  });
+
+  it("caso rosso: un file che lo nomina è segnalato, un test no", () => {
+    const dir = mkdtempSync(join(tmpdir(), "pds-no-paths-"));
+    try {
+      writeFileSync(join(dir, "a.ts"), 'const x = "packages/ui";\n');
+      writeFileSync(join(dir, "a.test.ts"), 'const x = "packages/ui";\n');
+      expect(filesNamingPackages(dir)).toEqual(["a.ts"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

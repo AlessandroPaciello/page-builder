@@ -28,6 +28,7 @@ import { baseCatalog, extractTheme } from "../shared/extract-theme";
 import { generateTheme, type ThemeCatalog } from "../shared/theme-generator";
 import { tokensFromCss } from "../shared/tokens-from-css";
 import { readPdsConfig } from "./config";
+import { normalizeDir } from "./dirs";
 import { generatedComponents } from "./generated-files";
 import { TOOLS } from "./tools";
 import { writeChanges } from "./write-changes";
@@ -41,6 +42,9 @@ import { writeThemeFiles } from "./write-theme";
  *   vero.
  * - Nessuno stato: ogni chiamata rilegge il catalogo token (da cui
  *   `tokenTypeOf` e `scale`) e i componenti.
+ * - I percorsi vengono dal campo `pds` (`config.ts`), riletto a ogni chiamata
+ *   di chi ne ha bisogno, prima di Penpot: una configurazione errata ferma
+ *   lo strumento senza scrivere.
  * - Mai su Penpot, tranne `group_variants`: l'adattatore espone solo letture e
  *   l'unica scrittura su Penpot, che passa dal piano del nucleo
  *   (`planGroupVariants`) prima di toccare il file. Gli esiti del nucleo
@@ -129,8 +133,10 @@ export function createPdsServer(options: PdsServerOptions): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
 
   const context = async (): Promise<CoreInput> => coreContext(await penpot.readTokenCatalog(), contracts, sections);
-  const existing = (name: string) => {
-    const paths = componentPaths(name);
+  /** La cartella dei componenti di questa chiamata, normalizzata. */
+  const readComponentsDir = (): string => normalizeDir(readPdsConfig(root).ui_components_dir);
+  const existing = (componentsDir: string, name: string) => {
+    const paths = componentPaths(componentsDir, name);
     const tsx = readIfExists(join(root, paths.tsx));
     const styles = readIfExists(join(root, paths.styles));
     const stories = readIfExists(join(root, paths.stories));
@@ -157,9 +163,10 @@ export function createPdsServer(options: PdsServerOptions): McpServer {
     "verify_component",
     { description: TOOLS.verify_component.description, inputSchema: TOOLS.verify_component.input, outputSchema: TOOLS.verify_component.output },
     guarded(async ({ name }) => {
+      const componentsDir = readComponentsDir();
       const lettura = await penpot.readComponent(name);
       const input = await context();
-      const { existingTsx } = existing(letturaName(lettura, contracts, sections));
+      const { existingTsx } = existing(componentsDir, letturaName(lettura, contracts, sections));
       return { findings: verifyComponent(lettura, { ...input, ...(existingTsx === undefined ? {} : { existingTsx }) }) };
     }),
   );
@@ -168,9 +175,10 @@ export function createPdsServer(options: PdsServerOptions): McpServer {
     "build_order",
     { description: TOOLS.build_order.description, inputSchema: TOOLS.build_order.input, outputSchema: TOOLS.build_order.output },
     guarded(async ({ names }) => {
+      const componentsDir = readComponentsDir();
       const letture: Lettura[] = [];
       for (const name of names) letture.push(await penpot.readComponent(name));
-      const result = buildOrder(letture, generatedComponents(root), contracts, sections);
+      const result = buildOrder(letture, generatedComponents(root, componentsDir), contracts, sections);
       return { order: result.order, findings: result.findings };
     }),
   );
@@ -179,12 +187,13 @@ export function createPdsServer(options: PdsServerOptions): McpServer {
     "generate_component",
     { description: TOOLS.generate_component.description, inputSchema: TOOLS.generate_component.input, outputSchema: TOOLS.generate_component.output },
     guarded(async ({ name }) => {
+      const componentsDir = readComponentsDir();
       const lettura = await penpot.readComponent(name);
       const input = await context();
       const component = letturaName(lettura, contracts, sections);
-      const result = generate(lettura, { ...input, ...existing(component), generated: generatedComponents(root) });
+      const result = generate(lettura, { ...input, ...existing(componentsDir, component), componentsDir, generated: generatedComponents(root, componentsDir) });
       // Con un blocco o una domanda aperta non si scrive niente, qualunque cosa contengano i `changes`.
-      const written = result.findings.some(isStopping) ? [] : writeChanges(root, component, result.changes);
+      const written = result.findings.some(isStopping) ? [] : writeChanges(root, componentsDir, component, result.changes);
       return { changes: result.changes, findings: result.findings, suggestions: result.suggestions, written };
     }),
   );
@@ -198,9 +207,10 @@ export function createPdsServer(options: PdsServerOptions): McpServer {
     "extract_theme",
     { description: TOOLS.extract_theme.description, inputSchema: TOOLS.extract_theme.input, outputSchema: TOOLS.extract_theme.output },
     guarded(async ({ fonts }) => {
+      const { tokens_dir } = readPdsConfig(root);
       const catalog = await penpot.readTokenCatalog();
       const result = extractTheme(catalog, { fonts });
-      const written = writeThemeFiles(root, result.files);
+      const written = writeThemeFiles(root, tokens_dir, result.files);
       return { written, packages: result.packages };
     }),
   );

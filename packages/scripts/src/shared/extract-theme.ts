@@ -17,7 +17,7 @@ import { generateTheme, type PenpotTheme, type PenpotTokenSet, type ThemeCatalog
  */
 
 export interface ThemeFile {
-  /** Relativo a `pds/packages/tokens/src/`. */
+  /** Relativo alla cartella del tema (`tokens_dir`). */
   path: string;
   content: string;
 }

@@ -2,7 +2,7 @@
  * Assi di rendering (Story 2.28): proprietà di variante che il disegno usa per
  * mostrare una resa diversa e che non sono scelte dell'editor. Le voci per
  * componente non stanno qui (bug 46): il registro `RENDERING_AXES` vive in
- * `@app/contracts` (`packages/contracts/src/rendering.ts`), accanto a
+ * `@app/contracts` (`src/rendering.ts` del package), accanto a
  * `COMPONENT_CONTRACTS` e fuori dal fingerprint. pds tiene il tipo e la
  * lettura del registro, che `verify.ts`, `generate.ts` e `group-variants.ts`
  * consultano: un componente nuovo dichiara un asse senza toccare pds.

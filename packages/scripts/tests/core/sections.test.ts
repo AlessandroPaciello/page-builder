@@ -9,7 +9,7 @@ import { carouselLettura, carouselRoot, carouselSenzaVarianti, SECTION_INPUT, sl
  * `Lettura` scritte a mano. Una prova per ogni riga della matrice della spec.
  */
 
-const input: GenerateInput = { ...SECTION_INPUT, contracts: {}, generated: [] };
+const input: GenerateInput = { ...SECTION_INPUT, contracts: {}, componentsDir: "ui/domains", generated: [] };
 
 const domandaDi = (findings: readonly Finding[], key: string) =>
   findings.find((finding) => finding.level === "domanda" && finding.key === key);
@@ -26,7 +26,7 @@ describe("sezioni — matrice della spec", () => {
     expect(verifyComponent(lettura, input)).toEqual([]);
     const result = generateComponent(lettura, input);
     expect(result.findings).toEqual([]);
-    const paths = componentPaths("carousel");
+    const paths = componentPaths("ui/domains", "carousel");
     const styles = contentOf(result.changes, "Carousel.styles.ts");
     expect(styles).toContain("perView");
     expect(styles).toContain('defaultVariants: { perView: "3" }');

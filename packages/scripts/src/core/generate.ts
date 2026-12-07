@@ -26,23 +26,25 @@ import {
  * Nessun codice per componente: tutto viene dal contratto e dalla `Lettura`.
  */
 
-/** La cartella dei componenti, relativa alla root del repo. */
-export const DOMAINS_DIR = "packages/ui/src/domains";
-
 export interface ComponentPaths {
   readonly styles: string;
   readonly stories: string;
   readonly tsx: string;
 }
 
-/** I tre file di un componente: una cartella per componente (`domains/<kebab>/`). */
-export function componentPaths(name: string): ComponentPaths {
+/**
+ * I tre file di un componente: una cartella per componente (`<componentsDir>/<kebab>/`).
+ * `componentsDir` è relativa alla root e già normalizzata (`""` = la root stessa).
+ */
+export function componentPaths(componentsDir: string, name: string): ComponentPaths {
   const comp = pascalCase(name);
-  const dir = `${DOMAINS_DIR}/${name}`;
+  const dir = componentsDir === "" ? name : `${componentsDir}/${name}`;
   return { styles: `${dir}/${comp}.styles.ts`, stories: `${dir}/${comp}.stories.tsx`, tsx: `${dir}/${comp}.tsx` };
 }
 
 export interface GenerateInput extends CoreInput {
+  /** La cartella dei componenti, relativa alla root e normalizzata: i path dei `Change` stanno qui sotto. */
+  readonly componentsDir: string;
   /** I componenti già generati (nomi kebab): un'istanza annidata deve stare qui. */
   readonly generated: readonly string[];
   /** Lo `styles.ts` attuale, se esiste: per l'aggiornamento e per il confronto delle parti. */
@@ -645,7 +647,7 @@ export function generateComponent(
   }
   if (model === undefined || findings.some(isStopping)) return { changes: [], findings, suggestions: [] };
 
-  const paths = componentPaths(model.name);
+  const paths = componentPaths(input.componentsDir, model.name);
   const styles = withGeneratedHeader(renderStyles(model));
   const stories = withGeneratedHeader(renderStories(model));
   const changes: Change[] = [];

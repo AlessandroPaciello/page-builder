@@ -11,7 +11,7 @@ import { cleanup, render } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { describe, expect, it } from "vitest";
 
-import { DOMAINS_DIR, generateComponent, type Change } from "../src/core";
+import { generateComponent, type Change } from "../src/core";
 import { badgeLettura, CONTRACTS } from "./fixtures/components";
 import { carouselLettura, SECTION_INPUT } from "./fixtures/sections";
 
@@ -84,11 +84,14 @@ function hasArgs(story: unknown): boolean {
   return typeof args === "object" && args !== null && !Array.isArray(args);
 }
 
-/** Un `Change` del generatore, scritto sotto la root temporanea (il path è quello vero, relativo al repo). */
+/** La cartella dei componenti passata al generatore. */
+const COMPONENTS_DIR = "ui/domains";
+
+/** Un `Change` del generatore, scritto sotto la root temporanea (il path è relativo alla root del progetto). */
 function writeChange(root: string, change: Change): void {
   if (change.action === "elimina") return;
-  expect(change.path.startsWith(`${DOMAINS_DIR}/`), `${change.path}: fuori dalla cartella dei componenti`).toBe(true);
-  const target = join(root, "domains", change.path.slice(DOMAINS_DIR.length + 1));
+  expect(change.path.startsWith(`${COMPONENTS_DIR}/`), `${change.path}: fuori dalla cartella dei componenti`).toBe(true);
+  const target = join(root, "domains", change.path.slice(COMPONENTS_DIR.length + 1));
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, change.content);
 }
@@ -101,7 +104,7 @@ function generateInto(root: string): string[] {
   writeFileSync(join(root, "domains", "shop-card", "ShopCard.tsx"), STUB_SHOP_CARD);
   writeFileSync(join(root, "tsconfig.json"), TSCONFIG);
 
-  const input = { ...SECTION_INPUT, contracts: CONTRACTS, generated: [] as string[] };
+  const input = { ...SECTION_INPUT, contracts: CONTRACTS, componentsDir: COMPONENTS_DIR, generated: [] as string[] };
   for (const lettura of [badgeLettura(), carouselLettura()]) {
     const result = generateComponent(lettura, input);
     expect(result.findings, `il generatore si ferma su "${lettura.component}"`).toEqual([]);

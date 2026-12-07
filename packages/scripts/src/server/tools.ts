@@ -48,18 +48,18 @@ export const TOOLS = {
     output: Lettura,
   },
   verify_component: {
-    description: "Legge il componente da Penpot e lo verifica contro il suo contratto: restituisce gli esiti (avviso, blocco, domanda). Il <Comp>.tsx esistente si legge dal disco. Non scrive niente.",
+    description: "Legge il componente da Penpot e lo verifica contro il suo contratto: restituisce gli esiti (avviso, blocco, domanda). Il <Comp>.tsx esistente si legge dal disco, nella cartella `ui_components_dir` del campo `pds`. Non scrive niente.",
     input: { name },
     output: z.object({ findings: z.array(Finding) }),
   },
   build_order: {
-    description: "Legge i componenti e le sezioni da Penpot e restituisce l'ordine in cui generarli (ognuno dopo quelli che contiene; gli esempi degli slot non contano). I componenti già generati sono quelli con un <Comp>.styles.ts @generated nel repo. Non scrive niente.",
+    description: "Legge i componenti e le sezioni da Penpot e restituisce l'ordine in cui generarli (ognuno dopo quelli che contiene; gli esempi degli slot non contano). I componenti già generati sono quelli con un <Comp>.styles.ts @generated in `ui_components_dir` (campo `pds`). Non scrive niente.",
     input: { names: z.array(name).min(1).describe("I componenti e le sezioni da generare.") },
     output: z.object({ order: z.array(z.string()), findings: z.array(Finding) }),
   },
   generate_component: {
     description:
-      "Legge il componente da Penpot, lo verifica e scrive in packages/ui/src/domains/<nome>/ <Comp>.styles.ts e <Comp>.stories.tsx (@generated) e, solo se manca, lo scaffold di <Comp>.tsx. Con un blocco o una domanda aperta non scrive niente. Il TSX esistente non si tocca mai: i cambi di struttura arrivano come suggerimenti.",
+      "Legge il componente da Penpot, lo verifica e scrive in <ui_components_dir>/<nome>/ (dal campo `pds`) <Comp>.styles.ts e <Comp>.stories.tsx (@generated) e, solo se manca, lo scaffold di <Comp>.tsx. Con un blocco o una domanda aperta non scrive niente. Il TSX esistente non si tocca mai: i cambi di struttura arrivano come suggerimenti.",
     input: { name },
     output: z.object({ changes: z.array(Change), findings: z.array(Finding), suggestions: z.array(Suggerimento), written: z.array(z.string()) }),
   },
@@ -71,7 +71,7 @@ export const TOOLS = {
   },
   extract_theme: {
     description:
-      "Legge da Penpot tutti i set e i temi (non solo quelli attivi) e scrive in pds/packages/tokens/src/ theme.css, themes/<gruppo>-<nome>.css, fonts.css e tokens.generated.ts (@generated, con l'hash del corpo). Restituisce i file scritti e i pacchetti @fontsource/* da installare.",
+      "Legge da Penpot tutti i set e i temi (non solo quelli attivi) e scrive in `tokens_dir` (campo `pds`) theme.css, themes/<gruppo>-<nome>.css, fonts.css e tokens.generated.ts (@generated, con l'hash del corpo). Restituisce i file scritti e i pacchetti @fontsource/* da installare.",
     input: z.object({ fonts: z.enum(["fontsource"]).optional().describe('Solo "fontsource": un altro valore è un rifiuto esplicito.') }).strict(),
     output: z.object({ written: z.array(z.string()), packages: z.array(z.string()) }),
   },

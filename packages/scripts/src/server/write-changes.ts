@@ -1,7 +1,8 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
-import { DOMAINS_DIR, isGenerated, type Change } from "../core";
+import { isGenerated, type Change } from "../core";
+import { dirPrefix, normalizeDir } from "./dirs";
 
 /**
  * Scrittura confinata dei `Change` del nucleo (Story 2.24). Prima si
@@ -10,15 +11,15 @@ import { DOMAINS_DIR, isGenerated, type Change } from "../core";
  *
  * Regole:
  * - il path è relativo alla root del repo, a barre `/`, senza segmenti `..`
- *   o `.` né barre rovesciate, non è un symlink e sta (anche dopo i symlink) dentro `packages/ui/src/domains/<name>/`;
+ *   o `.` né barre rovesciate, non è un symlink e sta (anche dopo i symlink) dentro `<ui_components_dir>/<name>/`;
  * - `crea` su un file che esiste è un errore;
  * - `aggiorna` ed `elimina` toccano solo un file che esiste e ha il marker
  *   `@generated` di pds (il `<Comp>.tsx` dello sviluppatore non si tocca mai).
  */
 
-/** La cartella del componente, relativa alla root del repo. */
-export function componentDir(name: string): string {
-  return `${DOMAINS_DIR}/${name}`;
+/** La cartella del componente, relativa alla root del progetto. */
+export function componentDir(componentsDir: string, name: string): string {
+  return `${dirPrefix(normalizeDir(componentsDir))}${name}`;
 }
 
 function isInside(dir: string, target: string): boolean {
@@ -46,13 +47,13 @@ function lstatOrUndefined(path: string): ReturnType<typeof lstatSync> | undefine
 }
 
 /** Il problema di un path di `Change`, `undefined` se è nella cartella del componente. */
-export function pathProblem(root: string, name: string, path: string): string | undefined {
+export function pathProblem(root: string, componentsDir: string, name: string, path: string): string | undefined {
   if (name.length === 0 || name.includes("/") || name.includes("\\") || name === "." || name === "..") return `nome di componente non valido "${name}"`;
   if (isAbsolute(path) || /^[A-Za-z]:/.test(path) || path.startsWith("/")) return `path assoluto "${path}"`;
   if (path.includes("\\")) return `path con una barra rovesciata "${path}": i path dei Change usano solo "/"`;
   const segments = path.split("/");
   if (segments.some((segment) => segment === ".." || segment === "." || segment === "")) return `path con segmenti "..", "." o vuoti "${path}"`;
-  const dir = componentDir(name);
+  const dir = componentDir(componentsDir, name);
   if (!path.startsWith(`${dir}/`)) return `path "${path}" fuori dalla cartella del componente ${dir}/`;
   const absoluteDir = resolve(root, dir);
   const target = resolve(root, path);
@@ -60,7 +61,7 @@ export function pathProblem(root: string, name: string, path: string): string | 
   // Un file che è un symlink si scriverebbe dove punta il link.
   if (lstatOrUndefined(target)?.isSymbolicLink() === true) return `path "${path}" è un symlink: non si scrive attraverso un link`;
   // Un symlink nella catena non deve portare fuori dalla cartella del componente.
-  const realDomains = realAncestor(resolve(root, DOMAINS_DIR));
+  const realDomains = realAncestor(resolve(root, normalizeDir(componentsDir)));
   const realTarget = realAncestor(dirname(target));
   if (existsSync(absoluteDir)) {
     const realDir = realpathSync(absoluteDir);
@@ -75,11 +76,11 @@ export function pathProblem(root: string, name: string, path: string): string | 
  * Restituisce i path scritti o eliminati (relativi alla root), nell'ordine dei
  * `Change`. Lancia un errore che nomina ogni `Change` rifiutato.
  */
-export function writeChanges(root: string, name: string, changes: readonly Change[]): string[] {
+export function writeChanges(root: string, componentsDir: string, name: string, changes: readonly Change[]): string[] {
   const problems: string[] = [];
   const seen = new Set<string>();
   for (const change of changes) {
-    const problem = pathProblem(root, name, change.path);
+    const problem = pathProblem(root, componentsDir, name, change.path);
     if (problem !== undefined) {
       problems.push(`${change.action} ${change.path}: ${problem}`);
       continue;
