@@ -66,6 +66,11 @@ jobs:
       - name: Install and build pds
         run: pnpm pds:build
 
+      # Build completo di pds/, Storybook compreso (`pds:build` compila solo i
+      # pacchetti). check-types, lint e test di pds/ girano dentro i comandi di root.
+      - name: Build (pds)
+        run: pnpm --dir pds build
+
       - name: Check types
         run: pnpm check-types
 
@@ -75,9 +80,10 @@ jobs:
       - name: Build
         run: pnpm build
 
-      # Storybook del design system (Story 2.11, 2.18): build statico di ogni
-      # story sotto i glob del file `pds.theme_gates` (`stories`), tenuti in
-      # parità con lo smoke gate di packages/ui, con addon a11y. Solo build in
+      # Storybook del design system (Story 2.11, 2.18) sui valori di
+      # page-builder: build statico di ogni story sotto i glob del suo file
+      # `pds.theme_gates` (`stories`), tenuti in parità con gli smoke gate, con
+      # addon a11y. Solo build in
       # CI, mai deploy o pubblicazione: un
       # errore di bundling è un job rosso col modulo nel log, il dev resta usabile.
       - name: Storybook static build

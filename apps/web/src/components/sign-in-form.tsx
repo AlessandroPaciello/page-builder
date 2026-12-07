@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Input, Label } from "@penpot-ds/ui/editor";
+import { Button, Input, Label } from "@app/ui/editor";
 import { useForm } from "@tanstack/react-form";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";

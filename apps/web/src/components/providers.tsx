@@ -1,6 +1,6 @@
 "use client";
 
-import { Toaster } from "@penpot-ds/ui/editor";
+import { Toaster } from "@app/ui/editor";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { useState } from "react";

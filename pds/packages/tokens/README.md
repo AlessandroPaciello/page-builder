@@ -15,4 +15,4 @@ Design token generati dal catalogo Penpot (colori, tipografia, spacing, radii, o
 
 Il tema non ha più un comando CLI: si rigenera con lo strumento `extract_theme` del server MCP `pds`, che legge Penpot (tutti i set e i temi, anche non attivi) e scrive i file `@generated` qui sopra. Il seme CSS (Tailwind v4 + ruoli shadcn) si importa in Penpot con `tokens_from_css`, che restituisce set e temi senza scrivere su Penpot.
 
-Vedi [`packages/scripts/README.md`](../../../packages/scripts/README.md) per i dettagli della pipeline.
+Vedi [`packages/scripts/README.md`](../scripts/README.md) per i dettagli della pipeline.

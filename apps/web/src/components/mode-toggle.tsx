@@ -6,7 +6,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@penpot-ds/ui/editor";
+} from "@app/ui/editor";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 

@@ -476,3 +476,7 @@ Pianificato da `sprint-change-proposal-2026-09-17.md` (SPEC `_bmad-output/initia
 - source_plan: `_bmad-output/initiative-design-system/tickets/epic-design-system-come-progetto-separato/tickets/story-il-pacchetto-dei-contratti-arriva-da-configurazione-plan.md`
   summary: Sostituire nei test di pds i contratti veri di `@app/contracts` con fixture proprie, nella story 1.9 di initiative-design-system.
   evidence: La 1.9 chiede che in `pds/` build e test passino senza importare nulla da `packages/` di page-builder; la 1.5 lascia l'import nei test per decisione del 2026-12-07.
+
+- source_plan: `_bmad-output/initiative-design-system/tickets/epic-design-system-come-progetto-separato/tickets/story-sposta-in-pds-scripts-domini-e-storybook-plan.md`
+  summary: Le skill `pds-*` citano percorsi e comandi precedenti allo spostamento in `pds/`; `pnpm --filter @penpot-ds/ui test ...` e `pnpm --filter storybook dev` dalla root non trovano più nessun pacchetto ed escono 0.
+  evidence: `skills/pds/pds-code/references/theme-extract.md:29` e `generate.md:24` (e le copie in `.agents/` e `.claude/`): la verifica del tema sembra verde senza eseguire niente. Il testo delle skill è dell'epica 3 di initiative-design-system.

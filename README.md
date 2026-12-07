@@ -14,7 +14,7 @@ Lo scaffold è stato generato con [Better-T-Stack](https://github.com/AmanVarshn
 - **TypeScript** - For type safety and improved developer experience
 - **Next.js** - Full-stack React framework
 - **TailwindCSS** - Utility-first CSS for rapid UI development
-- **`@penpot-ds/ui`** - libreria componenti unica: `domains/` (generato da Penpot) + `editor/` (a mano)
+- **`@penpot-ds/ui`** - libreria componenti unica del design system, in `pds/packages/ui` (generata da Penpot); il chrome dell'editor è `@app/ui`
 - **oRPC** - End-to-end type-safe APIs with OpenAPI integration
 - **Prisma** - TypeScript-first ORM
 - **PostgreSQL** - Database engine
@@ -48,19 +48,28 @@ root non lo fa.
 
 `pds/` è il design system come progetto a sé: workspace pnpm, lockfile,
 `turbo.json`, catalogo e `tsconfig` di base propri, fuori dai glob della root.
-Oggi contiene `@penpot-ds/tokens`, che page-builder usa con `link:`.
+Contiene `@penpot-ds/tokens` (tema), `@penpot-ds/ui` (componenti, `cn`, stili
+base), `@penpot-ds/scripts` (pipeline e server MCP) e Storybook. page-builder è
+un consumatore: usa `tokens` e `ui` con `link:` e si descrive nel campo `pds`
+del proprio `package.json`.
 
-- `pnpm pds:build` — dalla root: `pnpm install --frozen-lockfile` e `build` dentro `pds/`.
-- Dentro `pds/`: `pnpm install`, `pnpm build`, `pnpm check-types`, `pnpm lint`, `pnpm test`.
+- `pnpm pds:build` — dalla root: `pnpm install --frozen-lockfile` in `pds/` e `build` dei suoi pacchetti.
+- Dentro `pds/`: `pnpm install`, `pnpm build`, `pnpm check-types`, `pnpm lint`, `pnpm test`, `pnpm storybook`. Senza `PDS_ROOT` lavorano su `pds/` stesso (il suo campo `pds` e `theme-gates.json`).
 - Una dipendenza di `pds/` si aggiunge da dentro `pds/` e aggiorna `pds/pnpm-lock.yaml`.
 
-Gli script di root `dev`, `dev:web`, `build`, `build-storybook`, `check-types`,
-`lint` e `test` eseguono `pds:build` da soli. Un comando diretto (per esempio
-`pnpm --filter web build`) non lo fa. Se `pds/` non è installato o compilato,
-`scripts/check-pds.mjs` ferma `check-types`, `lint`, `build` e `build-storybook`
-di `ui`, `web` e `storybook` e chiede di eseguire `pnpm pds:build`; `dev` e
-`test` lanciati direttamente non sono controllati. Il controllo non riconosce un
-`dist` vecchio: dopo una modifica a `pds/` rilancia `pnpm pds:build`.
+Gli script di root `check-types`, `lint` e `test` eseguono anche lo stesso
+comando di `pds/` sul progetto `pds/` stesso (`PDS_ROOT` vuota). `storybook`,
+`build-storybook` e l'ultimo passo di `test` (`pnpm --dir pds gates`: contrasto,
+font, file `@generated`, configurazione, contratti e Storybook) girano con
+`PDS_ROOT` su questo repo, o su quella già impostata.
+
+Gli script di root `dev`, `dev:web`, `build`, `storybook`, `build-storybook`,
+`check-types`, `lint` e `test` eseguono `pds:build` da soli. Un comando diretto
+(per esempio `pnpm --filter web build`) non lo fa. Se `pds/` non è installato o
+compilato, `scripts/check-pds.mjs` ferma `check-types`, `lint` e `build` di
+`@app/ui` e `web` e chiede di eseguire `pnpm pds:build`; `dev` e `test` lanciati
+direttamente non sono controllati. Il controllo non riconosce un `dist` vecchio:
+dopo una modifica a `pds/packages/tokens` rilancia `pnpm pds:build`.
 
 ## Database Setup
 
@@ -88,7 +97,7 @@ Open [http://localhost:3001](http://localhost:3001) in your browser to see the f
 
 ## Penpot locale e server MCP
 
-Il design system viene letto da un'istanza Penpot self-hosted tramite il suo server MCP. Serve solo per i comandi live di `packages/scripts` e per usare Penpot da Claude Code o OpenCode: build, test e CI non ne dipendono.
+Il design system viene letto da un'istanza Penpot self-hosted tramite il suo server MCP. Serve solo per i comandi live di `pds/packages/scripts` e per usare Penpot da Claude Code o OpenCode: build, test e CI non ne dipendono.
 
 **Setup (una volta sola):**
 
@@ -111,37 +120,39 @@ Il design system viene letto da un'istanza Penpot self-hosted tramite il suo ser
 
 `.mcp.json` (Claude Code) e `opencode.json` (OpenCode) sono già nel repo e contengono il token solo come variabile. Gli script leggono la stessa variabile. **Il token non va mai scritto in un file tracciato.**
 
-`.mcp.json` registra anche il server `pds` (Story 2.24, stdio, `bash scripts/mcp-pds.sh`; lo stesso server è in `opencode.json` come `local`): legge Penpot con la stessa variabile e scrive solo in `packages/ui/src/domains/<nome>/`: `<Comp>.styles.ts` e `<Comp>.stories.tsx` generati e, una volta sola se manca, lo scaffold di `<Comp>.tsx`, che poi è dello sviluppatore e non si tocca più. Lo script carica il `.env`, trova Node 22 e pnpm e lancia `pnpm --silent --filter @penpot-ds/scripts pds`. Dopo una modifica di `packages/scripts/src/core` o `src/server`: `/mcp` → `pds` → reconnect. Dettagli: [packages/scripts/src/server/README.md](packages/scripts/src/server/README.md).
+`.mcp.json` registra anche il server `pds` (Story 2.24, stdio, `bash scripts/mcp-pds.sh`; lo stesso server è in `opencode.json` come `local`): legge Penpot con la stessa variabile e scrive i componenti solo in `pds/packages/ui/src/domains/<nome>/`: `<Comp>.styles.ts` e `<Comp>.stories.tsx` generati e, una volta sola se manca, lo scaffold di `<Comp>.tsx`, che poi è dello sviluppatore e non si tocca più. Lo script carica il `.env`, trova Node 22 e pnpm, imposta `PDS_ROOT` su questo repo se manca e lancia `pnpm --silent --dir pds/packages/scripts pds`. Dopo una modifica di `pds/packages/scripts/src/core` o `src/server`: `/mcp` → `pds` → reconnect. Dettagli: [pds/packages/scripts/src/server/README.md](pds/packages/scripts/src/server/README.md).
 
 **Dopo aver rigenerato il token:** quello vecchio smette di funzionare e il plugin si scollega. Aggiorna il `.env`, riconnetti il plugin (passo 6), poi chiudi VS Code e riaprilo da un terminale nuovo con `direnv reload && code .`.
 
 Direnv carica tutto il `.env`. Per isolare il token, mettilo in `.env.penpot` (anche questo ignorato) e scrivi `dotenv .env.penpot` nel `.envrc`. Senza direnv basta `export PENPOT_MCP_TOKEN=...` nella shell o in `~/.bashrc`.
 
-Variabili ed errori degli script: [packages/scripts/README.md](packages/scripts/README.md#connessione-a-penpot).
+Variabili ed errori degli script: [pds/packages/scripts/README.md](pds/packages/scripts/README.md#connessione-a-penpot).
 
-## Il package UI: `domains/` e `editor/`
+## La UI: design system ed editor
 
-`@penpot-ds/ui` è la **libreria componenti unica** del progetto (AD-3/AD-11) ed
-espone due entry point distinti:
+La libreria componenti è una sola (AD-3/AD-11); il chrome dell'editor sta nel
+progetto che lo usa.
 
-| Export | Cartella | Chi ci scrive | Cosa contiene |
+| Import | Cartella | Chi ci scrive | Cosa contiene |
 | --- | --- | --- | --- |
-| `@penpot-ds/ui` | `src/domains/` | il **generatore** | componenti derivati dal catalogo Penpot (dalla Story 2.4) |
-| `@penpot-ds/ui/editor` | `src/editor/` | **a mano** | il chrome dell'editor page-builder |
+| `@penpot-ds/ui` | `pds/packages/ui/src/domains/` | il **generatore** | componenti derivati dal catalogo Penpot (dalla Story 2.4) |
+| `@app/ui/editor` | `packages/ui/src/editor/` | **a mano** | il chrome dell'editor page-builder |
 
-**Regola di confine assoluta:** `domains/` non conosce il dominio page-builder e
-non importa mai da `editor/`. La dipendenza va solo nel verso opposto. Persa la
-barriera di package con la fusione, il confine è difeso da un check bloccante:
+**Regola di confine assoluta:** il design system non conosce il dominio
+page-builder: non importa mai da `editor/` né da `@app/*`. La dipendenza va solo
+nel verso opposto, ed è difesa da un check bloccante:
 
 ```bash
-pnpm run lint    # packages/ui/scripts/check-boundaries.mjs
+pnpm --dir pds lint    # pds/packages/ui/scripts/check-boundaries.mjs
 ```
 
-Token e stili globali stanno in `packages/ui/src/styles/globals.css`; gli alias
-shadcn in `packages/ui/components.json` e `apps/web/components.json`.
+Gli stili di base stanno in `pds/packages/ui/src/styles/globals.css`;
+`packages/ui/src/styles/globals.css` li importa e aggiunge i `@source` di
+`apps/` e di `editor/`. I valori dei gate del tema e di Storybook di
+page-builder stanno in `packages/ui/theme-gates.json`.
 
 ```tsx
-import { Button } from "@penpot-ds/ui/editor";
+import { Button } from "@app/ui/editor";
 ```
 
 ## Struttura
@@ -151,26 +162,33 @@ page-builder/
 ├── apps/
 │   └── web/         # unico adapter inbound (Next.js App Router)
 ├── packages/
-│   ├── ui/          # @penpot-ds/ui — design system (domains/ + editor/)
+│   ├── ui/          # @app/ui — chrome dell'editor
 │   ├── api/         # router oRPC
 │   ├── auth/        # configurazione Better Auth
 │   ├── config/      # tsconfig condivisi
+│   ├── contracts/   # contratti dei componenti
 │   ├── db/          # schema Prisma e client
+│   ├── domain/      # dominio e casi d'uso
 │   └── env/         # validazione env (server + client)
 └── pds/             # design system, progetto a sé
+    ├── apps/
+    │   └── storybook/
     └── packages/
-        └── tokens/  # @penpot-ds/tokens — tema generato da Penpot
+        ├── scripts/ # @penpot-ds/scripts — pipeline e server MCP
+        ├── tokens/  # @penpot-ds/tokens — tema generato da Penpot
+        └── ui/      # @penpot-ds/ui — componenti generati
 ```
 
 ## Available Scripts
 
 - `pnpm run dev`: Start all applications in development mode
 - `pnpm run build`: Build all applications
+- `pnpm run storybook`: Storybook (design system ed editor) su http://localhost:6006. Si avvia con `pnpm storybook`, non con `pnpm dev`
 - `pnpm run build-storybook`: Build statico di Storybook
 - `pnpm run pds:build`: Installa e compila `pds/`
 - `pnpm run dev:web`: Start only the web application
 - `pnpm run check-types`: Check TypeScript types across all apps
-- `pnpm run lint`: Run the blocking checks (incl. the `domains/` → `editor/` boundary)
+- `pnpm run lint`: Run the blocking checks (page-builder e design system)
 - `pnpm run db:push`: **disabilitato** — `prisma db push` eliminerebbe l'indice parziale AD-7 (`page_version_published_unique`), che vive solo nel SQL della migration; usa `db:migrate`
 - `pnpm run db:generate`: Generate database client/types
 - `pnpm run db:migrate`: Run database migrations

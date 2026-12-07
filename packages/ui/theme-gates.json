@@ -5,7 +5,8 @@
   "theme_variants": ["brand-ocean.css"],
   "font_families": ["Inter"],
   "stories": [
-    "packages/ui/src/domains/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    "pds/packages/ui/src/domains/**/*.stories.@(js|jsx|mjs|ts|tsx)",
     "packages/ui/src/editor/**/*.stories.@(js|jsx|mjs|ts|tsx)"
-  ]
+  ],
+  "stylesheet": "packages/ui/src/styles/globals.css"
 }

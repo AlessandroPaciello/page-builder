@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Skeleton,
-} from "@penpot-ds/ui/editor";
+} from "@app/ui/editor";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 

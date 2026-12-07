@@ -10,6 +10,7 @@
         "$TURBO_ROOT$/pds/packages/*/dist/**",
         "$TURBO_ROOT$/pds/packages/*/package.json",
         "$TURBO_ROOT$/pds/pnpm-lock.yaml",
+        "$TURBO_ROOT$/pds/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/check-pds.mjs"
       ]
     },
@@ -20,12 +21,8 @@
         "$TURBO_ROOT$/pds/packages/*/dist/**",
         "$TURBO_ROOT$/pds/packages/*/package.json",
         "$TURBO_ROOT$/pds/pnpm-lock.yaml",
+        "$TURBO_ROOT$/pds/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/check-pds.mjs"
-      ]
-    },
-    "test": {
-      "passThroughEnv": [
-        "PDS_ROOT"
       ]
     }
   }

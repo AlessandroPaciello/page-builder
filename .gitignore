@@ -19,7 +19,7 @@ node_modules
 # Build outputs
 dist
 build
-apps/storybook/storybook-static
+pds/apps/storybook/storybook-static
 *.tsbuildinfo
 .next
 

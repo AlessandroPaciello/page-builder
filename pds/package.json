@@ -6,11 +6,31 @@
     "node": ">=22.13.0 <23",
     "pnpm": ">=10 <11"
   },
+  "pds": {
+    "tokens_dir": "packages/tokens/src",
+    "theme_gates": "theme-gates.json",
+    "ui_components_dir": "packages/ui/src/domains",
+    "contracts_dir": "packages/scripts/tests/fixtures/contracts",
+    "scan_dirs": [
+      "packages",
+      "apps"
+    ],
+    "contracts_package": "@penpot-ds/test-contracts",
+    "tokens_package": "@penpot-ds/tokens",
+    "ui_package": "@penpot-ds/ui",
+    "storybook_command": "pnpm storybook",
+    "cn_import": "../../lib/utils",
+    "variants_import": "class-variance-authority",
+    "story_types_import": "@storybook/react"
+  },
   "scripts": {
     "build": "turbo run build",
+    "build-storybook": "turbo run build-storybook",
+    "storybook": "pnpm --filter storybook dev",
     "check-types": "turbo run check-types",
     "lint": "turbo run lint",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "gates": "turbo run gates"
   },
   "devDependencies": {
     "turbo": "^2.10.2"

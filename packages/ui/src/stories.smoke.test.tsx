@@ -5,22 +5,17 @@ import type { ComponentType } from "react";
 import { describe, expect, it } from "vitest";
 
 /**
- * Smoke delle story (Story 2.11, glob esteso a `editor/` nella 2.18): scopre
- * le story per glob — nessun elenco hard-coded di componenti o story —
- * asserisce che ogni story dichiara `args` (CSF3: le props stanno in `args`,
- * mai al primo livello) e rende ogni story via `composeStories`. Una story
- * senza `args` è un test rosso che nomina componente e story; le altre story
- * girano comunque (un `describe` per modulo). Oggi c'è solo la story scritta
- * a mano del dropdown dell'editor; le story generate in `domains/` tornano con
- * la v3, nella stessa forma CSF3 con `args`.
+ * Smoke delle story scritte a mano di `editor/` (Story 2.11, 2.18): scopre le
+ * story per glob e le rende via `composeStories`, con `args` obbligatori
+ * (CSF3). Le story di `domains/` hanno lo stesso gate nel design system.
  */
 
-const modules = import.meta.glob(["./domains/**/*.stories.tsx", "./editor/**/*.stories.tsx"], { eager: true }) as Record<
+const modules = import.meta.glob(["./editor/**/*.stories.tsx"], { eager: true }) as Record<
   string,
   Record<string, unknown> & { default?: { title?: string; component?: { displayName?: string; name?: string } } }
 >;
-// Glob speculari a `stories` del file indicato da `pds.theme_gates` (`import.meta.glob` vuole letterali).
-// Parità verificata da apps/storybook/.storybook/main.test.ts: se i due glob divergono, quella suite è rossa.
+// Glob speculari a `stories` di `theme-gates.json` (`import.meta.glob` vuole letterali).
+// Parità verificata da pds/apps/storybook/.storybook/main.test.ts: se i due glob divergono, quella suite è rossa.
 
 function hasArgs(story: unknown): boolean {
   if (story === null || typeof story !== "object" || !("args" in story)) return false;
