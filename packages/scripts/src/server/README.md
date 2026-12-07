@@ -33,6 +33,7 @@ Il processo MCP eredita l'ambiente in cui parte il client: servono **Node 22** (
 | `cn_import` | specifier da cui lo scaffold importa `cn` | sì |
 | `variants_import` | specifier da cui `styles.ts` importa `cva` | sì |
 | `story_types_import` | specifier da cui le story importano `Meta` e `StoryObj` | sì |
+| `theme_gates` | percorso: il [file dei valori dei gate del tema](#i-valori-dei-gate-del-tema-story-18) | sì |
 | `a11y_baseline` | percorso: la baseline di accessibilità | no |
 
 **Convenzione di import (Story 1.6).** `cn_import`, `variants_import` e `story_types_import` sono specifier (percorso relativo, alias o package), scritti tali e quali nell'import: un relativo si risolve dalla cartella del componente, `<ui_components_dir>/<name>/`, quindi la profondità sta nel valore (qui `../../lib/utils`, `class-variance-authority`, `@storybook/react`). I nomi importati restano `cn`, `cva`, `Meta`, `StoryObj`. Cambiarli aggiorna `styles.ts` e le story alla rigenerazione; un `<Comp>.tsx` esistente non si riscrive.
@@ -50,6 +51,23 @@ I percorsi sono relativi alla root e non ne escono (niente percorsi assoluti né
 | `scan_dirs` | livello 3 (le radici scansionate) |
 
 `verify_component`, `build_order`, `generate_component`, `extract_theme` e `group_variants` la leggono prima di toccare Penpot: con un campo `pds` errato rispondono `isError` e non scrivono niente. `describe_component` e `tokens_from_css` non usano la configurazione e funzionano lo stesso. Le altre chiavi, per ora, le espone solo `read_config`.
+
+## I valori dei gate del tema (Story 1.8)
+
+`theme_gates` indica un JSON del progetto: i gate di contrasto e dei font (`packages/ui/src/styles`) e Storybook tengono le regole e leggono da lì i valori. Il server `pds` valida solo il percorso: il file lo legge e lo valida `packages/ui/src/styles/theme-gates.ts`, con la root `PDS_ROOT` o, se assente, il primo antenato della cartella corrente con il campo `pds`.
+
+| Chiave | Valore |
+|---|---|
+| `roles` | i ruoli di cui il tema deve avere la coppia `X`/`X-foreground` (`background` = `background`/`foreground`); non vuota |
+| `contrast_floors` | le eccezioni al pavimento 4.5:1, per ruolo; mai sotto 3 |
+| `contrast_pairs` | `{ foreground, surfaces[] }`: colori di testo da tenere a 4.5:1 anche su superfici che non sono la loro coppia |
+| `theme_variants` | i file di `themes/` che il tema deve avere (il contrasto si controlla su tutti quelli presenti) |
+| `font_families` | le famiglie che il tema deve usare |
+| `stories` | i glob delle story, relativi alla root; non vuota |
+
+Tutte le chiavi sono obbligatorie. Un file mancante, non JSON, con una chiave sconosciuta o un valore errato rende rosso il gate, con il nome del file e della chiave. `stories` va tenuta in parità con i letterali di `packages/ui/src/stories.smoke.test.tsx` (`import.meta.glob` non accetta variabili): lo controlla `apps/storybook/.storybook/main.test.ts`.
+
+**Se sposti il file**, aggiorna anche il suo percorso negli `inputs` di `build` e `build-storybook` in `apps/storybook/turbo.json`, che è scritto a mano: altrimenti la cache di turbo restituisce build di Storybook stantie.
 
 ## Il pacchetto dei contratti (Story 1.5)
 

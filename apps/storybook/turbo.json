@@ -11,7 +11,13 @@
         "$TURBO_ROOT$/pds/packages/*/dist/**",
         "$TURBO_ROOT$/pds/packages/*/package.json",
         "$TURBO_ROOT$/pds/pnpm-lock.yaml",
-        "$TURBO_ROOT$/scripts/check-pds.mjs"
+        "$TURBO_ROOT$/scripts/check-pds.mjs",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/packages/ui/theme-gates.json"
+      ],
+      "env": [
+        "$TURBO_EXTENDS$",
+        "PDS_ROOT"
       ]
     },
     "build-storybook": {
@@ -21,7 +27,13 @@
         "$TURBO_ROOT$/pds/packages/*/dist/**",
         "$TURBO_ROOT$/pds/packages/*/package.json",
         "$TURBO_ROOT$/pds/pnpm-lock.yaml",
-        "$TURBO_ROOT$/scripts/check-pds.mjs"
+        "$TURBO_ROOT$/scripts/check-pds.mjs",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/packages/ui/theme-gates.json"
+      ],
+      "env": [
+        "$TURBO_EXTENDS$",
+        "PDS_ROOT"
       ]
     },
     "check-types": {
@@ -32,6 +44,16 @@
         "$TURBO_ROOT$/pds/packages/*/package.json",
         "$TURBO_ROOT$/pds/pnpm-lock.yaml",
         "$TURBO_ROOT$/scripts/check-pds.mjs"
+      ]
+    },
+    "dev": {
+      "passThroughEnv": [
+        "PDS_ROOT"
+      ]
+    },
+    "test": {
+      "passThroughEnv": [
+        "PDS_ROOT"
       ]
     }
   }

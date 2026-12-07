@@ -13,5 +13,6 @@ export const PDS_CONFIG: Required<PdsConfig> = {
   cn_import: "../../helpers/cn",
   variants_import: "@acme/variants",
   story_types_import: "@acme/storybook",
+  theme_gates: "ui/theme-gates.json",
   a11y_baseline: "docs/a11y-baseline.md",
 };

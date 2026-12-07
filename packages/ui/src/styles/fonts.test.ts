@@ -6,9 +6,11 @@ import { dirname, join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { readThemeGates } from "./theme-gates";
+
 /**
  * Story 2.29, decisione 2: ogni famiglia non di sistema del tema ha il suo
- * pacchetto `@fontsource/*` in `packages/tokens/package.json` e i suoi
+ * pacchetto `@fontsource/*` nel `package.json` del pacchetto dei token e i suoi
  * `@import` in `fonts.css`. `extract_theme` scrive i due file insieme, ma il
  * pacchetto lo installa lo sviluppatore: senza questo gate un tema con una
  * famiglia nuova compila e a runtime il font manca in silenzio.
@@ -17,6 +19,9 @@ import { describe, expect, it } from "vitest";
  * extract-theme.ts` (il generatore): qui sono riscritte perché `packages/ui`
  * non dipende da `packages/scripts`. Se cambiano là, questo test è il posto
  * dove si vede.
+ *
+ * Le famiglie che il tema deve usare stanno nel file del consumatore
+ * (`pds.theme_gates` → `font_families`, Story 1.8).
  */
 
 const require = createRequire(import.meta.url);
@@ -25,6 +30,7 @@ const tokensRoot = join(tokensSrc, "..");
 const fontsCss = readFileSync(join(tokensSrc, "fonts.css"), "utf8");
 const themeCss = readFileSync(join(tokensSrc, "theme.css"), "utf8");
 const tokensPackage = JSON.parse(readFileSync(join(tokensRoot, "package.json"), "utf8")) as {
+  readonly name?: string;
   readonly dependencies?: Readonly<Record<string, string>>;
   readonly devDependencies?: Readonly<Record<string, string>>;
 };
@@ -73,7 +79,7 @@ function importedPackages(css: string): string[] {
   return [...new Set([...css.matchAll(/@import\s+"(@fontsource\/[^"/]+)\//g)].map((match) => match[1]!))].sort();
 }
 
-/** I pacchetti dichiarati da `packages/tokens/package.json`. */
+/** I pacchetti dichiarati dal `package.json` del pacchetto dei token. */
 function declaredPackages(pkg: typeof tokensPackage): Set<string> {
   return new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})]);
 }
@@ -86,7 +92,7 @@ function missingFontPackages(css: string, theme: string, pkg: typeof tokensPacka
     .map((family) => ({ family, slug: fontsourceSlug(family) }))
     .flatMap(({ family, slug }) => {
       const problems: string[] = [];
-      if (!declared.has(`@fontsource/${slug}`)) problems.push(`${family} → @fontsource/${slug} non è in packages/tokens/package.json`);
+      if (!declared.has(`@fontsource/${slug}`)) problems.push(`${family} → @fontsource/${slug} non è nel package.json di ${pkg.name}`);
       if (!imported.has(`@fontsource/${slug}`)) problems.push(`${family} → nessun @import di @fontsource/${slug} in fonts.css`);
       return problems;
     });
@@ -98,43 +104,73 @@ function undeclaredImports(css: string, pkg: typeof tokensPackage): string[] {
   return importedPackages(css).filter((name) => !declared.has(name));
 }
 
+/** Le famiglie dichiarate che il tema non usa. */
+function absentFamilies(theme: string, expected: readonly string[]): string[] {
+  const used = new Set(themeFamilies(theme));
+  return expected.filter((family) => !used.has(family)).map((family) => `${family}: il tema non usa la famiglia`);
+}
+
+/** Il gate intero su un tema. */
+function gateProblems(css: string, theme: string, pkg: typeof tokensPackage, expected: readonly string[]): string[] {
+  return [
+    ...absentFamilies(theme, expected),
+    ...missingFontPackages(css, theme, pkg),
+    ...undeclaredImports(css, pkg).map((name) => `@import di ${name} senza il pacchetto dichiarato`),
+  ];
+}
+
+const { font_families: expectedFamilies } = readThemeGates();
+
 describe("font del tema: una famiglia, un pacchetto (Story 2.29)", () => {
-  it("ogni famiglia non di sistema del tema ha il suo @fontsource in packages/tokens/package.json", () => {
+  it("ogni famiglia non di sistema del tema ha il suo @fontsource nel package.json dei token", () => {
     expect(missingFontPackages(fontsCss, themeCss, tokensPackage)).toEqual([]);
   });
 
   it("ogni @import di fonts.css ha il pacchetto dichiarato", () => {
     expect(undeclaredImports(fontsCss, tokensPackage)).toEqual([]);
-    expect(importedPackages(fontsCss).length).toBeGreaterThan(0);
   });
 
-  it("il tema ha almeno una famiglia propria (il test non è vacuo)", () => {
-    const own = themeFamilies(themeCss).filter((family) => !isSystemOrGeneric(family));
-    expect(own).toContain("Inter");
-    expect(fontsourceSlug("Inter")).toBe("inter");
+  it("il tema usa le famiglie attese (il test non è vacuo)", () => {
+    expect(absentFamilies(themeCss, expectedFamilies)).toEqual([]);
+  });
+});
+
+/** Un tema di prova che non è quello del repo. */
+const OTHER_THEME = '  --font-sans: "Fira Sans", ui-sans-serif, sans-serif;\n  --font-weight-bold: 700;\n';
+const OTHER_CSS = '@import "@fontsource/fira-sans/400.css";\n';
+const OTHER_PACKAGE = { name: "@acme/tokens", dependencies: { "@fontsource/fira-sans": "^5.0.0" } };
+
+describe("il gate dei font con altri valori (Story 1.8)", () => {
+  it("verde: un tema diverso con la sua famiglia", () => {
+    expect(gateProblems(OTHER_CSS, OTHER_THEME, OTHER_PACKAGE, ["Fira Sans"])).toEqual([]);
+  });
+
+  it("verde: un tema minimo, solo font di sistema e nessuna famiglia attesa", () => {
+    expect(gateProblems("", "  --font-sans: ui-sans-serif, system-ui, sans-serif;\n", { name: "@acme/tokens" }, [])).toEqual([]);
+  });
+
+  it("rosso: una famiglia attesa che il tema non usa è nominata", () => {
+    expect(gateProblems(OTHER_CSS, OTHER_THEME, OTHER_PACKAGE, ["Fira Sans", "Lora"])).toEqual([
+      "Lora: il tema non usa la famiglia",
+    ]);
   });
 
   it("rosso: una famiglia nuova senza pacchetto e senza @import non passa il gate", () => {
-    const theme = `${themeCss}\n  --font-serif: "Noto Serif", serif;\n`;
-    const problems = missingFontPackages(fontsCss, theme, tokensPackage);
-    expect(problems).toEqual([
-      "Noto Serif → @fontsource/noto-serif non è in packages/tokens/package.json",
+    const theme = `${OTHER_THEME}  --font-serif: "Noto Serif", serif;\n`;
+    expect(missingFontPackages(OTHER_CSS, theme, OTHER_PACKAGE)).toEqual([
+      "Noto Serif → @fontsource/noto-serif non è nel package.json di @acme/tokens",
       "Noto Serif → nessun @import di @fontsource/noto-serif in fonts.css",
     ]);
 
     // Un @import senza pacchetto è rosso anche da solo.
-    const css = `${fontsCss}@import "@fontsource/noto-serif/400.css";\n`;
-    expect(undeclaredImports(css, tokensPackage)).toEqual(["@fontsource/noto-serif"]);
+    const css = `${OTHER_CSS}@import "@fontsource/noto-serif/400.css";\n`;
+    expect(undeclaredImports(css, OTHER_PACKAGE)).toEqual(["@fontsource/noto-serif"]);
   });
 
   it("verde: la famiglia nuova con pacchetto e @import passa", () => {
-    const theme = `${themeCss}\n  --font-serif: "Noto Serif", serif;\n`;
-    const css = `${fontsCss}@import "@fontsource/noto-serif/400.css";\n`;
-    const pkg = {
-      ...tokensPackage,
-      dependencies: { ...(tokensPackage.dependencies ?? {}), "@fontsource/noto-serif": "^5.3.0" },
-    };
-    expect(missingFontPackages(css, theme, pkg)).toEqual([]);
-    expect(undeclaredImports(css, pkg)).toEqual([]);
+    const theme = `${OTHER_THEME}  --font-serif: "Noto Serif", serif;\n`;
+    const css = `${OTHER_CSS}@import "@fontsource/noto-serif/400.css";\n`;
+    const pkg = { ...OTHER_PACKAGE, dependencies: { ...OTHER_PACKAGE.dependencies, "@fontsource/noto-serif": "^5.3.0" } };
+    expect(gateProblems(css, theme, pkg, ["Fira Sans", "Noto Serif"])).toEqual([]);
   });
 });

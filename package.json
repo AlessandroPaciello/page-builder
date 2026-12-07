@@ -12,6 +12,7 @@
   },
   "pds": {
     "tokens_dir": "pds/packages/tokens/src",
+    "theme_gates": "packages/ui/theme-gates.json",
     "ui_components_dir": "packages/ui/src/domains",
     "contracts_dir": "packages/contracts",
     "scan_dirs": [

@@ -3,7 +3,9 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   },
   "include": [".storybook/**/*.ts", "global.d.ts", "../../packages/ui/src/domains/**/*.stories.tsx", "../../packages/ui/src/editor/**/*.stories.tsx"],
   "exclude": ["node_modules", "storybook-static"]

@@ -118,7 +118,7 @@ describe("il campo pds committato", () => {
 
   it("è valido e i suoi percorsi esistono", () => {
     const config = readPdsConfig(PATHS.repoRoot);
-    const paths = [config.tokens_dir, config.ui_components_dir, config.contracts_dir, ...config.scan_dirs, config.a11y_baseline];
+    const paths = [config.tokens_dir, config.ui_components_dir, config.contracts_dir, config.theme_gates, ...config.scan_dirs, config.a11y_baseline];
     for (const path of paths) {
       if (path !== undefined) expect(existsSync(join(PATHS.repoRoot, path)), path).toBe(true);
     }

@@ -35,6 +35,8 @@ export const PdsConfig = z.strictObject(
     cn_import: text,
     variants_import: text,
     story_types_import: text,
+    // Il file dei valori dei gate del tema e di Storybook (Story 1.8).
+    theme_gates: path,
     a11y_baseline: path.optional(),
   },
   kind("un oggetto"),
