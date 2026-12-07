@@ -37,7 +37,7 @@ Se il solo blocco è «manca il contratto», il container non ha `pagebuilder.co
 
 Per ogni `domanda`, in ordine:
 
-1. Mostra `where`, il messaggio e **tutte** le `options`, con cosa fa ognuna quando non è ovvio (`ignora` fonde il layer e perde le classi; `lista` contro `parte-nuova`).
+1. Mostra `where`, il messaggio e **tutte** le `options`, con cosa fa ognuna quando non è ovvio (`ignora` fonde il layer e perde le classi e, su un contenitore, il layout dei figli: per un contenitore la scelta di default è la chiave; `lista` contro `parte-nuova`).
 2. L'utente sceglie. Per `part` la proposta è solo una proposta: vale anche un'altra chiave kebab, mostrata nell'anteprima (serve quando il nucleo blocca «la stessa chiave compare in rami diversi: cambia la chiave»). Per le altre chiavi una risposta fuori elenco non si scrive: il nucleo la tratta come blocco.
 3. Trova il layer con `execute_code` (`references/answers.md`), mostra l'anteprima — layer, `key`, valore — e chiedi il sì.
 4. Scrivi, rileggi con `describe_component`, mostra la chiave letta.
