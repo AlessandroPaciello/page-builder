@@ -56,6 +56,7 @@ del proprio `package.json`.
 - `pnpm pds:build` — dalla root: `pnpm install --frozen-lockfile` in `pds/` e `build` dei suoi pacchetti.
 - Dentro `pds/`: `pnpm install`, `pnpm build`, `pnpm check-types`, `pnpm lint`, `pnpm test`, `pnpm storybook`. Senza `PDS_ROOT` lavorano su `pds/` stesso (il suo campo `pds` e `theme-gates.json`).
 - Una dipendenza di `pds/` si aggiunge da dentro `pds/` e aggiorna `pds/pnpm-lock.yaml`.
+- `bash scripts/check-pds-isolation.sh` — dalla root: copia `pds/` (file tracciati e nuovi non ignorati) in una cartella vuota fuori dal repo e lì esegue `install --frozen-lockfile`, `build`, `check-types`, `lint` e `test`. Fallisce se `pds/` dipende da page-builder. In CI è il job `pds-isolation`.
 
 Gli script di root `check-types`, `lint` e `test` eseguono anche lo stesso
 comando di `pds/` sul progetto `pds/` stesso (`PDS_ROOT` vuota). `storybook`,
