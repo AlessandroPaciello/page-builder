@@ -8,7 +8,7 @@ import { contractOf, STATE_AXIS, STATE_VALUES, type ContractRegistry } from "./v
 /**
  * Raggruppamento delle celle in un container di varianti (Story 2.36,
  * operazione `group_variants`): la matrice attesa — gli assi `option` del
- * contratto, gli assi di RENDERING di `rendering.ts` e `state` quando il
+ * contratto, gli assi di RENDERING del registro di `@app/contracts` e `state` quando il
  * disegno lo usa — e la validazione dei nomi delle celle. È logica pura: non
  * parla con Penpot e non scrive niente. Il sorgente `execute_code` che esegue
  * la sequenza sta in `src/penpot/group-variants.ts`; il server lo chiama solo

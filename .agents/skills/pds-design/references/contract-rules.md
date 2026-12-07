@@ -35,7 +35,7 @@ Una sezione è `SectionDefinition` (vedi `sections/carousel.ts`): `fields` propr
 Regole verificate a module load da `defineContract` (messaggio che nomina contratto e campo):
 
 - `name` kebab-case (`/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/`), `version` intero ≥ 1.
-- Solo assi `option`. Gli assi di rendering — `state` e quelli dichiarati nella tabella `packages/scripts/src/core/rendering.ts` (`open`, `display`, `removable`, `checked`, `content`) — vivono in Penpot e in `packages/scripts`, non nel contratto: non sono scelte dell'editor e non producono prop.
+- Solo assi `option`. Gli assi di rendering — `state` e quelli dichiarati nel registro `RENDERING_AXES` di `@app/contracts` (`packages/contracts/src/rendering.ts`: `open`, `display`, `removable`, `checked`, `content`) — vivono in Penpot e in quel registro, non nel contratto: non sono scelte dell'editor e non producono prop.
 - Nessun nome duplicato (assi, valori di un asse); `default` deve stare tra i `values`.
 - Nomi di assi e field: `IDENTIFIER` = `/^[a-z][a-zA-Z0-9]*$/` — comincia con una minuscola, poi lettere e cifre, **camelCase ammesso** (`searchPlaceholder`, `emptyLabel`). Diversi da un campo omonimo, da un attributo HTML globale (`title`, `id`, `class`, `slot`, `part`, …) e dalle prop riservate di React (`role`, `children`, `key`, `ref`, `value`, `on…`). Per il titolo di un testo si usa `heading`, non `title`.
 - Ogni field ha uno schema Zod rappresentabile come JSON schema (string, number, boolean, enum, url, array, object): i field obbligatori sono il default e restano obbligatori anche dove il disegno non mostra la parte (lo stato vuoto è un valore: `[]` per le liste, `""` per un testo). `.optional()` solo per un'etichetta che il componente può non avere affatto (un layer che compare come variante di resa) e in quel caso chiedilo. La rappresentabilità la controlla il fingerprint (`z.toJSONSchema`), non `defineContract` al module load: l'errore arriva da `pnpm --filter @app/contracts test`.
@@ -58,7 +58,7 @@ Una sezione passa anche da `validateSectionDefinition` (in `section.test.ts`): n
 
 ## Cosa non fai
 
-- Non scrivi `parts`, `partRoles` né assi di rendering nel contratto: non sono il vocabolario dell'editor (gli assi di rendering vivono in `packages/scripts/src/core/rendering.ts`).
-- Non crei file per componente fuori dal contratto; nessun metadato per componente.
+- Non scrivi `parts`, `partRoles` né assi di rendering nel contratto: non sono il vocabolario dell'editor (gli assi di rendering vivono nel registro `RENDERING_AXES` di `packages/contracts/src/rendering.ts`, fuori dal fingerprint).
+- Non crei file per componente fuori dal contratto; nessun metadato per componente, tranne la voce del registro `RENDERING_AXES` quando il disegno ha davvero le celle di un asse di rendering: la aggiungi con il contratto (CN o CD), nello stesso elenco di file del sì.
 - Non tocchi i file `@generated` (`packages/ui/src/domains/**`, `packages/tokens/src/**`), `packages/scripts`, `_bmad/`.
 - Non registri un contratto «per prova»: se non c'è un componente reale da disegnare, non è CN.

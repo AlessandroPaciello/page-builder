@@ -1,7 +1,7 @@
-import { COMPONENT_CONTRACTS, multiselect, propsSchema } from "@app/contracts";
+import { COMPONENT_CONTRACTS, multiselect, propsSchema, RENDERING_AXES } from "@app/contracts";
 import { describe, expect, it } from "vitest";
 
-import { analyzeComponent, Finding, isPartUsed, RENDERING_AXES, verifyComponent, type Lettura, type LetturaLayer } from "../../src/core";
+import { analyzeComponent, Finding, isPartUsed, verifyComponent, type Lettura, type LetturaLayer } from "../../src/core";
 import {
   badgeInstance,
   badgeLettura,
