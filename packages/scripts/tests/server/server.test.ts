@@ -497,11 +497,11 @@ describe("group_variants (Story 2.36)", () => {
     expect(snapshot(root)).toEqual({});
   });
 
-  it("contratto sconosciuto → isError che elenca i contratti", async () => {
+  it("nome senza contratto e senza celle in Penpot → isError che nomina il componente", async () => {
     const { client } = await connect({ contracts: GROUP_CONTRACTS });
     const result = await call(client, "group_variants", { component: "nope" });
     expect(result.isError).toBe(true);
-    expect(textOf(result)).toContain("nessun contratto");
+    expect(textOf(result)).toContain("nessun componente «nope»");
   });
 });
 

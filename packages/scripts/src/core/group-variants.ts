@@ -15,6 +15,8 @@ import { contractOf, STATE_AXIS, STATE_VALUES, type ContractRegistry } from "./v
  * dopo che questo modulo ha validato tutto, così un nome incompleto, un valore
  * fuori contratto o una cella doppia non producono nessuna scrittura. Le
  * combinazioni non disegnate sono una nota (`notDrawn`), non un rifiuto.
+ * Senza un contratto che risponda al nome la matrice viene dai nomi delle celle
+ * (`planFromNames`): niente valori fuori contratto né cella di partenza.
  */
 
 /** Una cella come la restituisce Penpot: il board, il nome e (per una variante) i valori di variante. */
@@ -92,16 +94,18 @@ export function matrixCombinations(axes: readonly VariantAxis[]): Record<string,
   return out;
 }
 
-/** Il nome del contratto chiesto: `chip`, `chip@1` o il nome del layer in Penpot (`Chip`). */
-function resolveContract(component: string, contracts: ContractRegistry): ComponentContract {
+/**
+ * Il contratto del nome chiesto: `chip`, `chip@1` o il nome del layer in Penpot
+ * (`Chip`). Senza contratto la matrice viene dai nomi delle celle.
+ */
+function resolveContract(component: string, contracts: ContractRegistry): ComponentContract | undefined {
   const direct = contractOf(component, contracts);
   if (direct.contract !== undefined) return direct.contract;
+  // Un contratto che esiste ma non risponde alla versione chiesta (`chip@9`) non è «nessun contratto»: resta un rifiuto.
+  const [name] = component.split("@") as [string];
+  if (direct.problem !== undefined && Object.hasOwn(contracts, name)) throw new Error(`group_variants: ${direct.problem}`);
   const kebab = kebabOf(component);
-  const byLayer = Object.hasOwn(contracts, kebab) ? contracts[kebab] : undefined;
-  if (byLayer !== undefined) return byLayer;
-  throw new Error(
-    `group_variants: nessun contratto "${component}" (né "${kebab}"): la matrice attesa si calcola dal contratto. I contratti sono [${Object.keys(contracts).sort().join(", ")}].`,
-  );
+  return Object.hasOwn(contracts, kebab) ? contracts[kebab] : undefined;
 }
 
 /** Il nome di una cella sciolta: `Component / Axis=Value`. */
@@ -231,6 +235,7 @@ function readCell(board: VariantBoard): ReadCell {
  */
 export function planGroupVariants(reading: VariantCellsReading, input: PlanGroupVariantsInput = {}): GroupVariantsPlan {
   const contract = resolveContract(reading.component, input.contracts ?? COMPONENT_CONTRACTS);
+  if (contract === undefined) return planFromNames(reading);
   const component = contract.name;
   const axes = variantAxes(contract);
   const axisNames = axes.map((axis) => axis.name);
@@ -353,6 +358,101 @@ export function planGroupVariants(reading: VariantCellsReading, input: PlanGroup
     container: label,
     axes: properties,
     cells: ordered.map(({ id, name, variant }) => ({ id, name, variant })),
+    ...(notDrawn.length > 0 ? { notDrawn } : {}),
+  };
+}
+
+/**
+ * Il piano senza contratto: assi e valori vengono dai nomi delle celle (la
+ * prima cella fissa l'ordine delle proprietà, i valori sono nell'ordine in cui
+ * compaiono). Niente cella di partenza né default d'asse: li sceglie CD dopo.
+ * Stessi rifiuti del ramo con contratto, tranne valori fuori contratto.
+ */
+function planFromNames(reading: VariantCellsReading): GroupVariantsPlan {
+  if (reading.container !== undefined) {
+    return {
+      outcome: "già raggruppato",
+      write: false,
+      component: kebabOf(reading.container.name),
+      container: reading.container.name,
+      axes: reading.container.properties,
+      cells: reading.container.variants.map((variant) => ({ id: variant.id, name: variant.name, variant: variant.variant ?? {} })),
+    };
+  }
+
+  if (reading.boards.length === 0) {
+    const available = reading.available.length === 0 ? "nessuno" : list(reading.available);
+    throw new Error(
+      `group_variants: nessun componente ${quoted(reading.component)} in Penpot — nessun container (o componente principale) ha il plugin data pagebuilder/contract, e nessuno si chiama così o ha celle «${reading.component} / Axis=Value». Componenti nel file: ${available}.`,
+    );
+  }
+
+  if (reading.boards.length === 1 && !reading.boards[0]!.name.includes("/")) {
+    const [board] = reading.boards;
+    return { outcome: "singolo", write: false, component: kebabOf(board!.name), axes: [], cells: [{ id: board!.id, name: board!.name, variant: {} }] };
+  }
+
+  const cells = reading.boards.map(readCell);
+  const labels = [...new Set(cells.map((cell) => cell.label))];
+  if (labels.length > 1) {
+    throw new Error(
+      `group_variants: le celle non hanno lo stesso nome di componente: ${list(labels.map(quoted))}. Ogni cella si chiama «Component / Axis=Value» con lo stesso «Component».`,
+    );
+  }
+  const label = labels[0]!;
+
+  const usesState = cells.some((cell) => Object.hasOwn(cell.variant, STATE_AXIS));
+  const axisNames = Object.keys(cells[0]!.variant).filter((name) => name !== STATE_AXIS);
+  const properties = [...axisNames, ...(usesState ? [STATE_AXIS] : [])];
+  const propertySet = new Set(properties);
+
+  const seen = new Map<string, ReadCell>();
+  for (const cell of cells) {
+    const where = `group_variants: cella ${quoted(cell.name)}`;
+    const missing = properties.filter((name) => !Object.hasOwn(cell.variant, name));
+    if (missing.length > 0) {
+      throw new Error(`${where}: mancano le proprietà ${list(missing)}. Ogni cella ha le stesse proprietà della prima, ${quoted(cells[0]!.name)}: ${list(properties)}.`);
+    }
+    const extra = Object.keys(cell.variant).filter((name) => !propertySet.has(name));
+    if (extra.length > 0) {
+      throw new Error(`${where}: le proprietà ${list(extra)} non ci sono nella prima cella ${quoted(cells[0]!.name)}. Le proprietà sono ${list(properties)}.`);
+    }
+    if (usesState && !(STATE_VALUES as readonly string[]).includes(cell.variant[STATE_AXIS]!)) {
+      throw new Error(`${where}: lo stato "${cell.variant[STATE_AXIS]}" è sconosciuto ("state" ammette ${list(STATE_VALUES)}).`);
+    }
+    const key = properties.map((name) => cell.variant[name]).join("|");
+    const duplicate = seen.get(key);
+    if (duplicate !== undefined) {
+      throw new Error(`group_variants: le celle ${quoted(duplicate.name)} e ${quoted(cell.name)} hanno gli stessi valori di variante: le varianti sono distinte.`);
+    }
+    seen.set(key, cell);
+  }
+
+  if (cells.length < 2) {
+    throw new Error(`group_variants: la cella ${quoted(cells[0]!.name)} è sola: un set ha almeno due celle.`);
+  }
+
+  // I valori visti per asse, nell'ordine dei nomi; le combinazioni non disegnate sono una nota.
+  const axes: VariantAxis[] = axisNames.map((name) => {
+    const values = [...new Set(cells.map((cell) => cell.variant[name]!))];
+    return { name, values, base: values[0]! };
+  });
+  const drawn = new Set(
+    cells.filter((cell) => (cell.variant[STATE_AXIS] ?? "default") === "default").map((cell) => axisNames.map((name) => cell.variant[name]).join("|")),
+  );
+  const notDrawn: string[] = [];
+  for (const combination of axes.length === 0 ? [] : matrixCombinations(axes)) {
+    if (drawn.has(axisNames.map((name) => combination[name]).join("|"))) continue;
+    notDrawn.push(cellName(label, properties, usesState ? { ...combination, [STATE_AXIS]: "default" } : combination));
+  }
+
+  return {
+    outcome: "raggruppato",
+    write: true,
+    component: kebabOf(label),
+    container: label,
+    axes: properties,
+    cells: cells.map(({ id, name, variant }) => ({ id, name, variant })),
     ...(notDrawn.length > 0 ? { notDrawn } : {}),
   };
 }

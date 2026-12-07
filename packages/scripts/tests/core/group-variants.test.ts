@@ -141,8 +141,53 @@ describe("planGroupVariants: rifiuta senza scrivere", () => {
     expect(() => planGroupVariants(chip(boards))).toThrow(/cella «Chip» — il nome non ha la forma/);
   });
 
-  it("contratto sconosciuto → elenca i contratti, la matrice viene dal contratto", () => {
-    expect(() => planGroupVariants(variantReading("nope", CHIP_CELLS))).toThrow(/nessun contratto "nope".*I contratti sono/);
+});
+
+describe("planGroupVariants: senza contratto, la matrice viene dai nomi", () => {
+  it("un contratto che esiste con un'altra versione (chip@9) è un rifiuto, non «nessun contratto»", () => {
+    expect(() => planGroupVariants(variantReading("chip@9", CHIP_CELLS))).toThrow(/versione nel codice/);
+  });
+
+  const pill = (...names: string[]) => variantReading("StatusPill", names.map((name, index) => variantCell(name, `p${index}`)));
+
+  it("set coerente → raggruppato, assi e valori dai nomi, notDrawn per le combinazioni mancanti", () => {
+    const plan = planGroupVariants(
+      pill("StatusPill / status=ok, size=sm", "StatusPill / status=ko, size=sm", "StatusPill / status=ok, size=md"),
+    );
+    expect(plan).toMatchObject({ outcome: "raggruppato", write: true, component: "status-pill", container: "StatusPill", axes: ["status", "size"] });
+    expect(plan.cells.map((cell) => cell.name)).toEqual(["StatusPill / status=ok, size=sm", "StatusPill / status=ko, size=sm", "StatusPill / status=ok, size=md"]);
+    expect(plan.notDrawn).toEqual(["StatusPill / status=ko, size=md"]);
+  });
+
+  it("l'ordine delle proprietà diverso fra celle non è un rifiuto", () => {
+    const plan = planGroupVariants(pill("StatusPill / status=ok, size=sm", "StatusPill / size=md, status=ko"));
+    expect(plan.outcome).toBe("raggruppato");
+  });
+
+  it("state solo se presente, nessuna cella di partenza richiesta", () => {
+    const plan = planGroupVariants(pill("StatusPill / status=ok, state=hover", "StatusPill / status=ok, state=error"));
+    expect(plan).toMatchObject({ outcome: "raggruppato", axes: ["status", "state"] });
+  });
+
+  it("cella sola senza «/» → singolo, nessuna scrittura", () => {
+    expect(planGroupVariants(variantReading("Tag", [variantCell("Tag")]))).toMatchObject({ outcome: "singolo", write: false, component: "tag" });
+  });
+
+  it("già raggruppato → nessuna scrittura", () => {
+    const container = { id: "c", name: "StatusPill", properties: ["status"], variants: [{ id: "v", name: "StatusPill / status=ok", variant: { status: "ok" } }] };
+    expect(planGroupVariants(variantReading("StatusPill", [], { container }))).toMatchObject({ outcome: "già raggruppato", write: false, component: "status-pill" });
+  });
+
+  it("i set sbagliati sono rifiuti che nominano la cella", () => {
+    const cases: [string[], RegExp][] = [
+      [["StatusPill / status=ok, size=sm", "StatusPill / status=ko"], /cella «StatusPill \/ status=ko»: mancano le proprietà \[size\]/],
+      [["StatusPill / status=ok", "StatusPill / status=ko, size=sm"], /cella «StatusPill \/ status=ko, size=sm»: le proprietà \[size\]/],
+      [["StatusPill / status=ok", "StatusPill / status=ok"], /hanno gli stessi valori di variante/],
+      [["StatusPill / status=ok"], /cella «StatusPill \/ status=ok» è sola/],
+      [["StatusPill / status=ok, state=visited", "StatusPill / status=ko, state=default"], /cella «StatusPill \/ status=ok, state=visited»: lo stato "visited" è sconosciuto/],
+      [["StatusPill / status=ok", "Pill / status=ko"], /non hanno lo stesso nome di componente/],
+    ];
+    for (const [names, message] of cases) expect(() => planGroupVariants(pill(...names)), names.join(" | ")).toThrow(message);
   });
 });
 
