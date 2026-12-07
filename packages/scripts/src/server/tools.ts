@@ -1,10 +1,11 @@
 import { z } from "zod";
 
 import { Change, Finding, GroupVariantsResult, Lettura, Suggerimento } from "../core";
+import { PdsConfig } from "./config";
 
 /**
- * Nomi, descrizioni e schemi zod dei sette strumenti del server `pds` (Storie
- * 2.24 e 2.36). Le uscite sono oggetti: MCP vuole uno `structuredContent`
+ * Nomi, descrizioni e schemi zod degli otto strumenti del server `pds` (Storie
+ * 2.24, 2.36 e 1.3). Le uscite sono oggetti: MCP vuole uno `structuredContent`
  * oggetto, quindi i `Finding[]` di `verify_component` stanno in `{ findings }`.
  */
 
@@ -23,6 +24,7 @@ const penpotTheme = z.object({ group: z.string(), name: z.string(), sets: z.arra
 const warning = z.object({ var: z.string(), why: z.string() });
 
 export const TOOL_NAMES = [
+  "read_config",
   "tokens_from_css",
   "describe_component",
   "verify_component",
@@ -35,6 +37,11 @@ export const TOOL_NAMES = [
 export type ToolName = (typeof TOOL_NAMES)[number];
 
 export const TOOLS = {
+  read_config: {
+    description:
+      "Restituisce la root su cui lavora il server e la configurazione letta dal campo `pds` del suo package.json (percorsi relativi alla root). Una chiave mancante, sconosciuta o con un valore errato è un errore che la nomina. Non scrive niente.",
+    output: z.object({ root: z.string(), config: PdsConfig }),
+  },
   describe_component: {
     description: "Legge il componente da Penpot e restituisce la sua Lettura (celle, layer, token, stile, istanze, plugin data). Non scrive niente.",
     input: { name },
@@ -74,4 +81,4 @@ export const TOOLS = {
     input: { component: name.describe("Il componente da raggruppare: nome del contratto (`chip`, `chip@1`) o del layer in Penpot.") },
     output: GroupVariantsResult,
   },
-} as const satisfies Record<ToolName, { description: string; input: z.ZodRawShape | z.ZodObject; output?: z.ZodType }>;
+} as const satisfies Record<ToolName, { description: string; input?: z.ZodRawShape | z.ZodObject; output?: z.ZodType }>;

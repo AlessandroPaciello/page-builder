@@ -10,6 +10,7 @@ import { componentPaths, Finding, generateComponent, groupVariantsResult, Lettur
 import { createPdsServer, type PdsServerOptions, type PenpotAdapter } from "../../src/server/server";
 import { TOOL_NAMES } from "../../src/server/tools";
 import type { ThemeCatalog } from "../../src/shared/theme-generator";
+import { PDS_CONFIG } from "../fixtures/pds-config";
 import { badgeLettura, CHIP_CELLS, CONTRACTS, GROUP_CONTRACTS, layer, SCALE, shopCardLettura, variantCell, variantReading } from "../fixtures/components";
 import { carouselLettura } from "../fixtures/sections";
 
@@ -126,10 +127,59 @@ const SHOP_CARD = componentPaths("shop-card");
 const CAROUSEL = componentPaths("carousel");
 
 describe("tools/list", () => {
-  it("espone i sette strumenti", async () => {
+  it("espone gli otto strumenti", async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual([...TOOL_NAMES].sort());
+  });
+});
+
+describe("read_config (Story 1.3)", () => {
+  const manifest = (pds: unknown): string => JSON.stringify({ name: "x", pds });
+
+  it("restituisce la root attiva e il campo pds del suo package.json, senza scrivere", async () => {
+    const { client, root } = await connect();
+    put(root, "package.json", manifest(PDS_CONFIG));
+    const before = snapshot(root);
+    const result = await call(client, "read_config", {});
+    expect(result.isError, textOf(result)).toBeFalsy();
+    expect(result.structuredContent).toEqual({ root, config: PDS_CONFIG });
+    expect(snapshot(root)).toEqual(before);
+  });
+
+  it("si chiama anche senza arguments ed è dichiarato di sola lettura", async () => {
+    const { client, root } = await connect();
+    put(root, "package.json", manifest(PDS_CONFIG));
+    expect(((await client.callTool({ name: "read_config" })) as ToolResult).isError).toBeFalsy();
+    const tool = (await client.listTools()).tools.find((item) => item.name === "read_config")!;
+    expect(tool.annotations?.readOnlyHint).toBe(true);
+    expect(tool.inputSchema.properties ?? {}).toEqual({});
+  });
+
+  it("rilegge il file a ogni chiamata: la modifica si vede senza riavvio", async () => {
+    const { client, root } = await connect();
+    put(root, "package.json", manifest(PDS_CONFIG));
+    await call(client, "read_config", {});
+    put(root, "package.json", manifest({ ...PDS_CONFIG, tokens_dir: "altrove" }));
+    expect((await call(client, "read_config", {})).structuredContent).toMatchObject({ config: { tokens_dir: "altrove" } });
+  });
+
+  it("campo errato → isError che nomina le chiavi", async () => {
+    const { client, root } = await connect();
+    put(root, "package.json", manifest({ ...PDS_CONFIG, tokens_dir: 3, token_dir: "x" }));
+    const result = await call(client, "read_config", {});
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toContain("tokens_dir");
+    expect(textOf(result)).toContain("token_dir: chiave sconosciuta");
+  });
+
+  it("con un campo pds errato gli altri strumenti si comportano come prima", async () => {
+    const { client, root } = await connect();
+    put(root, "package.json", manifest({ token_dir: "x" }));
+    const result = await call(client, "generate_component", { name: "badge" });
+    expect(result.isError, textOf(result)).toBeFalsy();
+    expect((result.structuredContent as { written: string[] }).written).toEqual([BADGE.styles, BADGE.stories, BADGE.tsx]);
+    expect((await call(client, "build_order", { names: ["badge"] })).isError).toBeFalsy();
   });
 });
 

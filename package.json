@@ -10,6 +10,21 @@
     "node": ">=22.13.0 <23",
     "pnpm": ">=10 <11"
   },
+  "pds": {
+    "tokens_dir": "pds/packages/tokens/src",
+    "ui_components_dir": "packages/ui/src/domains",
+    "contracts_dir": "packages/contracts",
+    "scan_dirs": [
+      "packages",
+      "apps",
+      "pds/packages"
+    ],
+    "contracts_package": "@app/contracts",
+    "tokens_package": "@penpot-ds/tokens",
+    "ui_package": "@penpot-ds/ui",
+    "storybook_command": "pnpm --filter storybook dev",
+    "a11y_baseline": "_bmad-output/initiative-page-builder/spec-page-builder/a11y-baseline.md"
+  },
   "scripts": {
     "pds:build": "pnpm --dir pds install --frozen-lockfile && pnpm --dir pds build",
     "dev": "pnpm pds:build && turbo run dev",
