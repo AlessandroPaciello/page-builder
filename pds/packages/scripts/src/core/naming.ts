@@ -1,6 +1,5 @@
 /**
- * Nomi (Story 2.22): vivono nel nucleo perché generatore e verifica li usano;
- * `src/shared/naming.ts` li riesporta per chi sta fuori dal nucleo.
+ * Nomi (Story 2.22): vivono nel nucleo perché generatore e verifica li usano.
  */
 
 /** Nome file kebab-case: "AccordionItem" → "accordion-item". */

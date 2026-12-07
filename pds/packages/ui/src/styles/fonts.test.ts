@@ -14,7 +14,7 @@ import { findPdsRoot, readThemeGates, readTokensDir } from "./theme-gates";
  * pacchetto lo installa lo sviluppatore: senza questo gate un tema con una
  * famiglia nuova compila e a runtime il font manca in silenzio.
  *
- * Le regole di famiglia e slug sono quelle di `packages/scripts/src/shared/
+ * Le regole di famiglia e slug sono quelle di `packages/scripts/src/core/
  * extract-theme.ts` (il generatore): qui sono riscritte perché `packages/ui`
  * non dipende da `packages/scripts`. Se cambiano là, questo test è il posto
  * dove si vede.

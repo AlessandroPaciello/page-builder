@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { PATHS } from "../src/shared/paths";
+import { PATHS } from "../src/adapters/project/paths";
 
 /**
  * Invarianti dopo la rimozione della v1 (Story 2.16), della v2 (Story 2.18) e
@@ -32,9 +32,11 @@ describe("nessuna directory né guscio della v1 o della v2", () => {
     const removed = [
       ...["v2", "cli", "emitter", "extract", "commands", "library", "contracts"].map((dir) => `src/${dir}`),
       ...["cli.ts", "shell.ts", "errors.ts", "library-writer.ts", "library-plan.ts", "propose-diff.ts", "registry.ts", "extraction.ts", "components.ts"].map((file) => `src/${file}`),
-      "src/shared/component-report.ts",
-      "src/shared/direct-invocation.ts",
       "data/components",
+      // Le cartelle di prima di ports & adapters (Story 1.12).
+      "src/shared",
+      "src/server",
+      "src/penpot",
     ];
     for (const path of removed) {
       expect(existsSync(join(PATHS.packageRoot, path)), `${path} dovrebbe essere cancellato (Story 2.16/2.18)`).toBe(false);
@@ -65,15 +67,15 @@ describe("nessun process.exit in src", () => {
 /**
  * La scrittura su Penpot vive in un punto solo (Story 2.36): `group_variants`
  * è l'unico strumento che muta il file, e il codice che crea il container di
- * varianti sta solo in `src/penpot/group-variants.ts`. Nessun modulo scrive
+ * varianti sta solo in `src/adapters/penpot/group-variants.ts`. Nessun modulo scrive
  * plugin data `pagebuilder` (li scrive `pds-code`) né token.
  */
 describe("una sola scrittura su Penpot", () => {
   const sources = sourceFiles(SRC).map((file) => ({ file: relative(PATHS.packageRoot, file), text: readFileSync(file, "utf8") }));
 
-  it("`createVariantFromComponents` compare solo in src/penpot/group-variants.ts", () => {
+  it("`createVariantFromComponents` compare solo in src/adapters/penpot/group-variants.ts", () => {
     const offenders = sources.filter((source) => source.text.includes("createVariantFromComponents")).map((source) => source.file);
-    expect(offenders).toEqual([join("src", "penpot", "group-variants.ts")]);
+    expect(offenders).toEqual([join("src", "adapters", "penpot", "group-variants.ts")]);
   });
 
   it("nessun modulo scrive le plugin data pagebuilder", () => {

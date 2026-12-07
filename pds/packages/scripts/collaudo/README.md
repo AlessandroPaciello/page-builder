@@ -35,7 +35,7 @@ I comandi partono dalla root del repo. Il compose è lo stesso del Penpot vero (
 4. **Utente**: registrati su [http://localhost:9001](http://localhost:9001). Le mail arrivano a [http://localhost:1080](http://localhost:1080).
 5. **Token MCP**: *Settings → Integrations → MCP server*, attivalo e copia il token. È diverso da quello del Penpot vero. Un `export` nella shell non basta: direnv (`.envrc` = `dotenv`, anche l'estensione VS Code `mkhl.direnv`) lo sovrascrive con il `.env`. Per il test il token si passa sulla riga di comando (passo 9). Per costruire il campione con Claude Code, metti per un po' il token di collaudo nel `.env`, tenendo da parte quello vero, e riapri VS Code (vedi il [README alla root](../../../README.md#penpot-locale-e-server-mcp)); il token vero torna nel `.env` al passo 10.
 6. **Import**: in un progetto, *Import* → `pds/packages/scripts/collaudo/campione.penpot`. Apri il file importato.
-7. **Plugin**: nel file, *File → Plugins → MCP Server → Connect*. Tieni la scheda visibile (vedi [Scheda Penpot sospesa](../src/penpot/README.md#scheda-penpot-sospesa)).
+7. **Plugin**: nel file, *File → Plugins → MCP Server → Connect*. Tieni la scheda visibile (vedi [Scheda Penpot sospesa](../src/adapters/penpot/README.md#scheda-penpot-sospesa)).
 8. **Plugin data** (quando cambia la versione di Penpot): ripeti la checklist di § [Operazioni che cancellano i plugin data](#operazioni-che-cancellano-i-plugin-data-story-229) sulla copia importata, prima di lasciar scrivere `pds-code` sul Penpot vero.
 9. **Collaudo** (questo comando parte da `pds/`, non dalla root del repo):
    ```bash
@@ -44,14 +44,14 @@ I comandi partono dalla root del repo. Il compose è lo stesso del Penpot vero (
    **Prova del rosso**, dopo il verde: su una seconda copia importata del campione togli, in tutte e due le celle di `Collaudo`, il plugin data `slot` da `Slot` (valore vuoto) e il legame di `opacity.muted` da `Assoluto` (cambia l'opacità grezza, per esempio a 0.4). Rilancia: il collaudo deve dare due rossi, `"slot" non compare nella lettura (layer atteso: Slot)` e `"opacity" non compare in tokens … (layer atteso: Assoluto)`. Se resta verde, è il collaudo a non vedere più cosa manca. Poi la copia si butta.
 10. **Chiusura**: `docker compose -p penpot-collaudo -f docker/penpot/docker-compose.yml down -v` (cancella solo i volumi `penpot-collaudo_*`), poi `docker compose -f docker/penpot/docker-compose.yml start`. Se al passo 5 hai messo il token di collaudo nel `.env`, rimetti quello vero e riapri VS Code. Controlla con `docker volume ls` che i volumi `penpot_penpot_*` ci siano ancora.
 
-**Il Penpot vero si aggiorna solo se il collaudo passa** sulla versione candidata. Poi si alza `PENPOT_VERSION` (default nel compose) e la versione di riferimento in questo README (anche la tabella § Esiti), in `src/penpot/README.md`, in `penpot-pipeline.md` e nel commento di `UNTOUCHED_ALIGN` in `collaudo.live.test.ts`. Se un esito cambia (per esempio il default di `layoutAlign`), si aggiorna la costante e la riga degli esiti, si riesporta il campione dalla versione nuova e si annota la data.
+**Il Penpot vero si aggiorna solo se il collaudo passa** sulla versione candidata. Poi si alza `PENPOT_VERSION` (default nel compose) e la versione di riferimento in questo README (anche la tabella § Esiti), in `src/adapters/penpot/README.md`, in `penpot-pipeline.md` e nel commento di `UNTOUCHED_ALIGN` in `collaudo.live.test.ts`. Se un esito cambia (per esempio il default di `layoutAlign`), si aggiorna la costante e la riga degli esiti, si riesporta il campione dalla versione nuova e si annota la data.
 
 ## Migrazione o guasto
 
 Se il collaudo fallisce, il messaggio nomina la proprietà o la chiave e il layer atteso (dalla tabella sotto). Guarda via MCP Penpot (`execute_code`, sola lettura) il valore grezzo su quel layer, per esempio `shape.flex.alignItems` o `shape.getSharedPluginData("pagebuilder", "slot")`.
 
 - Il valore è **sparito o cambiato dopo l'import**: è una migrazione dell'import `.penpot` della versione nuova. Il campione va ricostruito o il dato rimesso, e la migrazione va annotata.
-- Il valore **c'è ma manca nella `Lettura`**: è un guasto dell'adattatore (`src/penpot/read-component.ts`). Diventa una voce di `deferred-work.md`, salvo una correzione di una riga concordata.
+- Il valore **c'è ma manca nella `Lettura`**: è un guasto dell'adattatore (`src/adapters/penpot/read-component.ts`). Diventa una voce di `deferred-work.md`, salvo una correzione di una riga concordata.
 
 ## Il campione
 

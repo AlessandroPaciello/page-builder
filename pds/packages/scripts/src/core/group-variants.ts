@@ -11,7 +11,7 @@ import { contractOf, STATE_AXIS, STATE_VALUES } from "./verify";
  * contratto, gli assi di RENDERING del registro in ingresso e `state` quando il
  * disegno lo usa — e la validazione dei nomi delle celle. È logica pura: non
  * parla con Penpot e non scrive niente. Il sorgente `execute_code` che esegue
- * la sequenza sta in `src/penpot/group-variants.ts`; il server lo chiama solo
+ * la sequenza sta in `src/adapters/penpot/group-variants.ts`; il server lo chiama solo
  * dopo che questo modulo ha validato tutto, così un nome incompleto, un valore
  * fuori contratto o una cella doppia non producono nessuna scrittura. Le
  * combinazioni non disegnate sono una nota (`notDrawn`), non un rifiuto.

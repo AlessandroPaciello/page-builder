@@ -2,7 +2,7 @@
  * Nomi dei token (Story 2.20): tipo, namespace Tailwind v4 e suffisso di
  * classe. Vivono nel nucleo perché il registro traduce un token in classe con
  * lo stesso suffisso della variabile CSS che il generatore del tema scrive
- * (`shared/theme-generator.ts` li importa da qui).
+ * (`theme-generator.ts` li importa da qui).
  */
 
 /**

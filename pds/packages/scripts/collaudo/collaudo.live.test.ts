@@ -16,9 +16,9 @@ import {
   type TokenType,
   type TokenTypeOf,
 } from "../src/core";
-import { readPenpotTokenCatalog } from "../src/penpot/penpot-reader";
-import { readComponent } from "../src/penpot/read-component";
-import { generateTheme, type TokenCatalog } from "../src/shared/theme-generator";
+import { readPenpotTokenCatalog } from "../src/adapters/penpot/penpot-reader";
+import { readComponent } from "../src/adapters/penpot/read-component";
+import { generateTheme, type TokenCatalog } from "../src/core/theme-generator";
 
 /**
  * Collaudo degli aggiornamenti di Penpot (Story 2.25). Legge il campione

@@ -1,4 +1,4 @@
-import { PATHS } from "../../src/shared/paths";
+import { PATHS } from "../../src/adapters/project/paths";
 
 /**
  * Il progetto che i gate "sul repo vero" controllano: `PDS_ROOT` quando un

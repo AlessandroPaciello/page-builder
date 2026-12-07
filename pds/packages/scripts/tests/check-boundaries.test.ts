@@ -274,9 +274,9 @@ describe("checkBoundaries: import veri e node:crypto nel nucleo", () => {
   });
 
   it("rosso: un import dinamico con template che esce dal package, fuori dal nucleo", () => {
-    const report = check({ "src/server/x.ts": "const x = \"y\";\nexport const m = await import(`../../../ui/${x}`);\n" });
-    const found = report.violations.find((violation) => violation.specifier === "../../../ui/${x}");
-    expect(found, JSON.stringify(report)).toMatchObject({ file: join("src", "server", "x.ts"), line: 2 });
+    const report = check({ "src/adapters/mcp/x.ts": "const x = \"y\";\nexport const m = await import(`../../../../ui/${x}`);\n" });
+    const found = report.violations.find((violation) => violation.specifier === "../../../../ui/${x}");
+    expect(found, JSON.stringify(report)).toMatchObject({ file: join("src", "adapters", "mcp", "x.ts"), line: 2 });
     expect(found?.reason).toMatch(/fuori dalla radice del package/);
   });
 
@@ -290,12 +290,12 @@ describe("checkBoundaries: import veri e node:crypto nel nucleo", () => {
   });
 
   it("verde: il literal `apps` fuori dal nucleo non è un accesso alle app", () => {
-    const report = check({ "src/server/roots.ts": 'export const roots = ["packages", "apps"] as const;\n' });
+    const report = check({ "src/adapters/mcp/roots.ts": 'export const roots = ["packages", "apps"] as const;\n' });
     expect(report.violations, JSON.stringify(report)).toEqual([]);
   });
 
   it("rosso: un import vero di `apps` resta rosso", () => {
-    const report = check({ "src/server/x.ts": 'import x from "apps";\nexport { x };\n' });
+    const report = check({ "src/adapters/mcp/x.ts": 'import x from "apps";\nexport { x };\n' });
     expect(report.violations.some((violation) => violation.specifier === "apps" && violation.line === 1), JSON.stringify(report)).toBe(true);
   });
 
@@ -337,12 +337,11 @@ describe("checkBoundaries: import veri e node:crypto nel nucleo", () => {
 });
 
 /**
- * Regole delle cartelle v3 (Story 2.19): `src/core` puro, solo `src/penpot`
- * parla con Penpot, `src/server` non importa `src/penpot` tranne che da
- * `src/server/main.ts` (punto di iniezione), nessuna cartella `v3`. Le
- * cartelle vere non esistono ancora (2.20+): i casi girano su package finti.
+ * Regole delle cartelle (Story 2.19 e 1.12): `src/core` e `src/app` puri, un
+ * adattatore non importa un altro adattatore, solo `src/adapters/penpot` parla
+ * con Penpot, nessuna cartella `v3`. I casi girano su package finti.
  */
-describe("checkBoundaries: regole v3 (Story 2.19)", () => {
+describe("checkBoundaries: regole delle cartelle", () => {
   /** Package finto con un `src/index.ts` neutro più i file indicati. */
   function check(files: Record<string, string>): BoundaryReport {
     return checkBoundaries({ packageRoot: fakePackage({ "src/index.ts": "export const ok = 1;\n", ...files }) });
@@ -474,92 +473,136 @@ describe("checkBoundaries: regole v3 (Story 2.19)", () => {
     });
   });
 
-  describe("solo src/penpot parla con Penpot", () => {
-    it("verde: il client MCP dentro src/penpot", () => {
-      const report = check({
-        "src/penpot/client.ts": 'import { Client } from "@modelcontextprotocol/sdk/client/index.js";\nexport { Client };\n',
-      });
-      expect(report.violations).toEqual([]);
+  describe("solo src/adapters/penpot parla con Penpot", () => {
+    const CLIENT = 'import { Client } from "@modelcontextprotocol/sdk/client/index.js";\nexport { Client };\n';
+
+    it("verde: il client MCP dentro src/adapters/penpot", () => {
+      expect(check({ "src/adapters/penpot/client.ts": CLIENT }).violations).toEqual([]);
     });
 
-    it("rosso: il client MCP in src/server", () => {
-      expectRule(check({ "src/server/x.ts": 'import { Client } from "@modelcontextprotocol/sdk/client/index.js";\nexport { Client };\n' }), "penpot", {
-        file: join("src", "server", "x.ts"),
-        line: 1,
-      });
+    it("rosso: il client MCP in un altro adattatore, in main o in una cartella qualunque", () => {
+      for (const file of ["src/adapters/mcp/x.ts", "src/adapters/project/x.ts", "src/main.ts", "src/misc/penpot/x.ts", "src/penpot/x.ts"]) {
+        expectRule(check({ [file]: CLIENT }), "penpot", { file: join(...file.split("/")), line: 1 });
+      }
     });
 
-    it("rosso: il client MCP in src/shared, anche come import dinamico", () => {
-      expectRule(check({ "src/shared/x.ts": 'import { Client } from "@modelcontextprotocol/sdk/client/index.js";\nexport { Client };\n' }), "penpot", {
-        file: join("src", "shared", "x.ts"),
-        line: 1,
-      });
-      expectRule(check({ "src/shared/x.ts": 'export const m = await import("@modelcontextprotocol/sdk/client/streamableHttp.js");\n' }), "penpot", {
-        file: join("src", "shared", "x.ts"),
+    it("rosso: anche come import dinamico", () => {
+      expectRule(check({ "src/adapters/mcp/x.ts": 'export const m = await import("@modelcontextprotocol/sdk/client/streamableHttp.js");\n' }), "penpot", {
+        file: join("src", "adapters", "mcp", "x.ts"),
       });
     });
 
     it("rosso: il client MCP fuori da qualunque literal scannerizzato (backstop raw)", () => {
-      const report = check({ "src/shared/x.ts": "const a = \"it's\"; import { Client } from '@modelcontextprotocol/sdk/client/index.js';\n" });
+      const report = check({ "src/adapters/mcp/x.ts": "const a = \"it's\"; import { Client } from '@modelcontextprotocol/sdk/client/index.js';\n" });
       expect(ruleViolations(report, "penpot").length, JSON.stringify(report)).toBeGreaterThan(0);
     });
 
-    it("rosso: src/shared re-esporta src/penpot (`src/shared/proxy.ts` → `../penpot/read`)", () => {
-      expectRule(
-        check({ "src/penpot/read.ts": "export const read = 1;\n", "src/shared/proxy.ts": 'export { read } from "../penpot/read";\n' }),
-        "penpot",
-        { file: join("src", "shared", "proxy.ts"), line: 1 },
-      );
-    });
-
-    it("verde: una cartella fuori da shared/server importa src/penpot", () => {
-      const report = check({ "src/penpot/read.ts": "export const read = 1;\n", "src/misc/cmd.ts": 'import { read } from "../penpot/read";\nexport { read };\n' });
-      expect(report.violations).toEqual([]);
-    });
-
-    it("verde: l'SDK lato server in src/server", () => {
-      const report = check({ "src/server/x.ts": 'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";\nexport { McpServer };\n' });
+    it("verde: l'SDK lato server in src/adapters/mcp", () => {
+      const report = check({ "src/adapters/mcp/x.ts": 'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";\nexport { McpServer };\n' });
       expect(report.violations).toEqual([]);
     });
   });
 
-  describe("src/server non importa src/penpot, salvo il punto di iniezione", () => {
-    const penpot = { "src/penpot/read.ts": "export const read = 1;\n" };
+  describe("casi d'uso (src/app)", () => {
+    const file = join("src", "app", "a.ts");
 
-    it("rosso: `src/server/tools.ts` importa `../penpot/read`", () => {
-      expectRule(check({ ...penpot, "src/server/tools.ts": 'import { read } from "../penpot/read";\nexport { read };\n' }), "server", {
-        file: join("src", "server", "tools.ts"),
-        line: 1,
+    it("verde: src/app, src/core, zod e i builtin puri", () => {
+      const report = check({
+        "src/core/b.ts": "export const b = 1;\n",
+        "src/app/ports.ts": "export interface P { x: number }\n",
+        "src/app/a.ts":
+          'import { z } from "zod";\nimport { createHash } from "node:crypto";\nimport { normalize } from "node:path/posix";\nimport { isAbsolute } from "node:path/win32";\nimport { b } from "../core/b";\nimport type { P } from "./ports";\nexport const a: P = { x: b };\nexport { z, createHash, normalize, isAbsolute };\n',
+      });
+      expect(report.violations, JSON.stringify(report)).toEqual([]);
+    });
+
+    it("rosso: un adattatore (anche solo un tipo), il disco, la rete e l'SDK MCP", () => {
+      for (const specifier of [
+        "../adapters/project/config",
+        "../main",
+        "node:fs",
+        "node:fs/promises",
+        "node:path",
+        "node:http",
+        "node:net",
+        "@modelcontextprotocol/sdk/server/mcp.js",
+        "@modelcontextprotocol/sdk/client/index.js",
+      ]) {
+        const report = check({ "src/app/a.ts": `export const a = 1;\nimport type { X } from ${JSON.stringify(specifier)};\nexport type Y = X;\n` });
+        expectRule(report, "app", { file, line: 2 });
+      }
+    });
+
+    it("rosso: `process`, `fetch` e un import dinamico non letterale", () => {
+      expectRule(check({ "src/app/a.ts": "export const env = process.env.HOME;\n" }), "app", { file, line: 1 });
+      expectRule(check({ "src/app/a.ts": 'export const r = fetch("https://example.com");\n' }), "app", { file, line: 1 });
+      expectRule(check({ "src/app/a.ts": 'const n = "x";\nexport const m = await import(n);\n' }), "app", { file, line: 2 });
+    });
+
+    it("rosso: il nucleo non importa src/app né un adattatore, nemmeno come tipo", () => {
+      for (const specifier of ["../app/ports", "../adapters/penpot/read-component"]) {
+        expectRule(check({ "src/core/a.ts": `import type { X } from ${JSON.stringify(specifier)};\nexport type Y = X;\n` }), "core", {
+          file: join("src", "core", "a.ts"),
+          line: 1,
+        });
+      }
+    });
+
+    it("verde nel nucleo: `node:path/posix` e `node:path/win32`; rosso `node:path`", () => {
+      const green = check({ "src/core/a.ts": 'import { normalize } from "node:path/posix";\nimport { isAbsolute } from "node:path/win32";\nexport { normalize, isAbsolute };\n' });
+      expect(green.violations).toEqual([]);
+      expectRule(check({ "src/core/a.ts": 'import { posix } from "node:path";\nexport { posix };\n' }), "core", { file: join("src", "core", "a.ts"), line: 1 });
+    });
+  });
+
+  describe("uno spread non è un accesso a membro", () => {
+    it.each(["core", "app"] as const)("rosso in %s: `...process.env` e `...fetch()`; verde `job.process()` e `job?.fetch()`", (layer) => {
+      const file = `src/${layer}/a.ts`;
+      for (const source of ["export const env = { ...process.env };\n", "export const r = [...fetch()];\n"]) {
+        expectRule(check({ [file]: source }), layer, { file: join("src", layer, "a.ts"), line: 1 });
+      }
+      const green = check({ [file]: "export const run = (job: Job) => [...job.process(), job?.fetch()];\n" });
+      expect(green.violations, JSON.stringify(green)).toEqual([]);
+    });
+  });
+
+  describe("un adattatore non importa un altro adattatore", () => {
+    const others = { "src/adapters/penpot/read.ts": "export const read = 1;\n", "src/main.ts": "export const main = 1;\n" };
+    const file = join("src", "adapters", "mcp", "x.ts");
+
+    it("rosso: da mcp a penpot, come import, tipo, re-export o import dinamico", () => {
+      for (const source of [
+        'import { read } from "../penpot/read";\nexport { read };\n',
+        'import type { read } from "../penpot/read";\nexport type R = typeof read;\n',
+        'export { read } from "../penpot/read";\n',
+        'export const m = await import("../penpot/read");\n',
+      ]) {
+        expectRule(check({ ...others, "src/adapters/mcp/x.ts": source }), "adapters", { file, line: 1 });
+      }
+    });
+
+    it("rosso: anche da una sottocartella, verso la radice degli adattatori o verso main", () => {
+      expectRule(check({ ...others, "src/adapters/project/sub/a.ts": 'export { read } from "../../penpot/read";\n' }), "adapters", {
+        file: join("src", "adapters", "project", "sub", "a.ts"),
+      });
+      expectRule(check({ ...others, "src/adapters/mcp/x.ts": 'export * from "..";\n' }), "adapters", { file, line: 1 });
+      expectRule(check({ ...others, "src/adapters/mcp/x.ts": 'export { main } from "../../main";\n' }), "adapters", { file, line: 1 });
+      expectRule(check({ ...others, "src/adapters/index.ts": 'export { read } from "./penpot/read";\n' }), "adapters", {
+        file: join("src", "adapters", "index.ts"),
       });
     });
 
-    it("rosso: anche da una sottocartella, con re-export o import dinamico", () => {
-      expectRule(check({ ...penpot, "src/server/tools/a.ts": 'export { read } from "../../penpot/read";\n' }), "server", {
-        file: join("src", "server", "tools", "a.ts"),
-      });
-      expectRule(check({ ...penpot, "src/server/tools.ts": 'export const m = await import("../penpot");\n' }), "server", {
-        file: join("src", "server", "tools.ts"),
-      });
-    });
-
-    it("verde: `src/server/main.ts` importa `../penpot/read`", () => {
-      const report = check({ ...penpot, "src/server/main.ts": 'import { read } from "../penpot/read";\nexport { read };\n' });
-      expect(report.violations).toEqual([]);
-    });
-
-    it("rosso: `src/server/x/main.ts` in una sottocartella non è il punto di iniezione", () => {
-      expectRule(check({ ...penpot, "src/server/x/main.ts": 'import { read } from "../../penpot/read";\nexport { read };\n' }), "server", {
-        file: join("src", "server", "x", "main.ts"),
-      });
-    });
-
-    it("verde: src/server importa src/core e src/shared", () => {
+    it("verde: il proprio adattatore, src/app e src/core; main li importa tutti", () => {
       const report = check({
         "src/core/a.ts": "export const a = 1;\n",
-        "src/shared/b.ts": "export const b = 1;\n",
-        "src/server/tools.ts": 'import { a } from "../core/a";\nimport { b } from "../shared/b";\nexport { a, b };\n',
+        "src/app/b.ts": "export const b = 1;\n",
+        "src/adapters/mcp/tools.ts": "export const t = 1;\n",
+        "src/adapters/mcp/x.ts": 'import { a } from "../../core/a";\nimport { b } from "../../app/b";\nimport { t } from "./tools";\nexport { a, b, t };\n',
+        "src/adapters/mcp/sub/y.ts": 'export { t } from "../tools";\n',
+        ...others,
+        "src/main.ts": 'export { read } from "./adapters/penpot/read";\nexport { t } from "./adapters/mcp/tools";\n',
       });
-      expect(report.violations).toEqual([]);
+      expect(report.violations, JSON.stringify(report)).toEqual([]);
     });
   });
 
@@ -594,11 +637,11 @@ describe("checkBoundaries: regole v3 (Story 2.19)", () => {
     for (const rule of Object.values(BOUNDARY_RULES)) expect(stdout).toContain(rule);
   });
 
-  it("il package reale: il client MCP compare solo sotto src/penpot", () => {
+  it("il package reale: il client MCP compare solo sotto src/adapters/penpot", () => {
     const offenders = (readdirSync(join(REAL_PACKAGE_ROOT, "src"), { recursive: true }) as string[])
       .filter((entry) => /\.tsx?$/.test(entry))
       .filter((entry) => readFileSync(join(REAL_PACKAGE_ROOT, "src", entry), "utf8").includes("@modelcontextprotocol/sdk/client"))
-      .filter((entry) => !entry.startsWith(`penpot${sep}`));
+      .filter((entry) => !entry.startsWith(join("adapters", "penpot") + sep));
     expect(offenders).toEqual([]);
   });
 });
