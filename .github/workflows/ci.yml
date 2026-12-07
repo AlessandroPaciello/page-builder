@@ -112,6 +112,26 @@ jobs:
           DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci"
           SHADOW_DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci_shadow"
 
+  # Gate isolamento di pds/ (initiative design system, Story 1.10): il job `ci` lo
+  # esegue solo dentro il repo, dove un import o una dipendenza verso
+  # page-builder si risolve. Qui pds/ gira da solo, copiato in una cartella vuota.
+  # Niente Postgres né install della root.
+  pds-isolation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: ".nvmrc"
+          cache: "pnpm"
+          cache-dependency-path: pds/pnpm-lock.yaml
+
+      - name: pds in isolamento
+        run: bash scripts/check-pds-isolation.sh
+
   # Gate docker (Story 1.6): l'immagine DEVE costruirsi dal repo pulito con
   # lockfile frozen. Runner GitHub ha Docker nativo, nessun service necessario.
   # Smoke test compose: percorso felice completo (postgres → migrate → app)
