@@ -36,6 +36,11 @@ Riscrittura greenfield full-TypeScript del page builder (Next.js + Turborepo, wo
 
 <!-- /bmad:context -->
 
+## Scrittura dei ticket e dei documenti BMad
+
+- Il formato è quello dei template di BMad; le regole aggiunte dal team (italiano, titoli senza numerazione, link Penpot per la UI, label GitHub) sono in `docs/bmad-writing-conventions.md`. Non modificare i file sotto `.agents/skills/`: le regole del team vanno in `_bmad/custom/`.
+- `pnpm bmad:check` controlla l'albero dei ticket (gira anche in CI, job `bmad-tree`).
+
 ## Controllo dei segreti
 
 - gitleaks è l'unico controllo dei segreti (repo privato, piano Free): gate nel job `secrets` della CI, hook pre-commit con lefthook. Un falso positivo va in `.gitleaksignore` o nell'allowlist di `.gitleaks.toml`, con il perché; mai `--no-verify` come abitudine. Dettagli: README, sezione "Controllo dei segreti".

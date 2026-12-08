@@ -30,6 +30,7 @@
     "a11y_baseline": "_bmad-output/initiative-page-builder/spec-page-builder/a11y-baseline.md"
   },
   "scripts": {
+    "bmad:check": "bash scripts/check-bmad-tree.sh",
     "pds:build": "pnpm --dir pds install --frozen-lockfile && pnpm --dir pds build --filter=./packages/*",
     "dev": "pnpm pds:build && turbo run dev",
     "build": "pnpm pds:build && turbo run build",

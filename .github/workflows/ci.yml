@@ -132,6 +132,21 @@ jobs:
       - name: pds in isolamento
         run: bash scripts/check-pds-isolation.sh
 
+  # Gate albero ticket BMad (docs/bmad-writing-conventions.md): tickets.py di
+  # BMad su ogni initiative; rosso su `after` non risolti, ordine incoerente o
+  # drift tra tickets.toml e i file. Solo Python di sistema, niente install.
+  bmad-tree:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Albero ticket BMad
+        run: bash scripts/check-bmad-tree.sh
+
   # Gate docker (Story 1.6): l'immagine DEVE costruirsi dal repo pulito con
   # lockfile frozen. Runner GitHub ha Docker nativo, nessun service necessario.
   # Smoke test compose: percorso felice completo (postgres → migrate → app)
