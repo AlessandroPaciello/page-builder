@@ -1,11 +1,16 @@
 ---
-ticket: 24
-title: 'Story 2.24 — Server MCP pds e controllo dei file generati in CI'
+title: 'Server MCP pds e controllo dei file generati in CI'
 type: 'feature'
+ticket: '24'
 created: '2026-10-26'
 status: 'done'
 baseline_revision: 'dfeea0736aa9c5d43ee5557be1cdfbfbdb116212'
-route: 'dispatch'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -127,7 +132,7 @@ context:
 - `main.ts` non usa `process.exit`/`exitCode`: un errore di avvio va su stderr e il rifiuto rilanciato chiude il processo.
 - Prova a mano (2026-10-26): handshake stdio via `pnpm --silent --filter @penpot-ds/scripts pds` → stdout con le sole due risposte e i sei strumenti; con Penpot locale `describe_component badge` → `Lettura` di Badge, `verify_component badge` → le domande attese (`part`, `overflow`).
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

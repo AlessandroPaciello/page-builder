@@ -1,3 +1,10 @@
+---
+date: 2026-09-06
+verdict: accepted-with-open-items
+criteria: profiled
+headless: false
+---
+
 # Retrospettiva — Epic 1: Fondamenta e accesso
 
 Data: 2026-09-06

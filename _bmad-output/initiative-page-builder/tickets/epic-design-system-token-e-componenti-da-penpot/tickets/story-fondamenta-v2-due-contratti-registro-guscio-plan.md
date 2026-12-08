@@ -1,11 +1,16 @@
 ---
-ticket: 12
-title: 'Story 2.12 — Fondamenta v2: due contratti, registro, guscio'
+title: 'Fondamenta v2: due contratti, registro, guscio'
 type: 'feature'
+ticket: '12'
 created: '2026-09-17'
 status: 'done'
-route: 'dispatch'
 baseline_revision: 'ae82e9450491a684fca7753674aa71551dbd6ebf'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -114,7 +119,7 @@ context:
 - **Dopo la review (patch applicate):** parte `media` nella card e rifiuto del `parent` void; `content` solo al ruolo `text` (`tagLabel` sotto `tag`); `when`/`repeat` sulla radice, `repeat` annidato e `layer` vuoto rifiutati; assi `state`/`behavior` vietati nei contratti ridotti; regola 11 di `verify:library` sul registry completo; vocabolario `spacing` solo `top`/`left`; `v2-boundary` con import dinamici e test v1; `cli.test.ts` ripristina i file generati; test degli slot nel fingerprint. Suite: scripts 687, contracts 149, ui 39.
 - **Fuori diff:** `apps/web/next-env.d.ts` è sporco per rigenerazione di Next, non fa parte della story.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

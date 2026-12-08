@@ -20,27 +20,25 @@ Il sito pubblico è un'applicazione di sola lettura che consuma le pagine pubbli
 
 ## Requirements
 
-### R11 (parent R11): Render indipendente del sito pubblicato
-Il sito pubblicato deve essere un'applicazione di sola lettura che renderizza le pagine pubblicate senza dipendere dall'infrastruttura del Tool in runtime.
+**R11 (parent R11):** Render indipendente del sito pubblicato. Il sito pubblicato deve essere un'applicazione di sola lettura che renderizza le pagine pubblicate senza dipendere dall'infrastruttura del Tool in runtime.
 
-#### Scenario: Rendering pubblico
-- **WHEN** il sito pubblicato viene servito
-- **THEN** renderizza le pagine pubblicate senza dipendere dal Tool o dal runtime di editing
+- Scenario: Rendering pubblico
+  - **WHEN** il sito pubblicato viene servito
+  - **THEN** renderizza le pagine pubblicate senza dipendere dal Tool o dal runtime di editing
 
-#### Scenario: Nessuna dipendenza runtime
-- **WHEN** il sito pubblicato viene analizzato in produzione
-- **THEN** non richiede connessioni, moduli o servizi del Tool
+- Scenario: Nessuna dipendenza runtime
+  - **WHEN** il sito pubblicato viene analizzato in produzione
+  - **THEN** non richiede connessioni, moduli o servizi del Tool
 
-### R15 (parent R15): Vetrina commerce standardizzata
-Il Tool deve poter esporre un layout commerce standard con griglia prodotti a 3 colonne, card prodotto, carrello e checkout, mantenendo il layout delle card derivante esclusivamente dalle proprietà Penpot dei componenti strutturali.
+**R15 (parent R15):** Vetrina commerce standardizzata. Il Tool deve poter esporre un layout commerce standard con griglia prodotti a 3 colonne, card prodotto, carrello e checkout, mantenendo il layout delle card derivante esclusivamente dalle proprietà Penpot dei componenti strutturali.
 
-#### Scenario: Pagina prodotti renderizzata
-- **WHEN** il sito pubblico renderizza la sezione commerce
-- **THEN** mostra la griglia a 3 colonne, la card prodotto, il carrello e il checkout secondo il layout standard
+- Scenario: Pagina prodotti renderizzata
+  - **WHEN** il sito pubblico renderizza la sezione commerce
+  - **THEN** mostra la griglia a 3 colonne, la card prodotto, il carrello e il checkout secondo il layout standard
 
-#### Scenario: Card non modificabile
-- **WHEN** l'utente tenta di personalizzare il layout della card prodotto
-- **THEN** il layout resta derivante esclusivamente dalle proprietà Penpot dei componenti strutturali, senza personalizzazione libera
+- Scenario: Card non modificabile
+  - **WHEN** l'utente tenta di personalizzare il layout della card prodotto
+  - **THEN** il layout resta derivante esclusivamente dalle proprietà Penpot dei componenti strutturali, senza personalizzazione libera
 
 ## Constraints
 - Il sito pubblicato non deve includere dipendenze runtime dal Tool.

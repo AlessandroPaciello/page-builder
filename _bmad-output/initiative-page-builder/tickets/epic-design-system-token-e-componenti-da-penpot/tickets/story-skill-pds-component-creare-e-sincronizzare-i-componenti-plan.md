@@ -1,11 +1,16 @@
 ---
-ticket: 9
-title: 'Story 2.9 — skill pds-component: creare e sincronizzare i componenti'
+title: 'Skill pds-component: creare e sincronizzare i componenti'
 type: 'feature'
+ticket: '9'
 created: '2026-09-13'
 status: 'done'
-route: 'dispatch'
 baseline_revision: '32ddba3c00b5db1f5aae5cbc3445daa9f7e406ab'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -133,7 +138,7 @@ context:
 - 2026-09-14 — Commit `379f513` dello stato prima delle correzioni di review (richiesto da Alessandro).
 - 2026-09-14 — Decisione di Alessandro sulla review (opzione b): i due difetti pre-esistenti emersi con Alert si correggono **in questa story**, non con loopback né rimando: (1) tema dei token non importato in `ui` (classi da token non generate nel CSS); (2) l'emitter non passa le parti figlie da `cn` (conflitti `text-*` risolti dall'ordine alfabetico del CSS). Più le 9 patch del Review Triage Log.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

@@ -1,11 +1,16 @@
 ---
-ticket: 23
-title: 'Story 2.23 — Adattatore Penpot readComponent'
+title: 'Adattatore Penpot readComponent'
 type: 'feature'
+ticket: '23'
 created: '2026-10-24'
 status: 'done'
 baseline_revision: 'b5bbd8065b5d8ea66d6869e9e9adb83e3d08f256'
-route: 'dispatch'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -100,7 +105,7 @@ context:
 - Given ShopCard letta dal vivo, when chiamo `verifyComponent` con i contratti dei test, then il Badge annidato non dà blocchi né per override né per contratto.
 - Given `pnpm turbo run check-types lint test --force`, then tutto è verde e il test dal vivo risulta saltato.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

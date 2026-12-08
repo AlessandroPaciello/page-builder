@@ -1,13 +1,18 @@
 ---
-ticket: 10
-title: '1.4 Tracciante verticale su un token'
+title: 'Tracciante verticale su un token'
 type: 'feature'
+ticket: '10'
 created: '2026-10-03'
 status: 'done'
-route: 'dispatch'
+baseline_revision: 'df8547c1bfcd4acfdb1b2b7109680dd9e6e89905'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context: []
-baseline_revision: df8547c1bfcd4acfdb1b2b7109680dd9e6e89905
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -76,7 +81,7 @@ baseline_revision: df8547c1bfcd4acfdb1b2b7109680dd9e6e89905
 - Nota API (sessione): `penpotUtils.getTokenSet(token)` rende `null` per il token creato via MCP (verificato due volte); `tokenOverview` + `findTokensByName` funzionano — niente in repo usa `getTokenSet`, nessun impatto.
 - Post-review: `pnpm --filter ./apps/web build` verde (Next compila `@theme` con la nuova var senza errori); lint tokens verde.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

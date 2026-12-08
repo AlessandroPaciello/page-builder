@@ -20,26 +20,23 @@ Il catalogo editoriale è una mappa di blocchi dichiarativi e serializzabili der
 
 ## Requirements
 
-### R4 (parent R4): Creazione di un blocco da componente Penpot
-Il Tool deve poter creare un nuovo blocco editoriale mappando direttamente un componente Penpot esistente in un wrapper React con layout auto e proprietà esposte come controlli tipizzati.
+**R4 (parent R4):** Creazione di un blocco da componente Penpot. Il Tool deve poter creare un nuovo blocco editoriale mappando direttamente un componente Penpot esistente in un wrapper React con layout auto e proprietà esposte come controlli tipizzati.
 
-#### Scenario: Creazione del blocco
-- **WHEN** lo sviluppatore invoca `block/sync-components` con un componente Penpot
-- **THEN** il Tool genera un wrapper React con layout auto e controlli tipizzati per le proprietà del componente
+- Scenario: Creazione del blocco
+  - **WHEN** lo sviluppatore invoca `block/sync-components` con un componente Penpot
+  - **THEN** il Tool genera un wrapper React con layout auto e controlli tipizzati per le proprietà del componente
 
-### R5 (parent R5): Catalogo editoriale dei blocchi
-Il Tool deve poter leggere una libreria di blocchi registrata in un catalogo locale, mappando ogni blocco al relativo componente Penpot e alle sue proprietà, in modo che editor e renderer possano utilizzarli in modo uniforme.
+**R5 (parent R5):** Catalogo editoriale dei blocchi. Il Tool deve poter leggere una libreria di blocchi registrata in un catalogo locale, mappando ogni blocco al relativo componente Penpot e alle sue proprietà, in modo che editor e renderer possano utilizzarli in modo uniforme.
 
-#### Scenario: Ricerca del blocco nell'editor
-- **WHEN** l'utente apre il catalogo dei blocchi
-- **THEN** elenca i blocchi disponibili con nome, anteprima e mappatura al componente Penpot
+- Scenario: Ricerca del blocco nell'editor
+  - **WHEN** l'utente apre il catalogo dei blocchi
+  - **THEN** elenca i blocchi disponibili con nome, anteprima e mappatura al componente Penpot
 
-### R13 (parent R13): Interazione editor-Tool
-L'editor deve chiamare il Tool solo tramite un'API di collaborazione chiaramente definita e tipizzata, non condividendo codice applicativo o componenti UI interni.
+**R13 (parent R13):** Interazione editor-Tool. L'editor deve chiamare il Tool solo tramite un'API di collaborazione chiaramente definita e tipizzata, non condividendo codice applicativo o componenti UI interni.
 
-#### Scenario: Chiamata sincronizzazione
-- **WHEN** l'editor richiede una sincronizzazione o un'azione del Tool
-- **THEN** la richiesta passa esclusivamente attraverso l'API di collaborazione definita, senza importare componenti UI o moduli applicativi interni del Tool
+- Scenario: Chiamata sincronizzazione
+  - **WHEN** l'editor richiede una sincronizzazione o un'azione del Tool
+  - **THEN** la richiesta passa esclusivamente attraverso l'API di collaborazione definita, senza importare componenti UI o moduli applicativi interni del Tool
 
 ## Constraints
 - L'infrastruttura non deve toccare i componenti generati dalla sincronizzazione Penpot: i blocchi sono wrapper sopra i componenti sincronizzati.

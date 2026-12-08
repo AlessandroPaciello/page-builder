@@ -20,37 +20,33 @@ Pipeline deterministica e verificabile dal design source fino al deploy: validaz
 
 ## Requirements
 
-### R8 (parent R8): Validazione strutturale e token
-Prima del deploy il Tool deve validare la struttura della pagina, l'allineamento con il Design File Penpot e la compilazione Tailwind con rilevamento dei token mancanti.
+**R8 (parent R8):** Validazione strutturale e token. Prima del deploy il Tool deve validare la struttura della pagina, l'allineamento con il Design File Penpot e la compilazione Tailwind con rilevamento dei token mancanti.
 
-#### Scenario: Pubblicazione riuscita
-- **WHEN** il Tool pubblica una pagina con struttura valida e token completi
-- **THEN** genera il deploy e produce un report di verifica con stato e dettagli
+- Scenario: Pubblicazione riuscita
+  - **WHEN** il Tool pubblica una pagina con struttura valida e token completi
+  - **THEN** genera il deploy e produce un report di verifica con stato e dettagli
 
-#### Scenario: Pubblicazione bloccata
-- **WHEN** il Tool rileva una struttura non valida o un token mancante
-- **THEN** blocca il deploy e segnala l'errore nel report di verifica
+- Scenario: Pubblicazione bloccata
+  - **WHEN** il Tool rileva una struttura non valida o un token mancante
+  - **THEN** blocca il deploy e segnala l'errore nel report di verifica
 
-### R9 (parent R9): Firma dei manifest generati
-Il Tool deve poter firmare i manifest generati per dimostrare l'integrità degli artefatti e la loro tracciabilità fino al design source.
+**R9 (parent R9):** Firma dei manifest generati. Il Tool deve poter firmare i manifest generati per dimostrare l'integrità degli artefatti e la loro tracciabilità fino al design source.
 
-#### Scenario: Manifest firmato
-- **WHEN** il Tool genera un artefatto di deploy
-- **THEN** firma il manifest e include l'informazione di integrità nel report di verifica
+- Scenario: Manifest firmato
+  - **WHEN** il Tool genera un artefatto di deploy
+  - **THEN** firma il manifest e include l'informazione di integrità nel report di verifica
 
-### R10 (parent R10): Verifica post-deploy
-Dopo il deploy il Tool deve poter verificare che il deploy pubblicato sia coerente con lo stato locale, producendo un report di diff verificabile.
+**R10 (parent R10):** Verifica post-deploy. Dopo il deploy il Tool deve poter verificare che il deploy pubblicato sia coerente con lo stato locale, producendo un report di diff verificabile.
 
-#### Scenario: Coerenza verificata
-- **WHEN** il Tool confronta il sito pubblicato con lo stato locale
-- **THEN** produce un report di diff con stato e dettagli verificabili
+- Scenario: Coerenza verificata
+  - **WHEN** il Tool confronta il sito pubblicato con lo stato locale
+  - **THEN** produce un report di diff con stato e dettagli verificabili
 
-### R14 (parent R14): Verifica senza deploy
-Il Tool deve poter eseguire una verifica completa del sito generato senza eseguire il deploy, con report leggibile da umano e da agente.
+**R14 (parent R14):** Verifica senza deploy. Il Tool deve poter eseguire una verifica completa del sito generato senza eseguire il deploy, con report leggibile da umano e da agente.
 
-#### Scenario: Verifica anticipata
-- **WHEN** il Tool esegue `verify` su un sito generato
-- **THEN** produce un report di stato con errori, avvisi e dettagli leggibile sia da umano sia da agente
+- Scenario: Verifica anticipata
+  - **WHEN** il Tool esegue `verify` su un sito generato
+  - **THEN** produce un report di stato con errori, avvisi e dettagli leggibile sia da umano sia da agente
 
 ## Constraints
 - Il deploy deve essere deterministico: lo stesso design source deve produrre lo stesso output statico.

@@ -1,11 +1,16 @@
 ---
-ticket: 17
-title: 'Story 2.17 — Il tema Penpot nel CSS compilato'
+title: 'Il tema Penpot nel CSS compilato'
 type: 'bugfix'
+ticket: '17'
 created: '2026-10-17'
 status: 'done'
-route: 'dispatch'
 baseline_revision: '40fbb40cf2f3044e3944fd42ff8ed878b9b2dc05'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -68,7 +73,7 @@ context:
 - Il caso di sensibilità ricostruisce il layout vecchio da `globals.css` (variabili shadcn minime, `@theme inline`, import del tema dopo `@custom-variant`) e verifica che con Vite i tre valori Penpot non arrivino.
 - Il test nuovo era rosso prima del riordino (2 casi su 3; il caso di sensibilità verde).
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

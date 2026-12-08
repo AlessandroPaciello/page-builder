@@ -20,27 +20,25 @@ Editor di pagine che compone blocchi in strutture serializzabili allineate al De
 
 ## Requirements
 
-### R6 (parent R6): Composizione pagine con blocchi
-Il Tool deve poter comporre una pagina trascinando blocchi da un catalogo, modificandone le proprietà attraverso un pannello dedicato e ottenendo aggiornamenti immediati in anteprima; l'interazione deve seguire il modello di Penpot con manipolazione diretta, proprietà nel pannello destro, selezione multipla, shortcut da tastiera, snap e allineamento.
+**R6 (parent R6):** Composizione pagine con blocchi. Il Tool deve poter comporre una pagina trascinando blocchi da un catalogo, modificandone le proprietà attraverso un pannello dedicato e ottenendo aggiornamenti immediati in anteprima; l'interazione deve seguire il modello di Penpot con manipolazione diretta, proprietà nel pannello destro, selezione multipla, shortcut da tastiera, snap e allineamento.
 
-#### Scenario: Composizione pagina
-- **WHEN** l'utente compone una pagina trascinando blocchi e modificando proprietà
-- **THEN** l'anteprima si aggiorna immediatamente e le interazioni seguono il modello di interazione di Penpot
+- Scenario: Composizione pagina
+  - **WHEN** l'utente compone una pagina trascinando blocchi e modificando proprietà
+  - **THEN** l'anteprima si aggiorna immediatamente e le interazioni seguono il modello di interazione di Penpot
 
-#### Scenario: Struttura serializzata
-- **WHEN** l'utente modifica la struttura della pagina
-- **THEN** la modifica viene serializzata in una struttura recuperabile e deterministica
+- Scenario: Struttura serializzata
+  - **WHEN** l'utente modifica la struttura della pagina
+  - **THEN** la modifica viene serializzata in una struttura recuperabile e deterministica
 
-### R7 (parent R7): Persistenza automatica delle bozze
-Il Tool deve poter salvare automaticamente le bozze senza richiedere un'azione esplicita dell'utente, con persistenza di ogni modifica e possibilità di recuperare una bozza.
+**R7 (parent R7):** Persistenza automatica delle bozze. Il Tool deve poter salvare automaticamente le bozze senza richiedere un'azione esplicita dell'utente, con persistenza di ogni modifica e possibilità di recuperare una bozza.
 
-#### Scenario: Modifica salvata
-- **WHEN** l'utente modifica una pagina
-- **THEN** la modifica viene salvata automaticamente come bozza senza un'azione esplicita di salvataggio
+- Scenario: Modifica salvata
+  - **WHEN** l'utente modifica una pagina
+  - **THEN** la modifica viene salvata automaticamente come bozza senza un'azione esplicita di salvataggio
 
-#### Scenario: Recupero bozza
-- **WHEN** l'utente riapre una bozza
-- **THEN** la struttura persistita viene recuperata e mostrata nello stato precedente
+- Scenario: Recupero bozza
+  - **WHEN** l'utente riapre una bozza
+  - **THEN** la struttura persistita viene recuperata e mostrata nello stato precedente
 
 ## Constraints
 - L'editing deve usare i componenti sincronizzati e i wrapper dei blocchi, senza duplicare markup o stili.

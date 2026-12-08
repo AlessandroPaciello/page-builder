@@ -1,11 +1,16 @@
 ---
-ticket: 25
-title: 'Story 2.25 — Collaudo degli aggiornamenti di Penpot'
+title: 'Collaudo degli aggiornamenti di Penpot'
 type: 'feature'
+ticket: '25'
 created: '2026-10-29'
 status: 'done'
 baseline_revision: 'd0c86ffcd54416e1d59b44268b9545cddd985d22'
-route: 'dispatch'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -103,7 +108,7 @@ context:
 - **Non fatto dal sub-agente (2026-10-29):** `campione.penpot` e il collaudo dal vivo. Richiedono di fermare lo stack `penpot`, l'istanza `penpot-collaudo`, utente, token e plugin collegato nel browser, e le conferme di Alessandro a ogni scrittura via MCP. L'MCP Penpot della sessione punta al Penpot vero, dove non si scrive. Le voci di `deferred-work.md` sono marcate "in chiusura", non chiuse; la story resta `in-progress`.
 - **Fatto in sessione (2026-10-29).** Campione costruito da Claude via MCP sull'istanza `penpot-collaudo` 2.18.3, con la conferma di Alessandro a ogni scrittura, ed esportato in `campione.penpot`. Trovato costruendolo: i token non possono essere prefisso l'uno dell'altro (finding 17), quindi nomi coi namespace Tailwind v4; la proprietà del token font è `fontFamily` (Bug 5 del registro), non `fontFamilies` come dice la documentazione dell'API; un container di varianti vuole almeno due celle (il doppione ne ha due); il "fill dentro hug" si costruisce solo mettendo prima il figlio in *fill* (README, § Esiti). Prova sul file sorgente: 9/10, rosso su `layoutAlign` (`start`, rinegoziato, vedi Spec Change Log). Collaudo sul file importato: 10/10. Prova a mano su una copia importata (`slot` vuoto, token `opacity.muted` staccato da `Assoluto`): i due rossi attesi, che nominano `slot`/`Slot` e `opacity`/`Assoluto`. Voci di `deferred-work.md` chiuse; restano aperti `min-w-0`/`min-h-0`, il limite degli override e `variantError`.
 
-## Spec Change Log
+## Plan Change Log
 
 - **2026-10-29, default di `layoutAlign` (rinegoziato da Alessandro).** La prova del collaudo sul file del campione ha dato `layoutAlign = start` su `FlexNonToccato`: è il valore grezzo di Penpot 2.18.3 (`flex.alignItems`), la `Lettura` lo riporta uguale, quindi non è un guasto né una migrazione. La Boundary chiedeva `stretch`, che è il default del CSS: nel registro `default` vuol dire "nessuna classe" (`core/registry.ts`), e un flex non toccato dà `items-start`, fedele a Penpot. Il controllo ora vuole `start` e `items-start`, così una versione di Penpot che cambia il default fa diventare rosso il collaudo.
 

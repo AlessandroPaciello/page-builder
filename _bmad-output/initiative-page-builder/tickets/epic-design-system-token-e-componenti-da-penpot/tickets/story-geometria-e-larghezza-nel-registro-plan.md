@@ -1,11 +1,16 @@
 ---
-ticket: 21
-title: 'Story 2.21 — Geometria e larghezza nel registro'
+title: 'Geometria e larghezza nel registro'
 type: 'feature'
+ticket: '21'
 created: '2026-10-18'
 status: 'done'
 baseline_revision: '5630a1a099abf0edc61fdd9fc1662600deafa937'
-route: 'dispatch'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -131,7 +136,7 @@ Scala: `spacing.4` = 16, `spacing.10` = 40.
   - avviso del centramento tolto;
   - `scale` che tiene la `w-`.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

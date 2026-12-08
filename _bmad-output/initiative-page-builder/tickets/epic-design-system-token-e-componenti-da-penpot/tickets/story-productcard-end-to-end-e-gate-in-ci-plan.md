@@ -1,11 +1,16 @@
 ---
-ticket: 15
-title: 'Story 2-15 — ProductCard end-to-end e gate in CI'
+title: 'ProductCard end-to-end e gate in CI'
 type: 'feature'
+ticket: '15'
 created: '2026-09-27'
 status: 'done'
-route: 'dispatch'
 baseline_revision: 'cffc9cb'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -99,7 +104,7 @@ context:
 - Verifiche proprie: `gates` exit 0 (ProductCard ok + suite ui ok); `render --check --all` diff zero v2; `render:check` 4/4 diff zero v1; `ui` 48 test verdi con axe.
 - Rischi: Penpot live irraggiungibile (No userToken) — via `--snapshot` riproducibile; snapshot reale quasi identico al sintetico (solo provenance, hash invariato); giudizio visivo formale in story, da confermare da Alessandro in Storybook prima del merge.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

@@ -1,11 +1,16 @@
 ---
-ticket: 22
-title: 'Story 2.22 — Verifica e generazione: chiavi di parte, styles.ts, scaffold, story'
+title: 'Verifica e generazione: chiavi di parte, styles.ts, scaffold, story'
 type: 'feature'
+ticket: '22'
 created: '2026-10-18'
 status: 'done'
 baseline_revision: '9ea717b90ec6994d97ee588359187d19b8128522'
-route: 'dispatch'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 1
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -162,7 +167,7 @@ Tutto è guidato dal contratto in `@app/contracts`, senza codice per componente,
 - Il gate `core` legge come import ogni literal con `from` seguito da un path tra virgolette: `generate.ts` compone la parola (`FROM`) per scrivere le righe di import dei file generati.
 - Verificato a mano (file poi cancellati): l'output generato di Badge, ShopCard⊃Badge, una lista, una chiave kebab, un compound, un hover e un contratto senza assi passa `tsc` e lo smoke delle story di `packages/ui`.
 
-## Spec Change Log
+## Plan Change Log
 
 - **Loop 1 (review, 2026-10-18).**
   - **Cosa l'ha fatto scattare:** il finding 1 della triage (intent_gap). La regola frozen sulla generalizzazione degli stati contraddiceva la riga hover della matrice: con una sola cella hover, uno stato soltanto additivo si estendeva a tutte le varianti.

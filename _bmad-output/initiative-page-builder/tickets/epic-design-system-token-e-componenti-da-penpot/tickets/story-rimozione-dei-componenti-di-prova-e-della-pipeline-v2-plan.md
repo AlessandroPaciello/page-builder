@@ -1,11 +1,16 @@
 ---
-ticket: 18
-title: 'Story 2.18 — Rimozione dei componenti di prova e della pipeline v2'
+title: 'Rimozione dei componenti di prova e della pipeline v2'
 type: 'chore'
+ticket: '18'
 created: '2026-10-17'
 status: 'done'
-route: 'dispatch'
 baseline_revision: '011d581400d7560c1d516098127cd1ae15f06d86'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -92,7 +97,7 @@ context:
 - `packages/pds-engine` (non tracciato, solo `node_modules`): non toccato.
 - Audit della matrice: la riga "barrel vuoto" non aveva test; aggiunto `packages/ui/src/domains/index.test.ts` (`import("@penpot-ds/ui")` risolve via `exports` e non esporta nulla). Le altre righe sono coperte da `src/theme/main.test.ts`.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

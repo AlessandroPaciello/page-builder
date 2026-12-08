@@ -1,11 +1,16 @@
 ---
-ticket: 10
-title: 'Story 2.10 — Fedeltà live ed estrazione guidata dal contratto'
+title: 'Fedeltà live ed estrazione guidata dal contratto'
 type: 'feature'
+ticket: '10'
 created: '2026-09-15'
 status: 'done'
-route: 'dispatch'
 baseline_revision: '54019c03ae600db50aa082366e114a49779e8318'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: ''
+review_source: ''
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -155,7 +160,7 @@ Path relativi a `packages/scripts` salvo dove indicato.
 - **B:** regola 10 per componente in `verifyLibrary`, sui `tokens` dello snapshot (albero reale dei layer, alias inclusi); `deriveDesignContrastPairs`/`buildContrastPairs` rimosse, `LIBRARY_SPEC.contrastPairs = CATALOG_PAIRS`.
 - **Da verificare live:** Penpot non era raggiungibile in questa sessione (plugin MCP non connesso). Lo snapshot committato ha Alert `status=warning` description = `color.card-foreground`, mentre fixture, ricetta, `Alert.tsx` e `alert.design.json` hanno `color.muted-foreground`: su quello snapshot `sync:design -- Alert` mostra 1 differenza e `verify:library` mette Alert in attesa (`design-drift`). Non è stato scritto nulla da snapshot: serve la lettura live.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

@@ -1,10 +1,16 @@
 ---
-ticket: 8
-title: '1.2 Diff token e proposta in un colpo'
+title: 'Diff token e proposta in un colpo'
 type: 'feature'
+ticket: '8'
 created: '2026-10-03'
 status: 'done'
+baseline_revision: ''
 route: 'oneshot'
+route_source: 'auto'
+risk: 'low'
+review: ''
+review_source: ''
+lenses_ran: []
 review_loop_iteration: 0
 context: []
 ---
