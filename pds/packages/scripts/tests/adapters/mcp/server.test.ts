@@ -13,7 +13,7 @@ import { createProjectAdapter } from "../../../src/adapters/project/adapter";
 import type { PenpotPort } from "../../../src/app/ports";
 import type { ThemeCatalog } from "../../../src/core/theme-generator";
 import { PDS_CONFIG } from "../../fixtures/pds-config";
-import { badgeLettura, CHIP_CELLS, GROUP_CONTRACTS, layer, REGISTRIES, SCALE, shopCardLettura, variantCell, variantReading } from "../../fixtures/components";
+import { badgeLettura, CHIP_CELLS, FIXTURE_CATALOG, GROUP_CONTRACTS, layer, REGISTRIES, shopCardLettura, variantCell, variantReading } from "../../fixtures/components";
 import { carouselLettura } from "../../fixtures/sections";
 
 /**
@@ -22,22 +22,6 @@ import { carouselLettura } from "../../fixtures/sections";
  * `Lettura` di `tests/fixtures/components.ts`. `generate_component` scrive in
  * una root temporanea, il cui `package.json` ha il campo `pds` di prova.
  */
-
-/** Il catalogo dei token usati dalle fixture; la spaziatura dà la stessa scala di `SCALE`. */
-const CATALOG: ThemeCatalog = {
-  themes: [],
-  sets: [
-    {
-      name: "test",
-      tokens: [
-        ...["primary", "primary-foreground", "secondary", "destructive", "accent", "muted"].map((name) => ({ name, type: "color" as const, value: "#112233" })),
-        ...SCALE.map((step) => ({ name: `spacing.${step.suffix}`, type: "spacing" as const, value: String(step.px) })),
-        { name: "text.xs", type: "fontSizes" as const, value: "12" },
-        { name: "text.sm", type: "fontSizes" as const, value: "14" },
-      ],
-    },
-  ],
-};
 
 const LETTURE: Readonly<Record<string, () => Lettura>> = {
   badge: () => badgeLettura(),
@@ -61,7 +45,7 @@ function adapter(overrides: Partial<PenpotPort> = {}): PenpotPort {
       if (make === undefined) throw new Error(`Nessun componente "${name}" in Penpot.`);
       return make();
     },
-    readTokenCatalog: async () => structuredClone(CATALOG),
+    readTokenCatalog: async () => structuredClone(FIXTURE_CATALOG),
     // Il finto Penpot di `group_variants`: applica il piano del nucleo a una
     // lettura di prova, senza scrivere niente.
     groupVariants: async (component, plan) => {

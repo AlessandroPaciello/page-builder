@@ -480,3 +480,19 @@ Pianificato da `sprint-change-proposal-2026-09-17.md` (SPEC `_bmad-output/initia
 - source_plan: `_bmad-output/initiative-design-system/tickets/epic-design-system-come-progetto-separato/tickets/story-sposta-in-pds-scripts-domini-e-storybook-plan.md`
   summary: Le skill `pds-*` citano percorsi e comandi precedenti allo spostamento in `pds/`; `pnpm --filter @penpot-ds/ui test ...` e `pnpm --filter storybook dev` dalla root non trovano più nessun pacchetto ed escono 0.
   evidence: `skills/pds/pds-code/references/theme-extract.md:29` e `generate.md:24` (e le copie in `.agents/` e `.claude/`): la verifica del tema sembra verde senza eseguire niente. Il testo delle skill è dell'epica 3 di initiative-design-system.
+
+- source_plan: `_bmad-output/initiative-design-system/tickets/epic-design-system-come-progetto-separato/tickets/story-refactor-sweep-plan.md`
+  summary: **chiusa** la voce della 1.5 «Sostituire nei test di pds i contratti veri di `@app/contracts` con fixture proprie»: fatta dalla 1.9.
+  evidence: in `pds/` nessun import vero di `@app/*` (restano regole dei gate, commenti, README e stringhe di prova), e `scripts/check-pds-isolation.sh` è verde.
+- source_plan: `_bmad-output/initiative-design-system/tickets/epic-design-system-come-progetto-separato/tickets/story-la-pipeline-pds-segue-ports-adapters-plan.md`
+  summary: Spezzare `pds/packages/scripts/src/core/verify.ts` (1138 righe).
+  evidence: escluso dalla 1.12 per decisione (2026-12-07) e dalla 1.11, che è sola pulizia a rischio basso.
+- source_plan: `_bmad-output/initiative-design-system/tickets/epic-design-system-come-progetto-separato/tickets/story-il-pacchetto-dei-contratti-arriva-da-configurazione-plan.md`
+  summary: Provare dal vivo `verify_component` su `badge` con il server `pds` che carica i contratti da configurazione.
+  evidence: il controllo manuale della 1.5 non si è potuto fare: il file Penpot aperto conteneva solo `StatusPill`.
+- source_plan: `_bmad-output/initiative-design-system/tickets/epic-design-system-come-progetto-separato/tickets/story-la-pipeline-pds-segue-ports-adapters-plan.md`
+  summary: Le skill `pds-*` nominano anche i percorsi della pipeline precedenti al riordino (`src/penpot/…`, `tests/server/generated-files.test.ts`); si aggiunge alla voce della 1.9 sui percorsi vecchi.
+  evidence: Implementation Notes della 1.12; il testo delle skill è dell'epica 3 di initiative-design-system.
+- source_plan: `_bmad-output/initiative-design-system/tickets/epic-design-system-come-progetto-separato/tickets/story-refactor-sweep-plan.md`
+  summary: In Storybook la story `Domains/Checkbox` da sola mostra solo un trattino: la radice generata non ha altezza (dentro `Option` il quadratino si vede).
+  evidence: controllo a video del 2026-12-07; `Checkbox.styles.ts` ha per `root` bordo e flex ma nessuna dimensione, e `check` e `dash` sono vuote. È un file `@generated`: la correzione passa dal disegno in Penpot o dal generatore.

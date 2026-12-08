@@ -1,6 +1,6 @@
 import type { ComponentFiles, Ports } from "../../src/app/ports";
 import { groupVariantsResult, type Change, type Lettura, type PdsConfig, type Registries, type ThemeCatalog, type VariantCellsReading } from "../../src/core";
-import { badgeLettura, CHIP_CELLS, REGISTRIES, SCALE, shopCardLettura, variantReading } from "./components";
+import { badgeLettura, CHIP_CELLS, FIXTURE_CATALOG, REGISTRIES, shopCardLettura, variantReading } from "./components";
 import { PDS_CONFIG } from "./pds-config";
 
 /**
@@ -9,22 +9,6 @@ import { PDS_CONFIG } from "./pds-config";
  */
 
 export const MEMORY_ROOT = "/progetto";
-
-/** I token usati dalle fixture; la spaziatura dà la stessa scala di `SCALE`. */
-export const MEMORY_CATALOG: ThemeCatalog = {
-  themes: [],
-  sets: [
-    {
-      name: "test",
-      tokens: [
-        ...["primary", "primary-foreground", "secondary", "destructive", "accent", "muted"].map((name) => ({ name, type: "color" as const, value: "#112233" })),
-        ...SCALE.map((step) => ({ name: `spacing.${step.suffix}`, type: "spacing" as const, value: String(step.px) })),
-        { name: "text.xs", type: "fontSizes" as const, value: "12" },
-        { name: "text.sm", type: "fontSizes" as const, value: "14" },
-      ],
-    },
-  ],
-};
 
 export interface MemoryOptions {
   /** Un `Error` è una configurazione errata: `readConfig` lo lancia. */
@@ -55,7 +39,7 @@ export function memoryPorts(options: MemoryOptions = {}): MemoryPorts {
     config = PDS_CONFIG,
     registries = REGISTRIES,
     letture = { badge: badgeLettura(), "shop-card": shopCardLettura() },
-    catalog = MEMORY_CATALOG,
+    catalog = FIXTURE_CATALOG,
     files = {},
     generated = [],
     variants = { chip: variantReading("chip", CHIP_CELLS) },

@@ -13,7 +13,7 @@ import {
 } from "./contracts/src";
 import { z } from "zod";
 
-import type { Cella, Lettura, LetturaLayer, Scale, TokenType, VariantCellsReading } from "../../src/core";
+import type { Cella, Lettura, LetturaLayer, Scale, ThemeCatalog, TokenType, VariantCellsReading } from "../../src/core";
 
 /**
  * Letture scritte a mano per i test del nucleo (Story 2.22, livello 1): Badge
@@ -58,6 +58,22 @@ export const SCALE: Scale = [
   { suffix: "3", px: 12 },
   { suffix: "4", px: 16 },
 ];
+
+/** I token usati dalle fixture; la spaziatura dà la stessa scala di `SCALE`. */
+export const FIXTURE_CATALOG: ThemeCatalog = {
+  themes: [],
+  sets: [
+    {
+      name: "test",
+      tokens: [
+        ...["primary", "primary-foreground", "secondary", "destructive", "accent", "muted"].map((name) => ({ name, type: "color" as const, value: "#112233" })),
+        ...SCALE.map((step) => ({ name: `spacing.${step.suffix}`, type: "spacing" as const, value: String(step.px) })),
+        { name: "text.xs", type: "fontSizes" as const, value: "12" },
+        { name: "text.sm", type: "fontSizes" as const, value: "14" },
+      ],
+    },
+  ],
+};
 
 const TOKEN_TYPES: Readonly<Record<string, TokenType>> = {
   primary: "color",

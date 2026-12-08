@@ -15,8 +15,7 @@ import { READ_TOKEN_CATALOG_CODE } from "../src/adapters/penpot/penpot-reader";
 import { readComponentCode } from "../src/adapters/penpot/read-component";
 import { PATHS } from "../src/adapters/project/paths";
 import { componentPaths } from "../src/core";
-import type { ThemeCatalog } from "../src/core/theme-generator";
-import { badgeLettura, SCALE } from "./fixtures/components";
+import { badgeLettura, FIXTURE_CATALOG } from "./fixtures/components";
 import { PDS_CONFIG } from "./fixtures/pds-config";
 
 /**
@@ -36,25 +35,9 @@ const CONFIG = {
   contracts_package: "@altrove/contratti",
 };
 
-/** I token usati dal Badge di prova; la spaziatura dà la scala di `SCALE`. */
-const CATALOG: ThemeCatalog = {
-  themes: [],
-  sets: [
-    {
-      name: "test",
-      tokens: [
-        ...["primary", "primary-foreground", "secondary", "destructive"].map((name) => ({ name, type: "color" as const, value: "#112233" })),
-        ...SCALE.map((step) => ({ name: `spacing.${step.suffix}`, type: "spacing" as const, value: String(step.px) })),
-        { name: "text.xs", type: "fontSizes" as const, value: "12" },
-        { name: "text.sm", type: "fontSizes" as const, value: "14" },
-      ],
-    },
-  ],
-};
-
 /** Cosa risponde il finto Penpot a ciascun sorgente che l'adattatore esegue. */
 const ANSWERS = new Map<string, unknown>([
-  [READ_TOKEN_CATALOG_CODE, CATALOG],
+  [READ_TOKEN_CATALOG_CODE, FIXTURE_CATALOG],
   [readComponentCode("badge"), { lettura: badgeLettura() }],
 ]);
 
