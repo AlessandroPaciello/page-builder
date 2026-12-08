@@ -7,7 +7,7 @@ sources: []
 companions: []
 risk: medium
 refined: true
-status: in-progress
+status: done
 ---
 
 # Il design system come progetto separato
@@ -73,3 +73,4 @@ La pipeline rigenera tema e un componente da una root diversa da quella di page-
 - Decision: 2026-12-07 — la 1.9 porta in CI `check-types`, `lint` e `test` di `pds/` (la CI per `pds/` fa solo install e build, e spostata la pipeline non girerebbero più) e dà ai test dati di prova propri; la 1.10 si verifica sulla PR verso `develop`, perché la CI parte sulle PR e su `main`.
 - Decision: 2026-12-07 — dalla pianificazione della 1.8: i gate di contrasto e font restano in `packages/ui` e nella 1.8 escono solo i valori; li sposta in `pds/` la 1.9, insieme al lettore dei valori.
 - Decision: 2026-12-07 — dalla review della 1.8: con `PDS_ROOT` i gate leggono i valori di quel progetto ma controllano il tema di questo repo; la 1.9, che li sposta, fa venire anche il tema da `tokens_dir` della root attiva.
+- Decision: 2026-12-08 — epica chiusa: i sette punti del Done when sono verificati con prove eseguite il 2026-12-08 (RETROSPECTIVE.md, verdetto accepted-with-open-items). Le voci aperte vanno alle epiche 2, 3 e 6, come elencato nelle azioni della retrospettiva.
