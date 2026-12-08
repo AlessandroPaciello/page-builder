@@ -1,10 +1,10 @@
 ---
-id: 52
+id: 7
 type: bug
 title: "Testo fisso diverso per cella: avviso e icona proposta dallo scaffold"
-parent: epic-design-system-token-e-componenti-da-penpot
-covers: [R2]
-after: [50, 51]
+parent: epic-la-pipeline-regge-un-catalogo-nuovo
+covers: []
+after: [5, 6]
 refined: false
 hitl: false
 risk: low
@@ -25,5 +25,5 @@ Verify: Un layer di testo con caratteri diversi tra le celle dà un avviso che n
 
 ## References
 
-- parent — _bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/epic-design-system-token-e-componenti-da-penpot.md
+- parent — _bmad-output/initiative-design-system/tickets/epic-la-pipeline-regge-un-catalogo-nuovo/epic-la-pipeline-regge-un-catalogo-nuovo.md
 - _bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md

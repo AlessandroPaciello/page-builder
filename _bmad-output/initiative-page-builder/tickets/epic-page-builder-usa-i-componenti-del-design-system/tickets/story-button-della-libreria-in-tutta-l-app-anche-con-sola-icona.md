@@ -4,7 +4,7 @@ type: story
 title: "Button della libreria in tutta l'app, anche con sola icona"
 parent: epic-page-builder-usa-i-componenti-del-design-system
 covers: [R1, R2, R3]
-after: [1, 2.49, 2.50, 2.51, 2.52, 2.53]
+after: [1]
 hitl: true
 risk: medium
 tracker_id: "172"

@@ -10,6 +10,14 @@ description = "La pipeline rigenera tema e un componente da una root diversa da 
 covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R11", "R16", "R17"]
 
 [[epic]]
+id = 8
+slug = "epic-la-pipeline-regge-un-catalogo-nuovo"
+title = "La pipeline regge un catalogo nuovo"
+description = "Un catalogo nuovo ottiene da pds tema, scaffold e story corretti senza ritocchi a mano, e il server `pds` non usa mai in silenzio contratti vecchi."
+covers = ["R18"]
+after = [{ epic = 1, needs = "la pipeline in `pds/`" }]
+
+[[epic]]
 id = 2
 slug = "epic-contratto-di-componente-e-icone"
 title = "Il contratto di componente e le icone"
@@ -26,6 +34,14 @@ covers = ["R9", "R10"]
 after = [{ epic = 1, needs = "le chiavi di configurazione e la fonte unica letta anche dal server" }]
 
 [[epic]]
+id = 5
+slug = "epic-bmad-ui-adotta-il-pacchetto"
+title = "bmad-ui costruisce il suo catalogo con pds"
+description = "bmad-ui, con BMad e il modulo pds installati, legge i componenti dal suo wireframe, li costruisce in un suo file Penpot e li rende col tema nel proprio build."
+covers = ["R13"]
+after = [{ epic = 8, needs = "la pipeline corretta per un catalogo nuovo" }, { epic = 2, needs = "il contratto di componente, perché bmad-ui non ha contratti dell'editor" }, { epic = 3, needs = "il modulo pds installabile con bmad setup" }]
+
+[[epic]]
 id = 4
 slug = "epic-pacchetto-pubblicabile"
 title = "Il pacchetto dei componenti è pubblicato"
@@ -34,19 +50,11 @@ covers = ["R12"]
 after = [{ epic = 1, needs = "il progetto isolato con pipeline portabile" }, { epic = 2, needs = "i contratti di componente da esportare" }]
 
 [[epic]]
-id = 5
-slug = "epic-bmad-ui-adotta-il-pacchetto"
-title = "bmad-ui adotta il pacchetto"
-description = "bmad-ui mostra i componenti del design system col loro tema, costruito senza Tailwind v4."
-covers = ["R13"]
-after = [{ epic = 4, needs = "il pacchetto pubblicato" }]
-
-[[epic]]
 id = 6
 slug = "epic-page-builder-passa-al-pacchetto"
 title = "page-builder passa al pacchetto"
-description = "L'editor di page-builder gira sul pacchetto del design system senza `packages/ui/src/domains` né `packages/tokens` locali."
-covers = ["R14"]
+description = "L'editor di page-builder gira sul pacchetto del design system senza `link:` né copie locali, e il catalogo di page-builder nel pacchetto è completo e accessibile, Carousel compreso."
+covers = ["R14", "R19"]
 after = [{ epic = 4, needs = "il pacchetto pubblicato" }, { epic = 5, needs = "il primo consumatore provato" }]
 
 [[epic]]

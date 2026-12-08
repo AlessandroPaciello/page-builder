@@ -1,10 +1,10 @@
 ---
-id: 43
+id: 1
 type: spike
 title: "Il server `pds` deve ricaricare i contratti cambiati, o basta riavviarlo?"
-parent: epic-design-system-token-e-componenti-da-penpot
-covers: [R2]
-after: []
+parent: epic-la-pipeline-regge-un-catalogo-nuovo
+covers: []
+after: ["1.10"]
 assignee: ""
 refined: false
 hitl: true
@@ -48,7 +48,7 @@ Passaggio che richiede una persona: riavviare il server dal client (pannello MCP
 
 ## References
 
-- parent — _bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/epic-design-system-token-e-componenti-da-penpot.md
+- parent — _bmad-output/initiative-design-system/tickets/epic-la-pipeline-regge-un-catalogo-nuovo/epic-la-pipeline-regge-un-catalogo-nuovo.md
 - story — _bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/story-server-mcp-pds-e-controllo-dei-file-generati-in-ci.md (il server `pds`)
 - skill — .agents/skills/pds-design/SKILL.md, On activation (passo 2, il reconnect)
 - config — .mcp.json e scripts/mcp-pds.sh (avvio del server)

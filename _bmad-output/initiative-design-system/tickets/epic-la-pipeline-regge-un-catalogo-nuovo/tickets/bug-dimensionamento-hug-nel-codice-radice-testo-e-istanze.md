@@ -1,10 +1,10 @@
 ---
-id: 49
+id: 4
 type: bug
 title: "Dimensionamento hug nel codice: radice, testo e istanze"
-parent: epic-design-system-token-e-componenti-da-penpot
-covers: [R2]
-after: [48]
+parent: epic-la-pipeline-regge-un-catalogo-nuovo
+covers: []
+after: [3]
 refined: false
 hitl: false
 risk: low
@@ -25,5 +25,5 @@ Verify: Una radice hug genera `inline-flex` o `w-fit`, un testo `auto-width` gen
 
 ## References
 
-- parent — _bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/epic-design-system-token-e-componenti-da-penpot.md
+- parent — _bmad-output/initiative-design-system/tickets/epic-la-pipeline-regge-un-catalogo-nuovo/epic-la-pipeline-regge-un-catalogo-nuovo.md
 - _bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md

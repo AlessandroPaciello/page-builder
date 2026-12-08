@@ -4,7 +4,7 @@ type: story
 title: "Menu utente e cambio tema sul menu della libreria"
 parent: epic-page-builder-usa-i-componenti-del-design-system
 covers: [R1, R2, R3]
-after: [2, 2.51]
+after: [2]
 hitl: true
 risk: medium
 tracker_id: "174"
