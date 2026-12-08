@@ -24,9 +24,9 @@ Chiedi conferma che il file Penpot aperto sia quello giusto (nome del file e pag
 
 3. **Estrazione.** `extract_theme { fonts: "fontsource" }` sul server `pds`. Restituisce `{ written, packages }`:
    - `written`: i path relativi a `packages/tokens/src/`. Se un file non era nell'anteprima, dillo: il tema in Penpot è cambiato dopo il sì.
-   - `packages`: i `@fontsource/*` che servono. Confrontali con `packages/tokens/package.json`: i mancanti si **elencano** e li installa lo sviluppatore (`pnpm --filter @penpot-ds/tokens add <pacchetto>`), la skill non sceglie dipendenze.
+   - `packages`: i `@fontsource/*` che servono. Confrontali con `pds/packages/tokens/package.json`: i mancanti si **elencano** e li installa lo sviluppatore (`pnpm --dir pds --filter @penpot-ds/tokens add <pacchetto>`), la skill non sceglie dipendenze.
 
-4. **Verifica.** `pnpm --filter @penpot-ds/ui test src/styles/fonts.test.ts src/styles/theme-contrast.test.ts` (o GA): una famiglia senza pacchetto e una coppia di ruolo sotto soglia sono rosse. Poi `git diff --stat -- packages/tokens/src` per dire quante righe sono cambiate e in quali file.
+4. **Verifica.** `PDS_ROOT="$PWD" pnpm --dir pds --filter @penpot-ds/ui gates` dalla root (o GA): una famiglia senza pacchetto e una coppia di ruolo sotto soglia sono rosse. Poi `git diff --stat -- pds/packages/tokens/src` per dire quante righe sono cambiate e in quali file.
 
 5. **Esito.** Due righe: set e temi riportati, file scritti, pacchetti da installare, controlli verdi o rossi. Se un controllo è rosso, il difetto è nel tema in Penpot: si corregge là (con `pds-design` TB/TV) e si riesegue ET; non si aggiusta il CSS.
 

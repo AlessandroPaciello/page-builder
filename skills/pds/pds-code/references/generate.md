@@ -21,7 +21,7 @@ Il componente — o i componenti — da generare. Per una composizione (la Multi
 
    Cosa scrive: `<Comp>.styles.ts` (una `cva` per chiave, tutti gli assi, le varianti delle istanze annidate), `<Comp>.stories.tsx` (una story per cella) e, se manca, `<Comp>.tsx`. `styles.ts` e la story portano il marker `@generated` con versione e hash.
 
-3. **Giudizio in Storybook.** `pnpm --filter storybook dev` e apri il componente. Se Storybook era già avviato prima di GC, **riavvialo**: non compila il CSS dei componenti nuovi. L'utente guarda e dice se la cella è fedele a Penpot. Le voci fisse:
+3. **Giudizio in Storybook.** `pnpm storybook` dalla root e apri il componente. Se Storybook era già avviato prima di GC, **riavvialo**: non compila il CSS dei componenti nuovi. L'utente guarda e dice se la cella è fedele a Penpot. Le voci fisse:
    - ogni cella disegnata ha la sua story e rende come in Penpot (struttura, token, testo d'esempio);
    - **testo + colore**: nessuno stato o variante che si distingua solo per il colore — serve anche un testo (o icona + testo);
    - i nomi accessibili e i ruoli che il contratto dichiara ci sono;
