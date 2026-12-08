@@ -6,6 +6,8 @@ sources:
   - _bmad-output/initiative-design-system/skill-review-pds-2026-12-06/skill-review-pds-2026-12-06.md
 companions: []
 risk: medium
+tracker_id: "2"
+remote: "https://github.com/AlessandroPaciello/page-builder/milestone/2"
 ---
 
 # Design system come libreria importabile

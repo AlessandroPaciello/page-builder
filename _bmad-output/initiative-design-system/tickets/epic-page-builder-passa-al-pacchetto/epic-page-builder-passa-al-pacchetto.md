@@ -1,4 +1,6 @@
 ---
+tracker_id: "181"
+remote: "https://github.com/AlessandroPaciello/page-builder/issues/181"
 type: epic
 title: "page-builder passa al pacchetto"
 parent: initiative-design-system

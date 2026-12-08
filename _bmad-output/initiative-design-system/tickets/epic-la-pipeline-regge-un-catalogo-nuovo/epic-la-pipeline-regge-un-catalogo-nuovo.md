@@ -1,4 +1,6 @@
 ---
+tracker_id: "180"
+remote: "https://github.com/AlessandroPaciello/page-builder/issues/180"
 type: epic
 title: "La pipeline regge un catalogo nuovo"
 parent: initiative-design-system
