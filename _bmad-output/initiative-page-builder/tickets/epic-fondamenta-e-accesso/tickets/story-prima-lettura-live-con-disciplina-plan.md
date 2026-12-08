@@ -1,10 +1,16 @@
 ---
-ticket: 7
-title: '1.1 Prima lettura live con disciplina'
+title: 'Prima lettura live con disciplina'
 type: 'feature'
+ticket: '7'
 created: '2026-10-03'
 status: 'done'
+baseline_revision: ''
 route: 'oneshot'
+route_source: 'auto'
+risk: 'low'
+review: ''
+review_source: ''
+lenses_ran: []
 review_loop_iteration: 0
 context: []
 ---

@@ -1,10 +1,10 @@
 ---
-id: 47
+id: 2
 type: bug
 title: "Tema da un seme nuovo: pesi dei font inesistenti e opacità"
-parent: epic-design-system-token-e-componenti-da-penpot
-covers: [R1]
-after: []
+parent: epic-la-pipeline-regge-un-catalogo-nuovo
+covers: []
+after: ["1.10"]
 refined: false
 hitl: false
 risk: low
@@ -25,5 +25,5 @@ Verify: Con una famiglia che non ha un peso del tema, `fonts.css` importa solo i
 
 ## References
 
-- parent — _bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/epic-design-system-token-e-componenti-da-penpot.md
+- parent — _bmad-output/initiative-design-system/tickets/epic-la-pipeline-regge-un-catalogo-nuovo/epic-la-pipeline-regge-un-catalogo-nuovo.md
 - _bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md

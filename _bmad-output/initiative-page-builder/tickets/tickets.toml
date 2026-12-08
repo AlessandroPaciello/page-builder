@@ -23,7 +23,6 @@ slug = "epic-page-builder-usa-i-componenti-del-design-system"
 title = "page-builder usa i componenti del design system"
 description = "Login, registrazione, menu utente e cambio tema usano Input, Button, Label e menu della libreria, accettati a video."
 covers = ["R3"]
-after = [{ epic = 2, needs = "le correzioni di scaffold e story (2.49–2.53)" }]
 
 [[epic]]
 id = 3

@@ -20,22 +20,22 @@ title = "Button della libreria in tutta l'app, anche con sola icona"
 description = "Usa l'ingresso pubblico aperto dalla 7.1. Button si disegna o completa in Penpot, si genera e sostituisce quello scritto a mano in form, testata e trigger dei due menu. Il contratto di oggi ha testo obbligatorio e misure `sm`, `md`, `lg`: il cambio tema usa il pulsante con sola icona e nome accessibile portato dall'epica 2 del design system. «Sign In» in testata resta una navigazione di Next senza un pulsante dentro un link (il contratto oggi chiede in `href` un URL assoluto). I colori scritti a mano nei link dei form spariscono, e il test del menu, che importa il Button a mano, si adegua."
 verify = "Invio dei form, passaggio tra login e registrazione, «Sign In» in testata e apertura dei due menu funzionano da mouse e tastiera, nessun elemento interattivo ne contiene un altro, i test di `apps/web` coprono questi percorsi, e `check-types`, `lint`, `test` e `build` sono verdi. A video: schermate prima e dopo di ogni variante usata (normale, hover, focus, disabilitato) su desktop e mobile, Storybook confrontato con Penpot, giudizio dell'utente."
 covers = ["R1", "R2", "R3"]
-after = [1, "2.49", "2.50", "2.51", "2.52", "2.53"]
+after = [1]
 hitl = true
 risk = "medium"
-unknown = "L'epica 2 di initiative-design-system (contratto di componente e icone) è chiusa?"
+unknown = "Sono chiuse l'epica 2 di initiative-design-system (contratto di componente e icone) e le sue entry 8.4–8.8 (ex 2.49–2.53, correzioni di registro, scaffold e story)?"
 
 [[entry]]
 id = 3
 type = "story"
 title = "Label della libreria nei form"
-description = "Usa l'ingresso pubblico aperto dalla 7.1. Label si disegna in Penpot e si genera; il `<label>` con `htmlFor` lo scrive lo sviluppatore nel componente, perché lo scaffold (2.50) non ne emette uno senza controllo. Sostituisce quella scritta a mano in login e registrazione."
+description = "Usa l'ingresso pubblico aperto dalla 7.1. Label si disegna in Penpot e si genera; il `<label>` con `htmlFor` lo scrive lo sviluppatore nel componente, perché lo scaffold (8.5 di initiative-design-system, ex 2.50) non ne emette uno senza controllo. Sostituisce quella scritta a mano in login e registrazione."
 verify = "Il click sull'etichetta porta il focus al suo campo, i test di `apps/web` trovano ogni campo dalla sua etichetta, e `check-types`, `lint`, `test` e `build` sono verdi. A video: schermate prima e dopo dei due form (allineamento e spaziatura) su desktop e mobile, Storybook confrontato con Penpot, giudizio dell'utente."
 covers = ["R1", "R2", "R3"]
-after = [1, "2.50", "2.51"]
+after = [1]
 hitl = true
 risk = "low"
-unknown = "L'epica 2 di initiative-design-system (contratto di componente e icone) è chiusa?"
+unknown = "Sono chiuse l'epica 2 di initiative-design-system (contratto di componente e icone) e le sue entry 8.5 e 8.6 (ex 2.50 e 2.51, scaffold e story)?"
 
 [[entry]]
 id = 4
@@ -44,10 +44,10 @@ title = "Menu utente e cambio tema sul menu della libreria"
 description = "Il menu a tendina passa in libreria, disegnato in Penpot con il comportamento Base UI e gli stessi comportamenti coperti dai test; menu utente e cambio tema lo usano e la copia scritta a mano si cancella. È il primo componente della libreria con Base UI (attenzione al doppio React in vitest e Storybook, vedi lo spike 1.1 del design system). I gate di `packages/ui` che si appoggiano al menu si adeguano: smoke delle story di `editor/`, la classe `.min-w-32` in `theme-in-css.test.ts` e il glob delle story in `theme-gates.json`."
 verify = "Apertura, frecce, `Escape`, ritorno del focus, uscita dall'account e cambio tema funzionano (classe `dark` su `<html>`, icona sole/luna, scelta conservata dopo il ricaricamento), i test del menu passano in `pds/`, quelli di `apps/web` coprono uscita e cambio tema, e `check-types`, `lint`, `test` e `build` sono verdi. A video: schermate prima e dopo dei due menu aperti (voce evidenziata, voce distruttiva) su desktop e mobile, Storybook confrontato con Penpot, giudizio dell'utente."
 covers = ["R1", "R2", "R3"]
-after = [2, "2.51"]
+after = [2]
 hitl = true
 risk = "medium"
-unknown = "L'epica 2 di initiative-design-system (contratto di componente e icone) è chiusa?"
+unknown = "Sono chiuse l'epica 2 di initiative-design-system (contratto di componente e icone) e la sua entry 8.6 (ex 2.51, story generate)?"
 
 [[entry]]
 id = 5

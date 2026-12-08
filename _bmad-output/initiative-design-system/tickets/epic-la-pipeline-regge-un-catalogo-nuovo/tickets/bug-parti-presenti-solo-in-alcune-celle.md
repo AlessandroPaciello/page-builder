@@ -1,10 +1,10 @@
 ---
-id: 53
+id: 8
 type: bug
 title: "Parti presenti solo in alcune celle"
-parent: epic-design-system-token-e-componenti-da-penpot
-covers: [R2]
-after: [50, 51]
+parent: epic-la-pipeline-regge-un-catalogo-nuovo
+covers: []
+after: [5, 6]
 refined: false
 hitl: false
 risk: medium
@@ -25,5 +25,5 @@ Verify: Una parte presente solo per un valore di un asse è resa solo per quel v
 
 ## References
 
-- parent — _bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/epic-design-system-token-e-componenti-da-penpot.md
+- parent — _bmad-output/initiative-design-system/tickets/epic-la-pipeline-regge-un-catalogo-nuovo/epic-la-pipeline-regge-un-catalogo-nuovo.md
 - _bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md

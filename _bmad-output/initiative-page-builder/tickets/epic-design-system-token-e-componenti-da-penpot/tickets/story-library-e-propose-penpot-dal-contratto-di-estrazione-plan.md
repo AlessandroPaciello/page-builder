@@ -1,11 +1,16 @@
 ---
-ticket: 13
-title: 'Story 2.13 — library e propose — Penpot dal contratto di estrazione'
+title: 'Library e propose — Penpot dal contratto di estrazione'
 type: 'feature'
+ticket: '13'
 created: '2026-09-17'
 status: 'done'
-route: 'dispatch'
 baseline_revision: '552c6928af27569f60d74617b71a2cac13c267cd'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -86,7 +91,7 @@ context:
 
 ## Implementation Notes
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

@@ -24,34 +24,31 @@ Accoppiamento biunivoco con Penpot come fonte di verità per il design system: i
 
 ## Requirements
 
-### R1 (parent R12): Sincronizzazione componenti da Penpot
-Il tool deve poter sincronizzare la libreria di componenti React shadcn/ui da un Design File Penpot, copiando struttura, naming e proprietà dei componenti Penpot, generando componenti React che mappano 1:1 e preservando la mappatura proprietà/varianti, il layout auto, gli slot e i breakpoint.
+**R1 (parent R12):** Sincronizzazione componenti da Penpot. Il tool deve poter sincronizzare la libreria di componenti React shadcn/ui da un Design File Penpot, copiando struttura, naming e proprietà dei componenti Penpot, generando componenti React che mappano 1:1 e preservando la mappatura proprietà/varianti, il layout auto, gli slot e i breakpoint.
 
-#### Scenario: File sorgente importato
-- **WHEN** il Tool riceve un Design File Penpot come sorgente di componenti
-- **THEN** legge la libreria di componenti, mappa ogni componente Penpot al suo componente React equivalente e produce file generati allineati al design
+- Scenario: File sorgente importato
+  - **WHEN** il Tool riceve un Design File Penpot come sorgente di componenti
+  - **THEN** legge la libreria di componenti, mappa ogni componente Penpot al suo componente React equivalente e produce file generati allineati al design
 
-#### Scenario: Modifica React scartata
-- **WHEN** un componente generato viene modificato direttamente in React senza aggiornare Penpot
-- **THEN** la modifica viene persa al prossimo sync perché il file generato da `file/sync-components` è sorgente di verità
+- Scenario: Modifica React scartata
+  - **WHEN** un componente generato viene modificato direttamente in React senza aggiornare Penpot
+  - **THEN** la modifica viene persa al prossimo sync perché il file generato da `file/sync-components` è sorgente di verità
 
-### R2 (parent R2): Sincronizzazione token da Penpot
-Il design token deve essere estratto dal Design File Penpot, e l'importazione ed esportazione dei token deve tenere Penpot come fonte di verità, non un file locale statico; il Tool deve mappare token e componenti tra Penpot e Tailwind per mantenere sincronizzati design e codice.
+**R2 (parent R2):** Sincronizzazione token da Penpot. Il design token deve essere estratto dal Design File Penpot, e l'importazione ed esportazione dei token deve tenere Penpot come fonte di verità, non un file locale statico; il Tool deve mappare token e componenti tra Penpot e Tailwind per mantenere sincronizzati design e codice.
 
-#### Scenario: Token aggiornato in Penpot
-- **WHEN** un token viene modificato nel Design File Penpot
-- **THEN** il Tool lo estrae e lo propaga a Tailwind e ai componenti generati, mantenendo design e codice sincronizzati
+- Scenario: Token aggiornato in Penpot
+  - **WHEN** un token viene modificato nel Design File Penpot
+  - **THEN** il Tool lo estrae e lo propaga a Tailwind e ai componenti generati, mantenendo design e codice sincronizzati
 
-#### Scenario: Tentativo di modifica locale
-- **WHEN** il design token locale viene modificato senza aggiornamento in Penpot
-- **THEN** l'esportazione/riimportazione con Penpot come fonte di verità riporta il valore originale
+- Scenario: Tentativo di modifica locale
+  - **WHEN** il design token locale viene modificato senza aggiornamento in Penpot
+  - **THEN** l'esportazione/riimportazione con Penpot come fonte di verità riporta il valore originale
 
-### R3 (parent R3): Importazione asset da Penpot
-Le immagini statiche (icone e grafiche) usate nel sito devono essere importate dal Design File Penpot senza compressione, conversioni o alterazioni che degradino la qualità visiva.
+**R3 (parent R3):** Importazione asset da Penpot. Le immagini statiche (icone e grafiche) usate nel sito devono essere importate dal Design File Penpot senza compressione, conversioni o alterazioni che degradino la qualità visiva.
 
-#### Scenario: Icona esportata
-- **WHEN** il Tool esporta un'immagine statica dal Design File Penpot
-- **THEN** l'asset viene importato senza compressione o conversione e resta visivamente identico al design
+- Scenario: Icona esportata
+  - **WHEN** il Tool esporta un'immagine statica dal Design File Penpot
+  - **THEN** l'asset viene importato senza compressione o conversione e resta visivamente identico al design
 
 ## Constraints
 - Non inserire componenti React custom nel progetto: la libreria di UI deve essere generata dall'infrastruttura, mantenendo le modifiche nel Design File Penpot come sorgente di verità.
@@ -90,3 +87,4 @@ Le immagini statiche (icone e grafiche) usate nel sito devono essere importate d
 - Decision (2026-11-02): 2.40 e 2.41 hanno `hitl = true` perché servono le conferme umane in Penpot e il giudizio in Storybook; la 2.31 resta `hitl = false` (solo codice).
 - Decision (2026-12-06): lo spike 2.44 prova l'intera suite pds su un worktree ripulito (`test/pds-clean-slate`, mai fuso) e tre componenti dei wireframe di bmad-ui, e decide la forma di `initiative-design-system`. Sta in questa epica perché verifica pds: i difetti trovati diventano entry qui, prima della 2.38, che lo aspetta. La 2.32 lo aspetta perché la libreria nei domini potrebbe spostarsi nel repo del design system; la 2.41 non cambia.
 - Decision: 2026-12-06 — dallo spike 2.44 dieci entry *bug pds*, 2.45–2.54, prima della 2.38 (che le aspetta tutte). Ordine dettato dal codice in comune: 2.42 → 2.45 → 2.46 (`group-variants.ts`); 2.47 → 2.48 → 2.49 (tema e registro); 2.50 e 2.51 prima di 2.52 e 2.53 (scaffold e `characters` nella `Lettura`); 2.54 è solo testo delle skill. Entry con più consegne (2.47, 2.48, 2.49, 2.52) tenute insieme per scelta di Alessandro. Non pubblicate su GitHub Issues.
+- Decision: 2026-12-08 — le entry aperte sul codice ora in `pds/` passano a initiative-design-system: 2.43, 2.47–2.53 → epica 8 (8.1–8.8), 2.41 → 6.1, 2.32 → 6.2. Le loro dipendenze verso entry chiuse di questa epica (2.31, 2.40, 2.44) cadono, perché `after` non raggiunge un'altra iniziativa. Resta la 2.38, che aspetta solo entry chiuse e pulisce ciò che è rimasto in page-builder; fatta quella, l'epica si chiude con la verifica di chiusura.

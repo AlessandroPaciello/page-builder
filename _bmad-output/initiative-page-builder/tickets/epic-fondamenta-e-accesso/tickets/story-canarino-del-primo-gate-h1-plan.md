@@ -1,10 +1,16 @@
 ---
-ticket: 9
-title: '1.3 Canarino del primo gate H1'
+title: 'Canarino del primo gate H1'
 type: 'feature'
+ticket: '9'
 created: '2026-10-03'
 status: 'done'
+baseline_revision: ''
 route: 'oneshot'
+route_source: 'auto'
+risk: 'low'
+review: ''
+review_source: ''
+lenses_ran: []
 review_loop_iteration: 0
 context: []
 ---

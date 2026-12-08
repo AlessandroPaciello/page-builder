@@ -1,11 +1,16 @@
 ---
-ticket: 20
-title: 'Story 2.20 — Nucleo puro e registro delle proprietà'
+title: 'Nucleo puro e registro delle proprietà'
 type: 'feature'
+ticket: '20'
 created: '2026-10-18'
 status: 'done'
 baseline_revision: 'dbcd2c4ae83d94f9be639d6c687cb86be84273df'
-route: 'dispatch'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -102,7 +107,7 @@ context:
 - `Change`: `content` è obbligatorio per `crea`/`aggiorna` e vietato per `elimina` (unione discriminata, `elimina` strict). È più stretto del "content opzionale" del task, perché un `crea` senza contenuto non ha senso per il server della 2.24.
 - Criterio di accettazione 2: corretto da `fontFamilies"` a `fontFamilies:`. Il testo originale colpiva il tipo di token Penpot (`token("fontFamilies", …)`), che è legittimo.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

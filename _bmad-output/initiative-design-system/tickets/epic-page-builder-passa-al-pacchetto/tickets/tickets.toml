@@ -1,0 +1,32 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Carousel: sezione con slot e comportamento"
+description = "Il Carousel, sezione con lo slot `slides` che contiene le ShopCard della 2.40 di page-builder, si disegna in Penpot dalla strada dal contratto (CN→DC) con lo slot come layer contenitore, si genera con GC e riceve il comportamento: non esiste un primitivo Base UI, quindi ricetta shadcn `base` e pattern APG letti dal vivo, con la dipendenza scelta dallo sviluppatore o l'alternativa senza dipendenze, un diff e un test per comportamento. Il giudizio visivo è in Storybook."
+verify = "Il Carousel ha `styles.ts` e story `@generated`, il TSX dello sviluppatore con i test di tastiera e controlli, axe verde e il giudizio in Storybook; lo slot è riconosciuto come layer contenitore e le istanze non producono domande `part`; `build_order` genera Badge → ShopCard → Carousel; i quattro livelli della CI sono verdi senza leggere Penpot."
+covers = []
+after = []
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Libreria componenti accessibile"
+description = "La libreria dei domini (data-display, inputs, feedback, layout, navigation, overlays, commerce) vive in `pds/packages/ui/src/domains`, ciascun componente con contratto dell'editor, `styles.ts` e story `@generated` e componente dello sviluppatore, conforme alla a11y baseline. Nasce dai componenti delle 2.31 e 2.40 di page-builder e dal Carousel (6.1)."
+verify = "Ogni componente interattivo ha focus visibile WCAG AA, stato comunicato da testo + colore e ARIA corretto, axe è verde su ogni story generata, e `pds/` non importa niente di page-builder (verifica di isolamento della CI)."
+covers = []
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "page-builder usa il pacchetto pubblicato al posto del link:"
+description = "page-builder dipende dal pacchetto pubblicato del design system invece che dal `link:` verso `pds/`, il contratto dell'editor richiama il contratto di componente, e non resta nessuna copia locale."
+verify = "Con il `link:` rimosso, `check-types`, `lint`, `test` e `build` di page-builder sono verdi e l'editor avviato funziona sul pacchetto pubblicato."
+covers = []
+after = [2, "epic-pacchetto-pubblicabile", "epic-bmad-ui-adotta-il-pacchetto"]
+hitl = false
+risk = "high"

@@ -1,0 +1,27 @@
+# Team override per Sofia (bmad-agent-po). Vedi .agents/skills/bmad-agent-po/customize.toml.
+# Le liste si accodano a quelle di BMad: queste regole si aggiungono, non sostituiscono.
+# Il formato dei ticket resta quello dei template di BMad; il perché e l'elenco
+# completo delle regole del team sono in docs/bmad-writing-conventions.md.
+
+[agent]
+
+persistent_facts = [
+  "file:{project-root}/docs/bmad-writing-conventions.md",
+  "Ticket, plan e documenti si scrivono in italiano; nomi di file, chiavi del frontmatter e identificatori restano quelli di BMad.",
+  "Il titolo di un ticket o di un plan non porta numerazione (niente `1.4 …`): il riferimento `<epica>.<id>` lo calcola l'albero.",
+]
+
+[workflow]
+
+checks.ticket = [
+  "Una story che tocca la UI ha in References una riga `design — <link Penpot>`; se manca, segnalalo e chiedi il link.",
+  "Il titolo non inizia con una numerazione tipo `1.4 `.",
+]
+
+checks.tree = [
+  "I requisiti di un epic sono righe `**R<n> (parent R<m>):** Titolo. Testo`, con gli scenari come elenco sotto la riga, non heading `### R<n>`.",
+]
+
+board_after = """
+Su GitHub ogni ticket pubblicato porta la label del tipo (`epic`, `story`, `spike`, `bug`) e quella del rischio (`risk:low|medium|high`), più `hitl` se una persona fa parte del lavoro. Se una manca, aggiungila con `gh issue edit <n> --add-label …` e dillo in una riga.\
+"""

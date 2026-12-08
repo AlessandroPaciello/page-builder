@@ -1,11 +1,16 @@
 ---
-ticket: 16
-title: 'Story 2.16 — Rimozione della v1 e rigenerazione dei quattro componenti'
+title: 'Rimozione della v1 e rigenerazione dei quattro componenti'
 type: 'refactor'
+ticket: '16'
 created: '2026-10-03'
 status: 'done'
-route: 'dispatch'
 baseline_revision: 'a35b6770b9836f9f9375dbb589a37454f0113387'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -84,7 +89,7 @@ context:
 - Dropdown migrato a Base UI (chiude voce deferred 1-1); `apps/web` solo `editor/`, nessun rotto; Stadio 2 v1 cancellato (141 righe); CI solo `gates` v2.
 - Verifiche proprie: contracts 137 verdi, scripts 301 verdi, ui 41 verdi con axe, `render --check --all` 5 diff zero, `gates` 5 ok. Residuo noto: `packages/scripts/README.md` ancora con comandi v1 (fuori scope, skill congelate per 2.17); commento storico v1 in `ci.yml:88`.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

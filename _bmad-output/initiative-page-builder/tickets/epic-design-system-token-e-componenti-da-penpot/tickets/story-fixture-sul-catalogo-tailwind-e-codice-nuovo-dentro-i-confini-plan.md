@@ -1,11 +1,16 @@
 ---
-ticket: 19
-title: 'Story 2.19 — Fixture sul catalogo Tailwind e codice nuovo dentro i confini'
+title: 'Fixture sul catalogo Tailwind e codice nuovo dentro i confini'
 type: 'chore'
+ticket: '19'
 created: '2026-10-17'
 status: 'done'
-route: 'dispatch'
 baseline_revision: 'ddb81c2a8208f1d59c930bea7d90736397c29052'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -81,7 +86,7 @@ context:
 - Il loader `tests/fixtures/catalog.ts` calcola il path della fixture da `import.meta.url`, come già fa `tests/check-boundaries.test.ts`: `PATHS` resta il modulo unico per i path di `src/`, e non conosce file dei test.
 - `sprint-status.yaml` era già a `in-progress` per la 2.19; il passaggio a `review` resta al flusso di review.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

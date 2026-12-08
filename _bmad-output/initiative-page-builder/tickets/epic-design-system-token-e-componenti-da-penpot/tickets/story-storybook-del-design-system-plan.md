@@ -1,11 +1,16 @@
 ---
-ticket: 11
-title: 'Story 2.11 — Storybook del design system'
+title: 'Storybook del design system'
 type: 'feature'
+ticket: '11'
 created: '2026-09-17'
 status: 'done'
-route: 'dispatch'
 baseline_revision: '327897b3deb74f1da470c85e53eafc406dc67f21'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -76,7 +81,7 @@ context:
 - Storybook risolto a `10.6.0` (React 19 + Vite + Tailwind v4, build verde). `apps/storybook` ha script `lint`/`test` echo-stub (solo config + output statico ignorato): `check-types` copre i TS, ma la scelta è segnalata alla review.
 - Verifiche proprie dello step-03 sul diff: `render:check` 4/4 diff zero; `@penpot-ds/ui` 39/39; `@penpot-ds/scripts` 626/626; `check-types` 11/11; `lint` 7/7; `build-storybook` con 11 story e bundle a11y presenti.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

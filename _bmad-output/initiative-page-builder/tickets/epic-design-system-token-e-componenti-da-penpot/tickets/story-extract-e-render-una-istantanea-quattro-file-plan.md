@@ -1,11 +1,16 @@
 ---
-ticket: 14
-title: 'Story 2.14 — extract e render — una istantanea, quattro file'
+title: 'Extract e render — una istantanea, quattro file'
 type: 'feature'
+ticket: '14'
 created: '2026-09-27'
 status: 'done'
-route: 'dispatch'
 baseline_revision: '4ecf94a77673a446cacdc167a4f3c07686467cbb'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -133,7 +138,7 @@ Review 2026-09-27 su `/tmp/bmad-2-14-diff.patch` (164 kB, 19 file, +3212/−5): 
 
 Raggruppamento: nessuna condivisione di root cause oltre le coppie già fuse nelle righe (null-skip, catalog-guard). Nessun `intent_gap`/`bad_spec`: solo `patch` + `defer` + respinti.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Verification
 

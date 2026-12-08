@@ -1,12 +1,17 @@
 ---
-ticket: 7
-title: 'Story 2.7 parte C — adopt:variant, adozione di una variante nata in Penpot'
+title: '`adopt:variant`: adozione di una variante nata in Penpot'
 type: 'feature'
+ticket: '7'
 created: '2026-09-13'
 status: 'done'
-route: 'dispatch'
-review_loop_iteration: 0
 baseline_revision: '3fadf59c4768cffc87c6e943bcd4b4b321b58e05'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
+review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
   - '{project-root}/_bmad-output/initiative-page-builder/spec-page-builder/penpot-pipeline.md'
@@ -65,7 +70,7 @@ context:
 - Given il flusso Adozione su una copia temporanea dei file, when eseguo `adopt:variant --yes`, then il test del fingerprint dei contratti e la validazione del binding passano sui file generati, e un secondo run restituisce "nulla da adottare".
 - Given `pnpm check-types && pnpm lint && pnpm test`, when girano, then sono verdi, i test di scripts sono ≥352 e `render:check` è a diff zero.
 
-## Spec Change Log
+## Plan Change Log
 
 Nessun cambiamento di spec: il documento è quello approvata.
 

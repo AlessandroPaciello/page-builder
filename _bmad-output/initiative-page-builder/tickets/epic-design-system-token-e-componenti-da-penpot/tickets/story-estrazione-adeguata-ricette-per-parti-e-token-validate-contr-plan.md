@@ -1,11 +1,16 @@
 ---
-ticket: 5
-baseline_revision: 37e956ec58471840362af2a82460e92c22865071
 title: 'Estrazione adeguata — ricette per parti e token, validate contro il contratto'
 type: 'feature'
+ticket: '5'
 created: '2026-09-12'
 status: 'done'
-route: 'dispatch'
+baseline_revision: '37e956ec58471840362af2a82460e92c22865071'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 1
 context:
   - '_bmad-output/initiative-page-builder/spec-page-builder/penpot-pipeline.md'
@@ -67,7 +72,7 @@ context:
 
 ## Implementation Notes
 
-## Spec Change Log
+## Plan Change Log
 
 - **2026-09-12 (loop 1 review, bad_spec):** il gruppo di findings BH#2+ECH#6+BH#3 ha rivelato che `validate-recipe.ts` come pianificato nel Code Map/Task valida conformance al contratto ma NON la coerenza ricetta↔fixture: una ricetta committata può nominare token validi ma mai estratti dalla fixture (celle editate a mano senza che nulla fallisca), e il judgment della ricetta può divergere dal file `judgments/<contratto>.json` senza gate. Known-bad stato evitato: ricetta e fixture che driftano silenziosamente (rompe "celle derivate dai binding" dell'Approach frozen). Amend (fuori frozen): Task `validate-recipe.ts` e relativa test — aggiungere conformance ricetta↔fixture: (a) ogni cella `proprietà → token` di ogni parte deve coincidere con i binding `shape.tokens` della fixture per la stessa parte e cella; (b) `recipe.judgment` deve coincidere col contenuto di `judgments/<contratto>.json` (validato con `JudgmentSchema`). KEEP instructions: mantenere intatti schema/reader/estrattore e i tre contratti verdi; i test rosso/verde su parte annidata, literal e fallimenti plugin data devono restare; gli artefatti committati Badge/Input/AccordionItem restano la base (verranno riestratti dopo l'amend).
 

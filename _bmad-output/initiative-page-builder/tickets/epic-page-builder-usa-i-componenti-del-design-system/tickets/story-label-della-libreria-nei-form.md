@@ -4,7 +4,7 @@ type: story
 title: "Label della libreria nei form"
 parent: epic-page-builder-usa-i-componenti-del-design-system
 covers: [R1, R2, R3]
-after: [1, 2.50, 2.51]
+after: [1]
 hitl: true
 risk: low
 tracker_id: "173"
@@ -16,7 +16,7 @@ tracker_status: backlog
 
 ## Description
 
-Usa l'ingresso pubblico aperto dalla 7.1. Label si disegna in Penpot e si genera; il `<label>` con `htmlFor` lo scrive lo sviluppatore nel componente, perché lo scaffold (2.50) non ne emette uno senza controllo. Sostituisce quella scritta a mano in login e registrazione.
+Usa l'ingresso pubblico aperto dalla 7.1. Label si disegna in Penpot e si genera; il `<label>` con `htmlFor` lo scrive lo sviluppatore nel componente, perché lo scaffold (8.5 di initiative-design-system, ex 2.50) non ne emette uno senza controllo. Sostituisce quella scritta a mano in login e registrazione.
 
 ## Requirements
 

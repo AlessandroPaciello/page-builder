@@ -1,11 +1,16 @@
 ---
-ticket: 8
-title: 'Story 2.8 parte C — estensione dell''emitter una volta per tutte: proprietà assenti in una variante'
+title: 'Estensione dell''emitter una volta per tutte: proprietà assenti in una variante'
 type: 'feature'
+ticket: '8'
 created: '2026-09-13'
 status: 'done'
-route: 'dispatch'
 baseline_revision: '7a43b9ad8036bf1fe146855ebea31076f079ea25'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/archive-v6/epic-2-context.md'
@@ -96,7 +101,7 @@ context:
 - 2026-09-13 — Review fix 3 (regola icona nel ramo di rimozione): `deriveRemovalClass` applica `ignoreOnLayerKinds` come `deriveClass` — una proprietà geometria d'icona assente da una variante è ignorata (null), non bloccata. Test con la label di Badge trasformata in path (layer kind dalla fixture): strokeWidth presente nel default e assente da una variante → output identico al render senza.
 - 2026-09-13 — Review fix 4: commento sopra `deriveFor` riscritto in forma coerente (assenza simmetrica vs rimozione per variante, un'unica sezione).
 
-## Spec Change Log
+## Plan Change Log
 
 <!-- Append-only. Populated by step-04 during review loops. Do not modify or delete existing entries.
      Each entry records: what finding triggered the change, what was amended, what known-bad state

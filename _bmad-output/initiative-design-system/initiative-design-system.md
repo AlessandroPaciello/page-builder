@@ -6,6 +6,8 @@ sources:
   - _bmad-output/initiative-design-system/skill-review-pds-2026-12-06/skill-review-pds-2026-12-06.md
 companions: []
 risk: medium
+tracker_id: "2"
+remote: "https://github.com/AlessandroPaciello/page-builder/milestone/2"
 ---
 
 # Design system come libreria importabile
@@ -16,7 +18,7 @@ Il design system oggi vive dentro page-builder: la pipeline pds (`packages/scrip
 
 ## Outcome
 
-Un progetto ospite (bmad-ui per primo) installa il pacchetto pubblicato e mostra i componenti con il loro tema, senza adottare la pipeline pds né Tailwind v4.
+bmad-ui costruisce il suo catalogo dal proprio wireframe usando pds come strumento, e un progetto ospite installa il pacchetto pubblicato e mostra i componenti con il loro tema, senza adottare la pipeline pds né Tailwind v4.
 
 ## Requirements
 
@@ -34,11 +36,13 @@ Gli id citati sono quelli del report dello spike 2.44 («spike», con le rispost
 - R10 (review Domanda 3): il modulo pds è nel formato `bmod.toml` (record del modulo, `bmod.toml` per skill, help, `retired.toml` con `pds-setup`) e si installa con `bmad setup pds`; `pds-setup` non esiste più. Si dimostra installando il modulo su un progetto vuoto.
 - R11: il progetto `pds/` è isolato: copiato in una cartella vuota fuori dal repo, installa, compila e passa i test senza vedere altro. Si dimostra con una verifica nella CI.
 - R12: il pacchetto è pubblicato con JS, tipi, CSS compilato, tema e contratti di componente; i contratti si importano da un ingresso separato e chi importa un componente non li porta con sé; react e base-ui li fornisce il progetto ospite, che non adotta Tailwind v4. Si dimostra con un progetto ospite che lo installa, mostra un componente col tema e legge il contratto di quel componente.
-- R13 (spike P41): bmad-ui installa il pacchetto pubblicato e rende i componenti col tema, con la palette `status-*` e le card fluide decise nello spike. Si dimostra con la build di bmad-ui senza Tailwind v4.
+- R13 (spike P41; Decision 2026-12-08): bmad-ui, con BMad e il modulo pds installati, legge i componenti dal suo wireframe, li costruisce in un suo file Penpot di design system e li genera con pds nel proprio repo, con la palette `status-*` e le card fluide decise nello spike; non usa il pacchetto pubblicato. Si dimostra con la build di bmad-ui che rende i componenti del suo catalogo col tema.
 - R14: page-builder usa il pacchetto pubblicato al posto del `link:` verso `pds/` e l'editor continua a funzionare; nessuna copia parallela. Si dimostra con test e build dell'editor sul pacchetto pubblicato.
-- R15: il design system vive in un repo dedicato, con la storia git di `pds/`, il contesto BMad e il devcontainer installati, le issue aperte trasferite e la CI verde. Si dimostra con la CI verde nel repo nuovo e con page-builder e bmad-ui che lo usano come pacchetto pubblicato.
+- R15: il design system vive in un repo dedicato, con la storia git di `pds/`, il contesto BMad e il devcontainer installati, le issue aperte trasferite e la CI verde. Si dimostra con la CI verde nel repo nuovo, con page-builder che lo usa come pacchetto pubblicato e bmad-ui che usa pds dal repo nuovo.
 - R16: durante lo spostamento page-builder usa i pacchetti di `pds/` con `link:` e la sua CI resta verde, senza copia parallela. Si dimostra con build, test ed editor di page-builder verdi dopo ogni spostamento.
 - R17: la pipeline tiene le regole separate dagli accessi esterni (Penpot, disco, MCP), senza cambiare il comportamento degli strumenti. Si dimostra con ogni strumento provato con sostituti in memoria al posto di Penpot, disco e server MCP, e con un controllo nella CI che diventa rosso se una regola importa un accesso esterno.
+- R18 (spike 2.44, osservazioni *bug pds*: P17, P19, P23, P24, P28, P30 e seguenti; Decision 2026-12-08): un catalogo nuovo ottiene da pds tema, scaffold e story corretti senza ritocchi a mano, e il server `pds` non usa mai in silenzio contratti cambiati. Si dimostra con i test rosso/verde di ogni correzione e con le story `@generated` di un componente dello spike che sostituiscono quelle scritte a mano.
+- R19 (page-builder R3; Decision 2026-12-08): il catalogo di page-builder nella libreria è completo, Carousel compreso, e conforme alla a11y baseline. Si dimostra con axe verde su ogni story generata e con la verifica di isolamento di `pds/`.
 
 ## Constraints
 
@@ -53,16 +57,16 @@ Gli id citati sono quelli del report dello spike 2.44 («spike», con le rispost
 
 - Il progetto `pds/` esegue la pipeline pds (tema e almeno un componente rigenerati) con la CI verde, senza percorsi di page-builder nel codice. Una verifica nella CI lo prova: copiato in una cartella vuota fuori dal repo, installa, compila e passa i test senza vedere altro.
 - Il pacchetto è pubblicato (JS, tipi, CSS compilato e tema), con react e base-ui forniti dal progetto ospite.
-- bmad-ui installa il pacchetto pubblicato e rende i componenti con il tema, senza Tailwind v4 nel proprio build.
+- bmad-ui, con BMad e il modulo pds installati, costruisce dal suo wireframe un catalogo suo in Penpot e la sua build rende quei componenti col tema.
 - page-builder usa il pacchetto al posto dei suoi domini e token locali, con l'editor che continua a funzionare.
-- Il design system vive in un repo dedicato, con la storia git del progetto `pds/`, il contesto BMad e il devcontainer installati, le issue aperte trasferite e la CI verde; page-builder e bmad-ui lo usano come pacchetto pubblicato.
+- Il design system vive in un repo dedicato, con la storia git del progetto `pds/`, il contesto BMad e il devcontainer installati, le issue aperte trasferite e la CI verde; page-builder lo usa come pacchetto pubblicato e bmad-ui usa pds dal repo nuovo.
 - Le skill `pds-design` e `pds-code` nel progetto del design system non contengono percorsi né nomi di pacchetto di page-builder: radici e pacchetti vengono dalle chiavi di configurazione del modulo (`contracts_dir`, `contracts_package`, `tokens_dir`, `tokens_package`, `ui_components_dir`, `ui_package`, `storybook_command`, `a11y_baseline` facoltativa, più le radici di scansione e la root del server `pds`, nomi da definire), con default uguali al layout attuale; skill e server `pds` leggono i valori dalla stessa fonte.
 - Il modulo pds è nel formato `bmod.toml` (record del modulo, `bmod.toml` per skill, `help/help.md`, `retired.toml` con `pds-setup`) e si installa con `bmad setup pds`; `pds-setup` non esiste più.
 
 ## Boundaries
 
 - Fuori: l'editor del page builder (`packages/ui/src/editor`), i blocchi Puck e le composizioni dell'editor: restano in page-builder.
-- Fuori: il lavoro dentro bmad-ui oltre all'adozione del pacchetto (le sue schermate e i suoi flussi).
+- Fuori: il lavoro dentro bmad-ui oltre all'installazione di BMad e pds e al suo catalogo (le sue schermate e i suoi flussi).
 - Fuori: `bmad-git-flow` e il suo plugin `gitflow`: restano skill di progetto di page-builder.
 - Fuori: `_bmad/`, `docs/` e il devcontainer: restano alla root del repo e servono a entrambi i progetti finché il design system non si trasferisce.
 - Touch point: `skills/pds/*` e il plugin `pds` in `skills/.claude-plugin/marketplace.json` di page-builder: restano dove sono durante la prima fase, passano al repo dedicato nell'epica di trasferimento. Non confondere la cartella `pds/` (il progetto) con `skills/pds/` (il modulo).
@@ -99,3 +103,9 @@ Gli id citati sono quelli del report dello spike 2.44 («spike», con le rispost
 - Decision: 2026-12-06 — i requisiti sono derivati dal report dello spike 2.44 e dalla review delle skill pds; R1–R16 coprono i sette gruppi (b), la risposta (a) e i verdetti *libreria* (P2, P18, P27, P32, P33, P41, P42). Le osservazioni *bug pds* restano nelle entry 2.45–2.54 di page-builder: l'epica 1 dipende da 2.46 e 2.54.
 - Decision: 2026-12-07 — la pipeline adotta un'architettura ports & adapters leggera (R17), nell'epica 1, tra lo spostamento in `pds/` (1.9) e la verifica di isolamento (1.10): lo spostamento resta da solo e la verifica si fa sulla struttura finale. Esclusi Clean Architecture a strati, DDD, container di dependency injection e la divisione in più pacchetti.
 - Decision: 2026-12-07 — ordine di lavoro dopo l'epica 2: epica 4 (pacchetto), poi 5 (prova con bmad-ui), prima delle story 7.1–7.5 di page-builder, che non vi dipendono (la 7.1 si anticipa se si toccano i form). Lo spike sul CSS in testa all'epica 4 si può fare subito.
+- Decision: 2026-12-08 — chiusa l'epica 1, il codice della pipeline, i token, i domini e Storybook stanno in `pds/`: le entry di page-builder che lo toccano passano qui. 2.43 e 2.47–2.53 vanno nell'epica nuova 8 «La pipeline regge un catalogo nuovo» (diventano 8.1–8.8, stesse issue GitHub), dopo l'epica 1; 2.41 (Carousel) e 2.32 (libreria accessibile) vanno nell'epica 6 (6.1, 6.2), perché sono il catalogo di page-builder. Nascono R18 e R19 per coprirle.
+- Decision: 2026-12-08 — bmad-ui non installa il pacchetto pubblicato: usa pds come strumento e costruisce un catalogo suo dal proprio wireframe, in un suo file Penpot. È la prova che pds funziona su un progetto che non è page-builder. Cambiano Outcome, R13, R15 e due righe di Done when; R12 (pacchetto) resta, provato da un progetto ospite qualsiasi.
+- Decision: 2026-12-08 — la prova con bmad-ui viene prima del pacchetto: ordine 1 → 8 → 2 → 3 → 5 → 4 → 6 → 7. L'epica 5 aspetta la 8 (la pipeline corretta per un catalogo nuovo), la 2 (bmad-ui non ha contratti dell'editor, gli serve il contratto di componente) e la 3 (il modulo pds installabile con `bmad setup`; bmad-ui è il progetto vuoto di R10). Sostituisce la Decision del 2026-12-07 sull'ordine 4 poi 5.
+- Assumption: bmad-ui adotta lo stack presupposto dal modulo (react, base-ui, Tailwind v4, fontsource, C4), perché genera i suoi componenti con pds; il «senza Tailwind v4» resta un requisito del pacchetto pubblicato (R12), non di bmad-ui.
+- Open question: come arriva il codice di `pds/` (pipeline e server) in bmad-ui prima del pacchetto pubblicato: dipendenza git, `link:` a un clone locale o il `bin` previsto per il trasferimento. Si decide nella prima story dell'epica 5.
+- Open question: BMad non è installato nel repo bmad-ui; l'installazione è un passo con una persona nella prima story dell'epica 5.

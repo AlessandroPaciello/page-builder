@@ -1,15 +1,20 @@
 ---
-ticket: 6
 title: 'Emitter shadcn deterministico e gate CI'
 type: 'feature'
+ticket: '6'
 created: '2026-09-12'
 status: 'done'
-route: 'dispatch'
+baseline_revision: 'e7a3b5ef5309a3503dce882570f5ab4d41c1125f'
+route: 'full'
+route_source: 'auto'
+risk: 'low'
+review: 'thorough'
+review_source: 'auto'
+lenses_ran: []
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/initiative-page-builder/spec-page-builder/penpot-pipeline.md'
   - '{project-root}/_bmad-output/initiative-page-builder/spec-page-builder/design-system.md'
-baseline_revision: 'e7a3b5ef5309a3503dce882570f5ab4d41c1125f'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -95,7 +100,7 @@ baseline_revision: 'e7a3b5ef5309a3503dce882570f5ab4d41c1125f'
 - **Node**: repo richiede ≥22.13 (`.nvmrc` 22.23.1); su Node 20 falliscono postinstall prisma e jsdom 30 (require(esm)) — limitazione ambiente locale, pre-esistente.
 - **Drift gate verificato VERDE contro Penpot live reale** durante lo sviluppo (server MCP raggiungibile, fixture allineate); lo skip documentato è provato dai test con seam.
 
-## Spec Change Log
+## Plan Change Log
 
 ## Review Triage Log
 

@@ -1,0 +1,95 @@
+[[entry]]
+id = 1
+type = "spike"
+title = "Il server `pds` deve ricaricare i contratti cambiati, o basta riavviarlo?"
+description = "Dopo una modifica di `packages/contracts` il server `pds` usa ancora i contratti letti all'avvio, finché il processo non riparte, e le skill indicano un riavvio (`/mcp` → reconnect) che in OpenCode/OpenChamber non esiste. Lo spike sceglie fra ricarica a ogni chiamata, blocco che chiede il riavvio e solo documentazione per client, e apre il ticket della correzione."
+verify = "Il file dello spike confronta le tre strade, ha una prova del riavvio su OpenCode/OpenChamber e una `Decision:` datata accettata dall'utente, e il ticket della correzione esiste nell'epica."
+covers = []
+after = ["1.10"]
+hitl = true
+risk = "low"
+
+[[entry]]
+id = 2
+type = "bug"
+title = "Tema da un seme nuovo: pesi dei font inesistenti e opacità"
+description = "`extract_theme` importa in `fonts.css` ogni peso dei token `font-weight.*` per ogni famiglia senza guardare i pesi del pacchetto `@fontsource/*` (`roboto-mono/800.css` non esiste e il CSS non compila, P17); `tokens_from_css` non produce token `opacity` mentre `extract_theme` li scrive, quindi `--opacity-disabled` non fa il giro seme → Penpot → CSS (P19)."
+verify = "Con una famiglia che non ha un peso del tema, `fonts.css` importa solo i pesi esistenti e lo dice in un avviso; un `--opacity-*` del seme diventa un token in Penpot e torna uguale nel CSS; ogni caso ha il suo test rosso/verde."
+covers = []
+after = ["1.10"]
+hitl = false
+risk = "low"
+references = ["_bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md"]
+
+[[entry]]
+id = 3
+type = "bug"
+title = "Testo barrato e interlinea dal disegno al codice"
+description = "Il registro non ha `textDecoration` né l'interlinea: il `line-through` della cella `dropped` di StatusPill si perde senza avviso (P22) e l'interlinea dei wireframe non ha token né classe (P7). La voce di deferred della 2.20 aspettava «un componente reale che li usi»: lo spike 2.44 l'ha trovato."
+verify = "Un testo barrato e un'interlinea legata a un token in Penpot producono le loro classi in `styles.ts`, ognuna con il suo test rosso/verde, e una proprietà di testo non espressa resta un avviso che la nomina."
+covers = []
+after = [2]
+hitl = false
+risk = "low"
+references = ["_bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md"]
+
+[[entry]]
+id = 4
+type = "bug"
+title = "Dimensionamento hug nel codice: radice, testo e istanze"
+description = "Una radice hug in Penpot esce `flex` e si allarga a tutto il contenitore (P26, già sul Chip della 2.29 e sul Badge della 2.40); un testo `auto-width` non diventa `whitespace-nowrap` e un'istanza hug in una riga non diventa `shrink-0`, così con 1–2 px di differenza il testo va a capo dentro pillole e badge (P35). Tocca solo le classi di `styles.ts`, non lo scaffold."
+verify = "Una radice hug genera `inline-flex` o `w-fit`, un testo `auto-width` genera `whitespace-nowrap` e un'istanza hug in una riga flex genera `shrink-0`, ognuno con un test rosso/verde nel livello 1 della CI."
+covers = []
+after = [3]
+hitl = false
+risk = "low"
+references = ["_bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md"]
+
+[[entry]]
+id = 5
+type = "bug"
+title = "Lo scaffold produce HTML valido"
+description = "Lo scaffold sceglie l'elemento dal nome del layer (`ELEMENT_HINTS`, `core/verify.ts:261`): un layer `label` diventa `<label>` fuori da un form e dentro un `<button>` (HTML non valido), e il `<button>` esce senza `type` (P23, P28). axe non rileva nessuno dei due."
+verify = "Uno scaffold con un layer `label` non produce `<label>` senza un controllo associato, nessun elemento interattivo ne contiene un altro, e ogni `<button>` ha `type=\"button\"`, con test rosso/verde."
+covers = []
+after = ["1.10"]
+hitl = false
+risk = "low"
+references = ["_bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md"]
+
+[[entry]]
+id = 6
+type = "bug"
+title = "Le story `@generated` mostrano i valori di Penpot"
+description = "Le story generate usano il nome del field come testo, lasciano vuoti i field facoltativi, non hanno misure e nominano le celle `True`/`False`: non rappresentano Penpot, e nello spike 2.44 sono state sostituite da story a mano `*.penpot.stories.tsx` (P24). Requisiti dell'utente: testi delle celle (il lettore oggi non porta `characters`), valori delle istanze annidate e field facoltativi presenti nella cella, larghezza della cella se hug o fissa, una story per cella con nomi leggibili; poi si tolgono i file a mano e il glob di Storybook torna quello originale. Porta `characters` nella `Lettura`, che serve anche alla 2.52. Si affianca al `sample` per field della 2.40, senza sostituirlo."
+verify = "Su un componente con istanze annidate, field facoltativi e un asse booleano (come la LinkedCard dello spike 2.44), ogni story `@generated` mostra i testi, le istanze e la larghezza della sua cella in Penpot con un nome leggibile, il giudizio dell'utente in Storybook è positivo, e axe e lo smoke delle story restano verdi."
+covers = []
+after = ["1.10"]
+hitl = true
+risk = "medium"
+references = ["_bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md"]
+notes = ["Aperto: da dove pds prende un nome leggibile per i valori `true`/`false` di un asse; se dalla dichiarazione degli assi della 2.46, questa entry va dopo la 2.46."]
+
+[[entry]]
+id = 7
+type = "bug"
+title = "Testo fisso diverso per cella: avviso e icona proposta dallo scaffold"
+description = "Usa `characters` nella `Lettura`, portato dalla 2.51. Il glifo del layer `icon` di StatusPill (testo fisso diverso per cella) non arriva nel codice: lo scaffold rende uno `<span data-slot=\"icon\" />` vuoto senza avviso e lo stato resta affidato al solo colore (P21). `penpot-pipeline.md` dice che l'icona la propone lo scaffold: oggi non lo fa."
+verify = "Un layer di testo con caratteri diversi tra le celle dà un avviso che nomina layer e celle, e lo scaffold di una parte icona propone l'icona con un commento o un segnaposto dichiarato, con test rosso/verde."
+covers = []
+after = [5, 6]
+hitl = false
+risk = "low"
+references = ["_bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md"]
+
+[[entry]]
+id = 8
+type = "bug"
+title = "Parti presenti solo in alcune celle"
+description = "Una parte presente solo in alcune varianti si rende in tutte, senza condizione né avviso, e l'ordine delle parti è l'unione delle celle (P30: `position`, `states`, `message` della LinkedCard). `when` accetta solo field, non valori d'asse. È la voce «non instradata» della 2.29: il primo passo è la regola di deduzione (parte assente per un valore d'asse → condizione su quell'asse)."
+verify = "Una parte presente solo per un valore di un asse è resa solo per quel valore nello scaffold e nelle story, con l'ordine del disegno; un caso che la regola non copre è un avviso che nomina parte e celle; test rosso/verde."
+covers = []
+after = [5, 6]
+hitl = false
+risk = "medium"
+references = ["_bmad-output/initiative-page-builder/tickets/epic-design-system-token-e-componenti-da-penpot/tickets/spike-la-suite-pds-regge-un-catalogo-nuovo-e-componenti-di-libreri-report.md"]
