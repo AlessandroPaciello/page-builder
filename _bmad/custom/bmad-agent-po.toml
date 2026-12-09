@@ -1,8 +1,0 @@
-# Team override per Sofia (bmad-agent-po). Vedi .agents/skills/bmad-agent-po/customize.toml.
-# Il formato dei ticket è quello dei template di BMad: qui c'è solo un controllo in più.
-
-[workflow]
-
-checks.ticket = [
-  "Una story che tocca la UI ha in References una riga `design — <link Penpot>`; se manca, segnalalo e chiedi il link.",
-]
