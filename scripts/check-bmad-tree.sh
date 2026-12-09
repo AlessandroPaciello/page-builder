@@ -12,7 +12,8 @@ status=0
 for dir in "$root"/_bmad-output/initiative-*/; do
   name="$(basename "$dir")"
   [ -d "$dir/tickets" ] || continue
-  if ! out="$(python3 "$tickets" --project-root "$root" status "$name" 2>&1)"; then
+  # uv legge le dipendenze dall'header PEP 723 di tickets.py (pyyaml dalla 7.x).
+  if ! out="$(uv run --quiet "$tickets" --project-root "$root" status "$name" 2>&1)"; then
     echo "✗ $name: tickets.py non legge l'albero"
     echo "$out"
     status=1
