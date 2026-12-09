@@ -38,7 +38,7 @@ Riscrittura greenfield full-TypeScript del page builder (Next.js + Turborepo, wo
 
 ## Scrittura dei ticket e dei documenti BMad
 
-- Il formato è quello dei template di BMad. Ticket, plan e documenti si scrivono in italiano; nomi di file, chiavi del frontmatter e identificatori restano quelli di BMad. Non modificare i file sotto `.agents/skills/`: le regole del team vanno nell'override del workflow che le applica, in `_bmad/custom/`.
+- Il formato è quello dei template di BMad. Non modificare i file sotto `.agents/skills/`: gli adattamenti del team passano dagli override di BMad in `_bmad/custom/` (`rules.toml` per le regole comuni, `<skill>.toml` per un singolo workflow).
 - `pnpm bmad:check` controlla l'albero dei ticket (gira anche in CI, job `bmad-tree`).
 
 ## Controllo dei segreti
