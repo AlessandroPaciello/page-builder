@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Controllo dell'albero dei ticket BMad (docs/bmad-writing-conventions.md, sezione "Controllo").
+# Controllo dell'albero dei ticket BMad.
 # Usa solo tickets.py di BMad: per ogni initiative in _bmad-output fallisce se ci sono
 # dipendenze `after` non risolte o non dichiarate, ordine incoerente o drift tra
 # tickets.toml e i file dei ticket. Non dipende dall'iniziativa attiva (che è personale).

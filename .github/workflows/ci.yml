@@ -132,7 +132,7 @@ jobs:
       - name: pds in isolamento
         run: bash scripts/check-pds-isolation.sh
 
-  # Gate albero ticket BMad (docs/bmad-writing-conventions.md): tickets.py di
+  # Gate albero ticket BMad: tickets.py di
   # BMad su ogni initiative; rosso su `after` non risolti, ordine incoerente o
   # drift tra tickets.toml e i file. Dalla 7.x tickets.py dichiara le sue
   # dipendenze (pyyaml) nell'header PEP 723: lo lancia uv, come fa BMad.
