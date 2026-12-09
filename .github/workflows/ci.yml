@@ -132,17 +132,16 @@ jobs:
       - name: pds in isolamento
         run: bash scripts/check-pds-isolation.sh
 
-  # Gate albero ticket BMad (docs/bmad-writing-conventions.md): tickets.py di
+  # Gate albero ticket BMad: tickets.py di
   # BMad su ogni initiative; rosso su `after` non risolti, ordine incoerente o
-  # drift tra tickets.toml e i file. Solo Python di sistema, niente install.
+  # drift tra tickets.toml e i file. Dalla 7.x tickets.py dichiara le sue
+  # dipendenze (pyyaml) nell'header PEP 723: lo lancia uv, come fa BMad.
   bmad-tree:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Albero ticket BMad
         run: bash scripts/check-bmad-tree.sh

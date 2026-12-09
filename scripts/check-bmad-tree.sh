@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Controllo dell'albero dei ticket BMad (docs/bmad-writing-conventions.md, sezione "Controllo").
+# Controllo dell'albero dei ticket BMad.
 # Usa solo tickets.py di BMad: per ogni initiative in _bmad-output fallisce se ci sono
 # dipendenze `after` non risolte o non dichiarate, ordine incoerente o drift tra
 # tickets.toml e i file dei ticket. Non dipende dall'iniziativa attiva (che è personale).
@@ -12,7 +12,8 @@ status=0
 for dir in "$root"/_bmad-output/initiative-*/; do
   name="$(basename "$dir")"
   [ -d "$dir/tickets" ] || continue
-  if ! out="$(python3 "$tickets" --project-root "$root" status "$name" 2>&1)"; then
+  # uv legge le dipendenze dall'header PEP 723 di tickets.py (pyyaml dalla 7.x).
+  if ! out="$(uv run --quiet "$tickets" --project-root "$root" status "$name" 2>&1)"; then
     echo "✗ $name: tickets.py non legge l'albero"
     echo "$out"
     status=1

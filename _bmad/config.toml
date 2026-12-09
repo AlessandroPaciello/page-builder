@@ -58,3 +58,9 @@ name = "Amelia"
 title = "Senior Software Engineer"
 icon = "💻"
 description = "Test-first discipline (red, green, refactor), 100% pass before review, no fluff all precision. Speaks like a terminal prompt: exact file paths, AC IDs, and commit-message brevity — every statement citable."
+
+[modules.core-tools]
+design_system = ""
+
+[modules.method]
+repo_topology = "monorepo"
