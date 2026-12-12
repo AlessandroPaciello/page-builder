@@ -1,18 +1,17 @@
 # Documentazione — page-builder
 
-Questa cartella è il `project_knowledge` del progetto (vedi `_bmad/config.toml`): è qui che gli skill BMad cercano il contesto sulla codebase, ed è qui che atterra la documentazione generata da `bmad-project-context`.
+Documentazione del codice. Planning e specifiche stanno nel repo [`page-builder-planning`](https://github.com/AlessandroPaciello/page-builder-planning).
 
-**Al momento è vuota** — il progetto è agli inizi (Epic 1). Ha senso popolarla quando ci sarà abbastanza codice da documentare, indicativamente a Epic 1 completata.
-
-## Nel frattempo, la documentazione autorevole vive negli artefatti BMad
+## Documentazione autorevole
 
 | Cosa cerchi | Documento |
 |---|---|
-| Architettura: paradigma esagonale, invarianti, dipendenze consentite | [`ARCHITECTURE-SPINE.md`](../_bmad-output/initiative-page-builder/architecture-page-builder-2026-07-25/ARCHITECTURE-SPINE.md) |
-| Contratto del "cosa" (CAP-1..CAP-14) | [`SPEC.md`](../_bmad-output/initiative-page-builder/spec-page-builder/SPEC.md) |
-| Design system, pipeline Penpot, RBAC, a11y, glossario | [companions dello SPEC](../_bmad-output/initiative-page-builder/spec-page-builder/) |
-| Piano di costruzione epic per epic | [ticket tree — `initiative-page-builder/`](../_bmad-output/initiative-page-builder/) |
-| UX e mockup | [`DESIGN.md`](../_bmad-output/initiative-page-builder/ux-page-builder-2026-07-26/DESIGN.md) |
+| Architettura: paradigma esagonale, invarianti, dipendenze consentite | [`ARCHITECTURE-SPINE.md`](https://github.com/AlessandroPaciello/page-builder-planning/blob/main/_bmad-output/initiative-page-builder/architecture-page-builder-2026-07-25/ARCHITECTURE-SPINE.md) |
+| Contratto del "cosa" (CAP-1..CAP-14) | [`SPEC.md`](https://github.com/AlessandroPaciello/page-builder-planning/blob/main/_bmad-output/initiative-page-builder/spec-page-builder/SPEC.md) |
+| Design system, pipeline Penpot, RBAC, glossario | [companions dello SPEC](https://github.com/AlessandroPaciello/page-builder-planning/tree/main/_bmad-output/initiative-page-builder/spec-page-builder/) |
+| Accessibilità (WCAG 2.1 AA) | [`a11y-baseline.md`](./a11y-baseline.md) |
+| Piano di costruzione epic per epic | [ticket tree — `initiative-page-builder/`](https://github.com/AlessandroPaciello/page-builder-planning/tree/main/_bmad-output/initiative-page-builder/) |
+| UX e mockup | [`DESIGN.md`](https://github.com/AlessandroPaciello/page-builder-planning/blob/main/_bmad-output/initiative-page-builder/ux-page-builder-2026-07-26/DESIGN.md) |
 | Stack, setup, comandi | [`README.md`](../README.md) di root |
 
 ## `legacy/`

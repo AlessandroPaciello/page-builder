@@ -5,7 +5,10 @@ pagine a blocchi (authoring drag-and-drop, versioning/publish/rollback) e render
 pubblico by-slug, con RBAC, audit e integrazione commerce pluggable.
 
 Il contratto vincolante dell'architettura è
-[`ARCHITECTURE-SPINE.md`](_bmad-output/initiative-page-builder/architecture-page-builder-2026-07-25/ARCHITECTURE-SPINE.md).
+[`ARCHITECTURE-SPINE.md`](https://github.com/AlessandroPaciello/page-builder-planning/blob/main/_bmad-output/initiative-page-builder/architecture-page-builder-2026-07-25/ARCHITECTURE-SPINE.md).
+
+Planning, ticket e BMad stanno nel repo [`page-builder-planning`](https://github.com/AlessandroPaciello/page-builder-planning), che è anche la radice
+del workspace: questo repo va clonato al suo interno come `page-builder/`.
 
 Lo scaffold è stato generato con [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack).
 

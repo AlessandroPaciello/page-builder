@@ -40,7 +40,7 @@ Penpot è l'unica fonte di verità: non esiste più una fixture committata del c
 
 `tests/fixtures/penpot-catalog.json` — la library "mis" della Story 2.4, ex `data/penpot-catalog.json`: ora solo dati per i test di `generateTheme`. Il tema committato viene da Penpot (`extract_theme`); le modifiche a mano le blocca il livello 3.
 
-`tests/fixtures/tailwind-catalog.json` (Story 2.19) — catalogo token scritto come dati, **non letto da Penpot**: i set `tailwind` (palette e scale di Tailwind v4) e `semantic` (ruoli shadcn come riferimenti alla palette) del seme dello spike, `_bmad-output/spikes/penpot-ai-kit-2026-10-10/tailwind-to-penpot/tokens.json` (ricavato da `theme.css`), convertiti nella forma `TokenCatalog`. Serve solo ai test (`tests/fixtures/catalog.ts` lo carica).
+`tests/fixtures/tailwind-catalog.json` (Story 2.19) — catalogo token scritto come dati, **non letto da Penpot**: i set `tailwind` (palette e scale di Tailwind v4) e `semantic` (ruoli shadcn come riferimenti alla palette) del seme dello spike, `page-builder-planning: _bmad-output/spikes/penpot-ai-kit-2026-10-10/tailwind-to-penpot/tokens.json` (ricavato da `theme.css`), convertiti nella forma `TokenCatalog`. Serve solo ai test (`tests/fixtures/catalog.ts` lo carica).
 
 `tests/fixtures/seed-theme.css` — il seme dello spike, per il giro di livello 4 `tokens_from_css` → `extract_theme`.
 
