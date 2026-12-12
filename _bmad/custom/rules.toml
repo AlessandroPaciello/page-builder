@@ -1,0 +1,12 @@
+# Regole del team valide per tutte le skill BMad (meccanismo `rules.toml` di BMad,
+# vedi .agents/skills/bmad-customize/references/central-and-rules.md).
+
+[[rules]]
+id = "lingua"
+match = "bmad-*"
+
+[rules.agent]
+persistent_facts = ["Ticket, plan e documenti si scrivono in italiano; nomi di file, chiavi del frontmatter e identificatori restano quelli di BMad."]
+
+[rules.workflow]
+persistent_facts = ["Ticket, plan e documenti si scrivono in italiano; nomi di file, chiavi del frontmatter e identificatori restano quelli di BMad."]

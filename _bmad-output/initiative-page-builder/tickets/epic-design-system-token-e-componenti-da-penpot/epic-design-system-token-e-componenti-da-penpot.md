@@ -1,6 +1,6 @@
 ---
 type: epic
-title: Design System: Token e Componenti da Penpot
+title: "Design System: Token e Componenti da Penpot"
 parent: initiative-page-builder
 covers: [R1, R2, R3]
 sources: [_bmad-output/initiative-page-builder/archive-v6/epics.md]
