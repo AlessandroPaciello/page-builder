@@ -27,10 +27,9 @@
     "cn_import": "../../lib/utils",
     "variants_import": "class-variance-authority",
     "story_types_import": "@storybook/react",
-    "a11y_baseline": "_bmad-output/initiative-page-builder/spec-page-builder/a11y-baseline.md"
+    "a11y_baseline": "docs/a11y-baseline.md"
   },
   "scripts": {
-    "bmad:check": "bash scripts/check-bmad-tree.sh",
     "pds:build": "pnpm --dir pds install --frozen-lockfile && pnpm --dir pds build --filter=./packages/*",
     "dev": "pnpm pds:build && turbo run dev",
     "build": "pnpm pds:build && turbo run build",

@@ -1,7 +1,7 @@
 ## Compose project name pinned explicitly: preserves existing volumes/containers
 ## (penpot_penpot_assets, penpot_penpot_postgres_v15) regardless of which
 ## directory this file is launched from. Do not remove — see
-## _bmad-output/specs/spec-penpot-dev-mcp/SPEC.md.
+## page-builder-planning: _bmad-output/specs/spec-penpot-dev-mcp/SPEC.md.
 name: penpot
 
 ## Common flags:
@@ -268,7 +268,7 @@ services:
     # si autentica con il token personale generato in Settings → Integrations
     # (richiede `enable-mcp` in PENPOT_FLAGS). I client passano da
     # http://localhost:9001/mcp/stream?userToken=... — vedi
-    # _bmad-output/specs/spec-penpot-dev-mcp/mcp-token.md.
+    # page-builder-planning: _bmad-output/specs/spec-penpot-dev-mcp/mcp-token.md.
     restart: always
     ports:
       - "4401:4401"   # Streamable HTTP MCP diretto; client e script usano il proxy :9001/mcp/stream

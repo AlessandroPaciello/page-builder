@@ -9,7 +9,7 @@ import type { TokenCatalog } from "../../src/core/theme-generator";
  * `tailwind-catalog.json` è scritto come dati, non letto da Penpot: contiene i
  * set `tailwind` (palette e scale di Tailwind v4) e `semantic` (ruoli shadcn
  * come riferimenti alla palette) del seme dello spike
- * (`_bmad-output/spikes/penpot-ai-kit-2026-10-10/tailwind-to-penpot/tokens.json`,
+ * (repo page-builder-planning, `_bmad-output/spikes/penpot-ai-kit-2026-10-10/tailwind-to-penpot/tokens.json`,
  * ricavato da `theme.css`), convertiti nella forma `TokenCatalog`
  * (`{ sets: [{ name, tokens: [{ name, type, value }] }] }`). Il set
  * `brand/ocean` resta fuori: ridefinisce gli stessi ruoli di `semantic` — il

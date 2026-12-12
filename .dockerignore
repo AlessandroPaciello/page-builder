@@ -12,9 +12,7 @@ node_modules
 **/.env
 **/.env.*
 !.env.example
-# Artifacts BMAD e documentazione: non fanno parte del runtime.
-_bmad
-_bmad-output
+# Documentazione: non fa parte del runtime.
 .agents
 .claude
 .opencode

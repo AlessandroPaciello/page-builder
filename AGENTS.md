@@ -1,9 +1,9 @@
 <!-- bmad:context -->
-<!-- Verified 2026-12-10 against c0c7fe3. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
+<!-- Verified 2026-12-12 against 884b851. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
 
 ## page-builder
 
-Riscrittura greenfield full-TypeScript del page builder (Next.js + Turborepo, workspace `apps/*` + `packages/*`). Il design system sta in `pds/`, un workspace pnpm a sé che page-builder usa con `link:`. Planning e ticket vivono nell'albero v7 in `_bmad-output/`. Lingua di comunicazione: Italiano.
+Riscrittura greenfield full-TypeScript del page builder (Next.js + Turborepo, workspace `apps/*` + `packages/*`). Il design system sta in `pds/`, un workspace pnpm a sé che page-builder usa con `link:`. Planning, ticket e BMad stanno nel repo `page-builder-planning`, radice del workspace che contiene questa cartella. Lingua di comunicazione: Italiano.
 
 ## Policy
 
@@ -12,12 +12,8 @@ Riscrittura greenfield full-TypeScript del page builder (Next.js + Turborepo, wo
 
 ## Where things are
 
-- Due iniziative: `initiative-page-builder` (app) e `initiative-design-system` (`pds/`). Quella attiva è personale, in `_bmad/custom/config.user.toml` → `[core].active_initiative`.
-- Albero ticket: `_bmad-output/initiative-*/` — `tickets/tickets.toml`, cartelle `epic-*/` con envelope + `tickets/` (entry e plan).
-- Interroga l'albero: `uv run _bmad/method/scripts/tickets.py --project-root . status` (senza argomento = iniziativa attiva).
-- Store ticket: GitHub Issues via `gh` CLI, repo `AlessandroPaciello/page-builder`; config in `_bmad/custom/ticketing-store-config.toml`.
-- Contratto "cosa" (spec-kernel, fa da PRD): `_bmad-output/initiative-page-builder/spec-page-builder/SPEC.md` (+ companions).
-- Cercando documentazione, parti da `docs/README.md`: rimanda ai documenti in `_bmad-output/`.
+- Cercando documentazione, parti da `docs/README.md`.
+- Baseline di accessibilità: `docs/a11y-baseline.md` (chiave `pds.a11y_baseline` del `package.json`).
 
 ## Running and verifying
 
@@ -27,21 +23,9 @@ Riscrittura greenfield full-TypeScript del page builder (Next.js + Turborepo, wo
 
 ## Conventions that differ from defaults
 
-- Stato di una story (v7): nel frontmatter del plan `story-*-plan.md` (`status`, `baseline_revision`), non in un campo `Status` di uno story file — lo story file v6 non esiste più.
-- Tracking con Sofia (`bmad-agent-po`) e l'albero ticket; `epics.md` + `sprint-status.yaml` sono archiviati in `initiative-page-builder/archive-v6/` (fonti, non vive).
-- Le skill `pds-*` e `bmad-git-flow` si modificano in `skills/` e si ricopiano identiche in `.agents/skills/` e `.claude/skills/`.
-
-## Known pitfalls
-
-- I percorsi v6 (`_bmad-output/planning-artifacts/`, `_bmad-output/implementation-artifacts/`) non esistono più: il contenuto è in `initiative-page-builder/`.
-- Crea i worktree sotto `/workspaces/page-builder`, non in `/home/vscode`: lì spariscono quando il container viene ricreato.
+- Le skill `pds-*` e `bmad-git-flow` si modificano in `skills/`; le copie installate non stanno in questo repo.
 
 <!-- /bmad:context -->
-
-## Scrittura dei ticket e dei documenti BMad
-
-- Il formato è quello dei template di BMad. Non modificare i file sotto `.agents/skills/`: gli adattamenti del team passano dagli override di BMad in `_bmad/custom/` (`rules.toml` per le regole comuni, `<skill>.toml` per un singolo workflow).
-- `pnpm bmad:check` controlla l'albero dei ticket (gira anche in CI, job `bmad-tree`).
 
 ## Controllo dei segreti
 
