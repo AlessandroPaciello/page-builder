@@ -23,7 +23,7 @@ Riscrittura greenfield full-TypeScript del page builder (Next.js + Turborepo, wo
 
 ## Conventions that differ from defaults
 
-- Le skill `pds-*` e `bmad-git-flow` si modificano in `skills/`; le copie installate non stanno in questo repo.
+- Le skill `pds-*` e `bmad-git-flow` si modificano nel repo `page-builder-modules`; si installano alla radice del workspace con `npx skills add`.
 
 <!-- /bmad:context -->
 
