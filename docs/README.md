@@ -14,6 +14,6 @@ Documentazione del codice. Planning e specifiche stanno nel repo [`page-builder-
 | UX e mockup | [`DESIGN.md`](https://github.com/AlessandroPaciello/page-builder-planning/blob/main/_bmad-output/initiative-page-builder/ux-page-builder-2026-07-26/DESIGN.md) |
 | Stack, setup, comandi | [`README.md`](../README.md) di root |
 
-## `legacy/`
+## Documentazione del progetto precedente
 
-Documentazione del progetto **precedente** (`penpot-design-system`: Strapi + JHipster), conservata come riferimento storico. Non descrive il codice attuale — vedi [`legacy/README.md`](./legacy/README.md) per quando ha senso consultarla.
+La documentazione di `penpot-design-system` (Strapi + JHipster), la codebase precedente, è stata rimossa: non descrive il codice attuale. Resta nella storia git, al commit `cf42ce1` (cartella `docs/legacy/`); per esempio `git show cf42ce1:docs/legacy/data-models-pagebuilder.md`. Serve solo per capire come si comportava il sistema sostituito, mai come grounding per story o decisioni tecniche.

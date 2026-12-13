@@ -7,7 +7,6 @@ Riscrittura greenfield full-TypeScript del page builder (Next.js + Turborepo, wo
 
 ## Policy
 
-- Non usare `docs/legacy/` come grounding per story o decisioni tecniche: descrive la codebase precedente (penpot-design-system, Strapi+JHipster) ed è riferimento storico.
 - Apri le PR verso `develop`, non verso `main` (che è il default branch); il merge lo fa una persona.
 
 ## Where things are
