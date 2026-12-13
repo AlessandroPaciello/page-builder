@@ -26,8 +26,7 @@
     "storybook_command": "pnpm storybook",
     "cn_import": "../../lib/utils",
     "variants_import": "class-variance-authority",
-    "story_types_import": "@storybook/react",
-    "a11y_baseline": "docs/a11y-baseline.md"
+    "story_types_import": "@storybook/react"
   },
   "scripts": {
     "pds:build": "pnpm --dir pds install --frozen-lockfile && pnpm --dir pds build --filter=./packages/*",
