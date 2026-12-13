@@ -21,6 +21,6 @@
 
 ## Checklist
 - [ ] Tests added/updated
-- [ ] `docs/` aggiornata se cambia un comportamento documentato
+- [ ] Documentazione (`README.md` o repo planning) aggiornata se cambia un comportamento documentato
 - [ ] Self-reviewed all AI-generated code line by line
 - [ ] No secrets in any file

@@ -16,7 +16,6 @@ node_modules
 .agents
 .claude
 .opencode
-docs
 # Build artifacts e cache di tooling.
 .turbo
 **/.turbo

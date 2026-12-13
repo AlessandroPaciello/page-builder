@@ -11,8 +11,8 @@ Riscrittura greenfield full-TypeScript del page builder (Next.js + Turborepo, wo
 
 ## Where things are
 
-- Cercando documentazione, parti da `docs/README.md`.
-- Baseline di accessibilità: `docs/a11y-baseline.md` (chiave `pds.a11y_baseline` del `package.json`).
+- Documentazione di progetto (SPEC, architettura, UX): repo `page-builder-planning`, in `_bmad-output/initiative-page-builder/`.
+- Baseline di accessibilità: [`a11y-baseline.md`](https://github.com/AlessandroPaciello/page-builder-planning/blob/main/_bmad-output/initiative-page-builder/spec-page-builder/a11y-baseline.md), nel workspace `../_bmad-output/initiative-page-builder/spec-page-builder/a11y-baseline.md`.
 
 ## Running and verifying
 
